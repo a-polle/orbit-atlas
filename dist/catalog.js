@@ -17,10 +17,12 @@ export const measures = {
   carbon: ['gas', 'Carbon dioxide', 'CO₂', 'greenhouse gas gases emissions co2'],
   air: ['air', 'Air quality', 'NO₂', 'nitrogen dioxide no2 pollution industry traffic'],
   aerosol: ['air', 'Smoke and dust', 'Smoke and dust', 'aerosol aerosols haze ash plume height profile'],
-  fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly'],
+  fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly fire radiative power frp'],
   burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
   crops: ['land', 'Agriculture', 'Crops', 'vegetation crop health farming agriculture ndvi'],
   forest: ['land', 'Forests', 'Forests', 'deforestation forest loss trees logging'],
+  canopy: ['land', 'Canopy height', 'Canopy height', 'tree height relative height structure rh98'],
+  biomass: ['land', 'Forest biomass', 'Biomass', 'aboveground biomass density agbd carbon stock'],
   land: ['land', 'Land cover', 'Land cover', 'urban growth cities land use mapping'],
   soil: ['land', 'Soil moisture', 'Soil moisture', 'soil water irrigation'],
   drought: ['land', 'Drought', 'Drought', 'dryness soil drought monitoring'],
@@ -32,7 +34,7 @@ export const measures = {
   water: ['water', 'Surface water', 'Water extent', 'lakes reservoirs wetlands river extent'],
   level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
   sea: ['water', 'Sea level', 'Sea level', 'sea surface height rise altimetry waves ocean'],
-  ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton chlorophyll marine'],
+  ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton phytoplankton chlorophyll marine'],
   quality: ['water', 'Water quality', 'Water quality', 'algal bloom water turbidity sediment'],
   rain: ['weather', 'Precipitation', 'Precipitation', 'rainfall rain snow precipitation'],
   cloud: ['weather', 'Clouds', 'Clouds', 'cloud cover thermal infrared'],
@@ -45,7 +47,7 @@ export const measures = {
 
 const symbols = {
   air:'wind', aerosol:'cloud', sea:'ruler', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
-  soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
+  canopy:'tree-pine', biomass:'trees', soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
   storage:'droplets', flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
   storm:'wind', cloud:'cloud', snow:'snowflake', ice:'mountain-snow', seaIce:'waves', height:'mountain'
 }

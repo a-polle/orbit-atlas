@@ -105,6 +105,26 @@ const records = {
     format: 'SAFE with NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours for the first release', size: '300 MB', since: 'May 2018',
     files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-3', 'S3B_OL_2_WFR']
   },
+  'sentinel_3b:SL_2_FRP': {
+    kind:'Points', gives:'For each detected hot spot, the file gives its coordinates and the power it radiates in megawatts. Look for SL_2_FRP.',
+    format:'SAFE with NetCDF', opens:python, account:'Free', hours:2.5, arrives:'Within 2.5 hours for early data', size:'About 1 MB',
+    files:[['Open Copernicus Browser',copernicus]], newest:['copernicus','SENTINEL-3','S3B_SL_2_FRP']
+  },
+  'sentinel_3b:SL_2_LST': {
+    kind:'Map', gives:'Maps of land surface temperature in kelvins, with uncertainty and cloud flags. Look for SL_2_LST.',
+    format:'SAFE with NetCDF', opens:['SNAP', ...python], account:'Free', hours:1.5, arrives:'About 1½ hours for early data', size:'About 60 MB',
+    files:[['Open Copernicus Browser',copernicus]], newest:['copernicus','SENTINEL-3','S3B_SL_2_LST']
+  },
+  'iss:GEDI02_A': {
+    kind:'Points', gives:'Each laser spot has ground elevation and a set of heights through the canopy. Filter by the quality flags before comparing sites.',
+    format:'HDF5', opens:python, account:'Free', since:'April 2019',
+    files:[['Search Earthdata',search('GEDI02_A')]], newest:['nasa','GEDI02_A',undefined,true]
+  },
+  'iss:GEDI_L4A_AGB_Density_V3_2508': {
+    kind:'Points', gives:'Each laser spot has an estimate of aboveground biomass density and its standard error in metric tons per hectare.',
+    format:'HDF5', opens:python, account:'Free', since:'April 2019',
+    files:[['Search Earthdata',search('GEDI_L4A_AGB_Density_V3_2508')]], newest:['nasa','GEDI_L4A_AGB_Density_V3_2508',undefined,true]
+  },
   swot: {
     kind: 'Map', gives: 'Maps of water levels and the area covered by water along rivers, lakes and coasts.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 120, arrives: 'About 5 days', size: '70 MB', since: 'December 2022',
@@ -244,6 +264,8 @@ export const access = {
   sentinel_1b: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'September 2016 to December 2021', newest: ['copernicus', 'SENTINEL-1', 'S1B_IW_SLC', '2021-12-24'] }),
   landsat_5: like('landsat_7', { since: 'March 1984 to May 2012', newest: ['landsat', 'red', 'Red band', 'landsat-5'] }),
   sentinel_3a: like('sentinel_3b', { since: 'April 2016', newest: ['copernicus', 'SENTINEL-3', 'S3A_OL_2_WFR'] }),
+  'sentinel_3a:SL_2_FRP': like('sentinel_3b:SL_2_FRP', { newest:['copernicus','SENTINEL-3','S3A_SL_2_FRP'] }),
+  'sentinel_3a:SL_2_LST': like('sentinel_3b:SL_2_LST', { newest:['copernicus','SENTINEL-3','S3A_SL_2_LST'] }),
   landsat_8: like('landsat_9', { since: 'March 2013', newest: ['landsat', 'red', 'Red band', 'landsat-8'] }),
   'landsat_8:LC08 Level-2 ST': like('landsat_9:LC09 Level-2 ST', { since: 'March 2013', newest: ['landsat', 'lwir11', 'Temperature', 'landsat-8'] })
 }

@@ -71,6 +71,25 @@ test('combine topics and sensor characteristics on the same product', () => {
   assert.equal(select({sort:'fine'}).list[0].km,0.01)
 })
 
+test('the instrument and its products stay together when switching satellites', () => {
+  const {groups} = select()
+  const twins = groups.get('Sentinel-3A/B')
+  assert.equal(twins.length, 6)
+  for (const m of twins) {
+    const pair = sisters(m, twins)
+    assert.deepEqual(pair.map(x => x.id), ['sentinel_3b','sentinel_3a'])
+    assert.ok(pair.every(x => m.product === x.product && m.sensor === x.sensor))
+  }
+  const one = (query, filters) => select(filters,query).list.map(m => m.product)
+  assert.deepEqual(one('SLSTR',{measures:['fire']}), ['SL_2_FRP'])
+  assert.deepEqual(one('Sentinel 3',{measures:['heat']}), ['SL_2_LST'])
+  assert.deepEqual(one('GEDI',{measures:['canopy']}), ['GEDI02_A'])
+  assert.deepEqual(one('GEDI',{measures:['biomass']}), ['GEDI_L4A_AGB_Density_V3_2508'])
+  assert.deepEqual(one('ISS',{measures:['methane']}), ['EMITL2BCH4ENH'])
+  assert.deepEqual(one('GEMS',{country:'South Korea',measures:['aerosol']}), ['GEMS L2 AOD'])
+  assert.deepEqual(one('Tanager 2',{km:'0.03',measures:['carbon','methane'],all:true}), ['L3B plume images'])
+})
+
 test('retired satellites follow the active ones in every order', () => {
   for (const sort of [undefined,'recent','old','fine','name']) {
     const ended = select({sort}).list.map(m => Boolean(m.ended))

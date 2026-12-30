@@ -279,7 +279,7 @@ function moreMissions() {
       note:'Each 36 km cell can cover many fields. SMAP works best for regional soil moisture patterns. Frozen ground and dense vegetation can weaken the signal.'
     },
     {
-      id:'sentinel_3b', family:'Sentinel-3A/B', norad:43437, name:'Sentinel-3B', alias:'S3B algae phytoplankton turbidity',
+      id:'sentinel_3b', family:'Sentinel-3A/B', norad:43437, name:'Sentinel-3B', alias:'S3B',
       agencies: { ESA: esaFacts('sentinel-3'), EUMETSAT: 'https://www.eumetsat.int/sentinel-3' },
       image:'s3.webp', credit:'ESA / Copernicus', launch:'2018-04-25', through:2028, altitude:814.5,
       artSource: copernicus + 'sentinel-3',
@@ -406,7 +406,7 @@ function moreMissions() {
     smap,
     sentinel3,
     sister(sentinel3, {
-      id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A algae phytoplankton turbidity', launch:'2016-02-16', through:2027,
+      id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A', launch:'2016-02-16', through:2027,
       note:'Sentinel-3A and Sentinel-3B carry the same camera. Together they cover the equator in less than two days, even excluding views affected by sun glare. Clouds can block the view.'
     }),
     {
@@ -608,7 +608,36 @@ function legacyMissions(sentinel1, landsat) {
   ]
 }
 
+const slstr = {
+  sensor:'SLSTR', instrument:'Sea and Land Surface Temperature Radiometer', tech:'Thermal',
+  swath:1470, strips:[[-485,985]], sunlit:false, pixel:'1 km', km:1,
+  interval:24, frequency:'Daily', cycle:'Mean at the equator', coverage:'Global',
+  swathSource:wiki+'s3-slstr-instrument',
+  swathNote:'The wide scan reaches farther to the right of the flight path. Each satellite averages one pass a day at the equator.'
+}
+const thermal = [
+  {
+    ...slstr, measures:['fire'], product:'SL_2_FRP',
+    source:'https://metis.eumetsat.int/frp/',
+    note:'Locate active fires by day or night and compare the heat they release in megawatts. A 1 km pixel can contain a much smaller fire. Clouds can hide it.'
+  },
+  {
+    ...slstr, measures:['heat'], product:'SL_2_LST', coverage:'Global land',
+    source:wiki+'slstr-products',
+    note:'Compare how quickly cities and nearby fields cool at night. The reading is the temperature of the surface under clear skies. Air temperatures can differ.'
+  }
+]
+
+const gedi = {
+  alias:'ISS International Space Station laser vegetation', wmo:'iss_gedi', launch:'2018-12-05',
+  agencies:{ NASA:nasa('gedi') }, sensor:'GEDI', instrument:'Global Ecosystem Dynamics Investigation', tech:'Lidar',
+  sunlit:false, pixel:'25 m', km:0.025, swath:4.2, strips:undefined, pointing:6, coverage:'51.6° S to 51.6° N',
+  swathSource:'https://gedi.umd.edu/mission/technology/', reference:'https://gedi.umd.edu/data/products/',
+  swathNote:'GEDI can aim about 6° off track. Its eight laser tracks span 4.2 km. Each track samples 25 m spots about 60 m apart, with gaps between them.'
+}
+
 const variants = {
+  sentinel_3a:thermal, sentinel_3b:thermal,
   geo_kompsat_2b: {
     measures:['aerosol'], pixel:'3.5 × 8 km', product:'GEMS L2 AOD',
     source:nier+'cntnts/60/outputs/aerosol.do',
@@ -625,7 +654,7 @@ const variants = {
     source:'https://nisar-docs.asf.alaska.edu/gunw/',
     note:'Each file compares two passes 12 days apart and shows how far the ground moved toward or away from the satellite, for example after an earthquake or above a drained aquifer.'
   },
-  iss: {
+  iss: [{
     measures:['heat','drought'], sensor:'ECOSTRESS', instrument:'ECOsystem Spaceborne Thermal Radiometer Experiment on Space Station',
     agencies: { NASA: nasa('ecostress'), JPL: 'https://ecostress.jpl.nasa.gov/' }, wmo:'iss_ecostress',
     tech:'Thermal', launch:'2018-06-29', swath:400, strips:undefined, sunlit:false, pixel:'70 m', km:0.07,
@@ -634,7 +663,15 @@ const variants = {
     source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/ECOL2_User_Guide_V3.pdf',
     swathSource:'https://ecostress.jpl.nasa.gov/downloads/atbd/ECOSTRESS_L1_ATBD_Geolocation_2018-03-08.pdf',
     note:'ECOSTRESS measures how hot the ground and plants are. The station passes at a different local time on each visit, so you can compare morning, afternoon and night. The launch date is the instrument’s.'
-  },
+  }, {
+    ...gedi, measures:['canopy','forest','height'], product:'GEDI02_A', data:earthdata+'GEDI02_A',
+    source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/GEDI02_User_Guide_V3.pdf',
+    note:'Measure tree height from the time it takes laser light to return from the treetops and the ground.'
+  }, {
+    ...gedi, measures:['biomass','forest'], product:'GEDI_L4A_AGB_Density_V3_2508', data:earthdata+'GEDI_L4A_AGB_Density_V3_2508',
+    source:'https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html',
+    note:'Models use laser measurements and field plots to estimate aboveground forest biomass in metric tons per hectare. Each estimate comes with its uncertainty.'
+  }],
   meteosat_12: {
     measures:['fire'], product:'LSA-509 MTFRPPIXEL', provider:'LSA SAF', pixel:'1 km', km:1,
     data:'https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/',
@@ -662,7 +699,10 @@ variants.noaa_20 = { ...variants.noaa_21, product:'VJ146A1_NRT', data:earthdata+
 variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
 
 // One satellite can offer different products with independent footprints.
-export const products = missions.flatMap(m => variants[m.id] ? [m, {...m,...variants[m.id]}] : [m])
+export const products = missions.flatMap(m => {
+  const extra = variants[m.id] || []
+  return [m, ...(Array.isArray(extra) ? extra : [extra]).map(product => ({...m,...product}))]
+})
 export const productKey = m => missions.includes(m) ? m.id : m.id + ':' + m.product
 export const rowKey = m => m.family || m.id
 export const swath = m => m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.spots ? m.pixel + ' spots' : m.swath.toLocaleString('en-US') + ' km'

@@ -34,6 +34,11 @@ test('each sister satellite searches its own files', async t => {
   assert.equal(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('productType'), 'ATL_EBD_2A')
   await newest(access.biomass, place)
   assert.match(request.mock.calls.at(-1).arguments[0], /BiomassLevel1b\/items\?limit=3&bbox=/)
+  for (const craft of ['a','b']) for (const product of ['SL_2_FRP','SL_2_LST']) {
+    await newest(access['sentinel_3'+craft+':'+product], place)
+    const filter = new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter')
+    assert.ok(filter.includes('S3' + craft.toUpperCase() + '_' + product))
+  }
 })
 
 test('retired satellites are searched in their last months, narrow tracks by area', async t => {
@@ -45,6 +50,11 @@ test('retired satellites are searched in their last months, narrow tracks by are
   await newest(access.calipso, place)
   assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51')
   assert.equal(sent().get('point'), null)
+  for (const product of ['GEDI02_A','GEDI_L4A_AGB_Density_V3_2508']) {
+    await newest(access['iss:'+product], place)
+    assert.equal(sent().get('short_name'), product)
+    assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51')
+  }
 })
 
 test('the temperature layer is chosen from a file with several layers', async t => {
