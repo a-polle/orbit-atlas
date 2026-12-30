@@ -47,4 +47,4 @@ The satellite cards use published photographs and illustrations. Sentinel-1, Sen
 
 [Inter](dist/fonts/inter.txt), [Lucide](dist/lib/lucide.txt) and [Satellite.js 6.0.2](dist/lib/satellite.txt) are distributed with their license notices. Orbital elements come from [CelesTrak](https://celestrak.org/NORAD/elements/). See its [usage policy](https://celestrak.org/usage-policy.php) before changing the refresh interval.
 
-City and country names and coordinates come from [Natural Earth](https://www.naturalearthdata.com/), in the public domain.
+City and country names and coordinates come from [Natural Earth](https://www.naturalearthdata.com/), in the public domain. Country pins use the label coordinates in [Admin 0 countries at 1:10 million](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/). Where a label falls offshore, the pin uses a point inside the country boundary, calculated with `ST_PointOnSurface`.

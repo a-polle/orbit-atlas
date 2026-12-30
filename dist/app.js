@@ -310,12 +310,12 @@ function guide() {
     <p><b>Past 24 h</b> estimates where the satellite passed over Earth using its current orbit record. The gold line fades with age. Labels show recent hours in UTC. Find retired satellites under <b>Legacy missions</b>.</p>
     <p class="fine">We checked 31,015 positions of Sentinel-1C and 1D against ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} from 27–30 December 2026. The median difference was 0.48 km and the largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Find observations</h3>
-    <p>Type a country into the search box to turn the globe there. In <b>Passes</b>, search for a city or country, or pick a point on the globe. For a country, the pin is near its middle, and the passes are for that point. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
+    <p>Search for a country and select <b>Go to</b> to mark a point on the globe. Pass predictions apply to that pin. For a specific location, choose a city or enter coordinates in <b>Passes</b>. Clouds and schedules can leave gaps in observations.</p>
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
     <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
     <h3>Who runs this</h3>
     <p>Orbit Atlas is maintained by Alexander Polle (University of Bremen and Hokkaido University). It is independent of the space agencies.</p>
-    <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
+    <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
   </div>`)
 }
 function clear() {
