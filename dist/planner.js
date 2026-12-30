@@ -115,8 +115,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     if (result.light) return `${m.nightOnly ? 'Only daytime passes' : 'Only night passes'} until ${time(result.until, { day: 'numeric', month: 'short' })}`
     const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
     const maybe = possible(m, result)
-    if (maybe) return `${maybe}<span> · Passes close to the edge of the scan</span>`
-    return near ? `${none}<span> · Closest pass misses by ${Math.round(near.missed)} km</span>` : none
+    if (maybe) return `${maybe}<span>, passes close to the edge of the scan</span>`
+    return near ? `${none}<span>, closest pass misses by ${Math.round(near.missed)} km</span>` : none
   }
 
   function rows() {

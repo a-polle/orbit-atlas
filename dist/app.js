@@ -122,11 +122,11 @@ function render(keepScroll = false) {
   }
   const retired = list.find(m => m.ended)
   $('#list').innerHTML = list.map(m => `${m === retired ? `
-    <h2 class="legacy">Legacy missions<span>${legacy} · Archive only</span></h2>` : ''}
+    <h2 class="legacy">Legacy missions<span>Archive only (${legacy})</span></h2>` : ''}
     <div class="row" data-id="${m.id}">
       <button class="mission" aria-label="Pin ${rowName(groups.get(rowKey(m)))}">
         <span class="thumb">${image(m)}</span>
-        <span class="rowtext"><b>${rowName(groups.get(rowKey(m)))}</b><span>${m.sensor} · ${label(m,measure(m))}</span></span>
+        <span class="rowtext"><b>${rowName(groups.get(rowKey(m)))}</b><span><i>${m.sensor}</i> ${label(m,measure(m))}</span></span>
       </button>
       ${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}
     </div>`).join('') || `<div class="empty">${icon(savedOnly ? 'bookmark' : 'search')}
@@ -178,7 +178,7 @@ function chip(m) {
   const key = measure(m), choices = groups.get(rowKey(m)).filter(x => x.id === m.id)
   const options = choices.length < 2 ? '' : icon('chevron-down') +
     `<select id="product" aria-label="Data product">${choices.map(x =>
-      `<option value="${productKey(x)}" ${x === m ? 'selected' : ''}>${x.sensor} · ${label(x)}</option>`).join('')}</select>`
+      `<option value="${productKey(x)}" ${x === m ? 'selected' : ''}>${x.sensor}: ${label(x)}</option>`).join('')}</select>`
   return `<span class="chip" style="color:${color(key)}">${icon(symbolFor(key))}${label(m,key)}${options}</span>`
 }
 
@@ -198,7 +198,7 @@ function update() {
   panel.innerHTML = `
     <div class="hero">
       ${image(m)}
-      ${m.pictured ? link(m.artSource,'Pictured · ' + m.pictured) : ''}
+      ${m.pictured ? link(m.artSource,'Pictured: ' + m.pictured) : ''}
       <span class="status ${m.ended ? 'archive' : ''}">${status(m)}</span>
       ${button(pinned ? 'Unpin preview' : 'Pin preview','pin',pinned ? 'pin-off' : 'pin',pinned)}
       <button class="square closeMobile" data-action="closeDetail" aria-label="Close preview">${icon('x')}</button>
@@ -251,11 +251,11 @@ function show(title, content, wide = false) {
 
 const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
   <dl>${[['Instrument',m.instrument],...(aboard[m.id] ? [[m.ended ? 'Also carried' : 'Also on board',aboard[m.id].join(', ')]] : []),['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
-    ['Swath width',swath(m)],['Lighting',lighting(m)],['Frequency',m.frequency + ' · ' + m.cycle],
+    ['Swath width',swath(m)],['Lighting',lighting(m)],['Frequency',m.frequency + ' (' + m.cycle[0].toLowerCase() + m.cycle.slice(1) + ')'],
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-  <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
-  <p class="fine">${m.photo ? 'Photograph' : 'Illustration'}${m.pictured ? ' of ' + m.pictured : ''} · ${link(m.artSource,m.credit)}</p>`
+  <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates at WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
+  <p class="fine">${m.photo ? 'Photograph' : 'Illustration'}${m.pictured ? ' of ' + m.pictured : ''} by ${link(m.artSource,m.credit)}</p>`
 const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo})
 const data = initData({icon,show,modal,planner,productKey,details})
 
@@ -293,14 +293,14 @@ function orbitInfo() {
     ${point && m.monthly ? `<p>${m.swathNote}</p>` : point && !m.ended ? `<p>${area} The cone shows the viewing direction. What the sensor records depends on its aim, lighting and schedule.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     ${point ? `<p class="fine">${m.geo?'The globe draws this satellite closer to Earth to fit the screen. ':'The gold line shows the estimated ground track over the past 24 hours. '}Positions use CelesTrak data, the SGP4 model and your device’s clock. Drag and maneuvers can change an orbit between updates.</p>` : ''}
-    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${m.reentered?link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + m.norad,'Re-entry · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
+    <div class="sources">${t?link(gpLink(m),'Orbital elements at CelesTrak'):''}${m.reentered?link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + m.norad,'Re-entry at CelesTrak'):''}${link(wmo(m),'Mission at WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
 
 function comparison() {
   const picks = [...compared].map(byKey)
   const options = products.filter(m=>!compared.has(productKey(m))).map(m =>
-    `<option value="${productKey(m)}">${m.name} · ${label(m)}</option>`).join('')
+    `<option value="${productKey(m)}">${m.name}: ${label(m)}</option>`).join('')
   const specs = [
     ['Uses',m=>m.measures.map(measureName).join(', ')],['Sensor',m=>m.sensor],['Type',m=>m.tech],
     ['Frequency',m=>m.frequency],['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Swath width',swath],
@@ -341,7 +341,7 @@ function guide() {
     <p>Your browser saves bookmarks, comparisons and your last place. Select × beside the place in <b>Passes</b> to clear it.</p>
     <h3>Who runs this</h3>
     <p>Maintained by Alexander Polle (University of Bremen and Hokkaido University). Orbit Atlas is independent of the space agencies.</p>
-    <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
+    <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}. Icons from ${link('./lib/lucide.txt','Lucide')}, typeface ${link('./fonts/inter.txt','Inter')}.</p>
   </div>`)
 }
 function clear() {

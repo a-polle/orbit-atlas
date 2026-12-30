@@ -78,6 +78,7 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #maker b{font-weight:600;color:#cfdae8}
 .rowtext b{font-size:.985rem;font-weight:600;letter-spacing:-.02em}
 .rowtext span{font-size:.85rem;color:var(--muted)}
+.rowtext i{font-style:normal;color:#c2d1e3;margin-right:5px}
 .square{width:36px;height:36px;border-radius:9px;color:var(--muted);flex-shrink:0}
 .save[aria-pressed=true] svg{color:var(--bright);fill:currentColor}
 .row .save{margin-right:6px}
