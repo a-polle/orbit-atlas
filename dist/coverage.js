@@ -80,6 +80,30 @@ function drawDisk(ctx, frame, point, apex, area, rays) {
   stroke(ctx,arc,'#7fffe2eb',1.6)
 }
 
+// Fill a fixed scan area. The cone spans its two outermost points as seen
+// from the satellite.
+function drawArea(ctx, frame, outline, apex, area, rays) {
+  const points = outline.flatMap(([a,x],i) => {
+    const [b,y] = outline.at(i-1), steps = 8
+    return Array.from({length:steps}, (_,k) => frame.screen(b + (a-b)*k/steps,x === y ? x : y + (x-y)*k/steps))
+  }).filter(p => p.depth >= 0)
+  if (points.length < 3) return
+  const path = line(points)
+  path.closePath()
+  if (area) {
+    ctx.fillStyle = '#37efbd30'
+    ctx.fill(path)
+  }
+  if (rays) {
+    const mid = points.reduce((s,p) => ({x:s.x+p.x/points.length,y:s.y+p.y/points.length}),{x:0,y:0})
+    const aim = Math.atan2(mid.y-apex.y,mid.x-apex.x)
+    const turn = p => Math.atan2(Math.sin(Math.atan2(p.y-apex.y,p.x-apex.x)-aim),Math.cos(Math.atan2(p.y-apex.y,p.x-apex.x)-aim))
+    const order = points.toSorted((p,q) => turn(p)-turn(q))
+    cone(ctx,apex,[order[0],mid,order.at(-1)],true)
+  }
+  stroke(ctx,path,'#7fffe2eb',1.6)
+}
+
 function drawSwath(ctx, frame, track, apex, area, rays) {
   const now = track.findIndex(row => row.seconds === 0)
   if (now < 0) return
@@ -125,7 +149,8 @@ export function coverageLayer(locate) {
     ctx.save()
     ctx.lineCap = 'round'
     ctx.shadowBlur = 0
-    if (m.geo) drawDisk(ctx,frame,point,apex,area,rays)
+    if (m.area) drawArea(ctx,frame,m.area,apex,area,rays)
+    else if (m.geo) drawDisk(ctx,frame,point,apex,area,rays)
     else {
       if (cache?.mission !== m || Math.abs(now - cache.time) >= 1000) {
         cache = {mission:m, time:now, track:groundTrack(m,now,locate)}

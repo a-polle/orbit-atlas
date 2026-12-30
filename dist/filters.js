@@ -73,7 +73,7 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
     const single = new FormData(form).getAll('measure').length < 2
     form.querySelector('.match').hidden = single
     if (single) form.querySelector('[name=all]').checked = false
-    const n = select(read(),query,saved).list.length
+    const n = select(read(),query,saved).count
     apply.textContent = n ? 'Show ' + n + (n === 1 ? ' satellite' : ' satellites') : 'No matches'
     apply.disabled = !n
   }

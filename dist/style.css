@@ -409,3 +409,10 @@ input[type=checkbox]{accent-color:var(--bright)}
   .table a{font-size:.75rem}
   select{font-size:1rem}
 }
+
+/* Switch between satellites that carry the same sensor. */
+.family{display:flex;gap:4px;margin-top:12px;padding:3px;border:1px solid var(--line);border-radius:9px}
+.family button{flex:1;min-height:32px;padding:0 6px;border-radius:6px;color:var(--muted);font-size:.8125rem;white-space:nowrap}
+.family button:hover{color:white}
+.family button[aria-pressed=true]{background:#ffffff14;color:white}
+.nextPass small{display:block;color:var(--muted);font-size:.8125rem;font-weight:400;text-align:right}

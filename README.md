@@ -26,7 +26,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Reading the results
 
-The catalog covers 17 missions and 20 data products as of 30 December 2026. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. For archived missions, the duration runs from launch to the day the instrument stopped operating.
+The catalog covers 28 satellites and 35 data products as of 30 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the day the instrument stopped operating.
 
 A satellite can repeat its orbit without observing every location along the way. For example, Sentinel-1C only collects radar images in scheduled areas. Resolution and frequency filters use the larger pixel dimension and the longer interval when a range is given. Delivery times come from provider estimates or the median delay for recent files sampled on 30 December 2026.
 
@@ -38,11 +38,11 @@ The globe draws up to five other orbits alongside the selected one. Geostationar
 
 A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days. If it finds no suitable pass, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
 
-The ground track is the path directly below the satellite. Sensor coverage can extend farther to one side. Sentinel-1 radar looks to the right, Sentinel-3’s ocean color camera tilts away from the Sun, and SWOT leaves a gap between its two strips. The catalog stores approximate strip edges in kilometers from the track, with positive values to the right of travel.
+The ground track is the path directly below the satellite. Sensor coverage can extend farther to one side. Sentinel-1 radar looks to the right, NISAR to the left, Sentinel-3’s ocean color camera tilts away from the Sun, and SWOT leaves a gap between its two strips. The catalog stores approximate strip edges in kilometers from the track, with positive values to the right of travel. The NISAR and EMIT edges come from image outlines of 18–28 December 2026. Sentinel-6B and EarthCARE measure only below their track, so the planner lists them when the track comes within 10 km.
 
 ### Location and downloads
 
-Passes are calculated in the browser. Clear the saved location with the × beside its name. **Find files** sends coordinates rounded to 0.01° to NASA CMR, Copernicus Data Space, Earth Search or Planetary Computer. Links that open an external map at your location use the same rounding.
+Passes are calculated in the browser. Clear the saved location with the × beside its name. **Find files** sends coordinates rounded to 0.01° to NASA CMR, Copernicus Data Space, Earth Search, Planetary Computer or ESA’s EarthCARE archive. Links that open an external map at your location use the same rounding.
 
 For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catalog entries `S5P_L2__CH4____HiR_NRT` and `S5P_L2__NO2____HiR_NRT`. Sign in to Earthdata to download the files.
 

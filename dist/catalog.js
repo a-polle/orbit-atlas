@@ -1,4 +1,4 @@
-import { missions, products, productKey, orbit, status, lighting } from './missions.js'
+import { missions, products, productKey, rowKey, orbit, status, lighting } from './missions.js'
 import { dataFields } from './access.js'
 
 // Labels appear on the map and cards. Search also matches common synonyms.
@@ -16,6 +16,7 @@ export const measures = {
   methane: ['gas', 'Methane', 'CH₄', 'greenhouse gas gases emissions ch4'],
   carbon: ['gas', 'Carbon dioxide', 'CO₂', 'greenhouse gas gases emissions co2'],
   air: ['air', 'Air quality', 'NO₂', 'nitrogen dioxide no2 pollution industry traffic'],
+  aerosol: ['air', 'Smoke and dust', 'Smoke and dust', 'aerosol aerosols haze ash plume height profile'],
   fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly'],
   burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
   crops: ['land', 'Agriculture', 'Crops', 'vegetation crop health farming agriculture ndvi'],
@@ -29,6 +30,7 @@ export const measures = {
   flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
   water: ['water', 'Surface water', 'Water extent', 'lakes reservoirs wetlands river extent'],
   level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
+  sea: ['water', 'Sea level', 'Sea level', 'sea surface height rise altimetry waves ocean'],
   ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton chlorophyll marine'],
   quality: ['water', 'Water quality', 'Water quality', 'algal bloom water turbidity sediment'],
   rain: ['weather', 'Precipitation', 'Precipitation', 'rainfall rain snow precipitation'],
@@ -41,7 +43,7 @@ export const measures = {
 }
 
 const symbols = {
-  air:'wind', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
+  air:'wind', aerosol:'cloud', sea:'ruler', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
   soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
   flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
   storm:'wind', cloud:'cloud', snow:'snowflake', ice:'mountain-snow', seaIce:'waves', height:'mountain'
@@ -103,18 +105,25 @@ const sorts = {
   name: (a,b) => a.name.localeCompare(b.name)
 }
 
-// Each satellite occupies one row. Keep every qualifying product available
+// Sister satellites share one row. Keep every qualifying product available
 // so the user can change sensors without losing the search or comparison.
 export function select(filters = {}, query = '', saved = null, preferences = new Map()) {
   const matching = products.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
+  // Put satellites whose name starts with the search text first.
+  const wanted = normalize(query).trim(), named = m => wanted && normalize(m.name).startsWith(wanted)
   if (sorts[filters.sort]) matching.sort(sorts[filters.sort])
+  else matching.sort((a,b) => named(b) - named(a))
   const groups = new Map()
   for (const m of matching) {
-    if (!groups.has(m.id)) groups.set(m.id, [])
-    groups.get(m.id).push(m)
+    if (!groups.has(rowKey(m))) groups.set(rowKey(m), [])
+    groups.get(rowKey(m)).push(m)
   }
   const list = [...groups.values()].map(group =>
-    group.find(m => productKey(m) === preferences.get(m.id)) || group[0])
+    group.find(m => productKey(m) === preferences.get(rowKey(m))) || group[0])
   if (sorts[filters.sort]) list.sort(sorts[filters.sort])
-  return {list, groups}
+  return {list, groups, count:new Set(matching.map(m => m.id)).size}
 }
+
+// The same kind of product from every satellite in the row.
+export const sisters = (m, group) => group.filter(x => x.measures[0] === m.measures[0])
+export const rowName = group => new Set(group.map(m => m.id)).size > 1 ? group[0].family : group[0].name

@@ -1,5 +1,5 @@
-import { missions, products, date, age, status, orbit, sunset, altitude, wmo, productKey, swath, lighting } from './missions.js'
-import { symbolFor, measureName, select, matchingMeasure, byKey, color, label } from './catalog.js'
+import { missions, products, date, age, status, orbit, sunset, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
+import { symbolFor, measureName, select, matchingMeasure, byKey, color, label, sisters, rowName } from './catalog.js'
 import { filterDialog, categories } from './filters.js'
 import { initGlobe, projectPlace } from './globe.js'
 import { initPlanner } from './planner.js'
@@ -14,7 +14,7 @@ const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><
 document.querySelectorAll('[data-icon]').forEach(node => node.outerHTML = icon(node.dataset.icon))
 const button = (label, action, symbol, on = false) =>
   `<button class="square ${action}" title="${label}" aria-label="${label}" aria-pressed="${on}" data-action="${action}">${icon(symbol)}</button>`
-const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.name} spacecraft illustration, ${m.credit}">`
+const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.name}, ${m.photo ? 'photograph' : 'illustration'} by ${m.credit}">`
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}${icon('external-link')}</a>`
 const agencies = m => Object.entries(m.agencies).map(([name,url]) => link(url,name)).join(' / ')
 const metric = (symbol, name, value) => `<div class="metric">${icon(symbol)}<div><small>${name}</small><strong>${value}</strong></div></div>`
@@ -77,7 +77,7 @@ function counters() {
 }
 
 // Prefer a satellite already visible over Europe or Africa when the page opens.
-const initial = missions.find(m => {
+const initial = select().list.find(m => {
   const p = locate(m)
   return p && !m.geo && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
 }) || missions[0]
@@ -87,15 +87,15 @@ function render(keepScroll = false) {
   list = result.list
   groups = result.groups
   if (!filters.sort && !savedOnly && !query() && !filters.measures?.length) {
-    const first = list.findIndex(m => m.id === initial.id)
+    const first = list.findIndex(m => rowKey(m) === rowKey(initial))
     if (first > 0) list.unshift(...list.splice(first,1))
   }
   if (!list.includes(active)) {
-    const same = list.find(m => m.id === active?.id)
+    const same = active && list.find(m => rowKey(m) === rowKey(active))
     active = same || list[0]
     if (!same) { pinned = false; panel.classList.remove('sheet') }
   }
-  $('#total').textContent = list.length
+  $('#total').textContent = result.count
   $('h1').firstChild.textContent = savedOnly ? 'Saved ' : 'Satellites '
   renderFilters(filters)
   for (const key of ['saved','explore']) {
@@ -105,9 +105,9 @@ function render(keepScroll = false) {
   }
   $('#list').innerHTML = list.map(m => `
     <div class="row" data-id="${m.id}">
-      <button class="mission" aria-label="Pin ${m.name}">
+      <button class="mission" aria-label="Pin ${rowName(groups.get(rowKey(m)))}">
         <span class="thumb">${image(m)}</span>
-        <span class="rowtext"><b>${m.name}</b><span>${m.sensor} · ${label(m,measure(m))}</span></span>
+        <span class="rowtext"><b>${rowName(groups.get(rowKey(m)))}</b><span>${m.sensor} · ${label(m,measure(m))}</span></span>
       </button>
       ${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}
     </div>`).join('') || `<div class="empty">${icon(savedOnly ? 'bookmark' : 'search')}
@@ -125,8 +125,16 @@ function render(keepScroll = false) {
   update()
 }
 
+// Switch between satellites that carry the same sensor.
+function family(m) {
+  const group = sisters(m,groups.get(rowKey(m)))
+  return group.length < 2 ? '' : `<div class="family" role="group" aria-label="Satellites with this sensor">${
+    group.toSorted((a,b) => a.name.localeCompare(b.name)).map(x =>
+      `<button data-sister="${productKey(x)}" aria-label="${x.name}" title="${x.name}" aria-pressed="${x === m}">${x.name.split(/[- ]/).at(-1)}</button>`).join('')}</div>`
+}
+
 function chip(m) {
-  const key = measure(m), choices = groups.get(m.id)
+  const key = measure(m), choices = groups.get(rowKey(m)).filter(x => x.id === m.id)
   const options = choices.length < 2 ? '' : icon('chevron-down') +
     `<select id="product" aria-label="Data product">${choices.map(x =>
       `<option value="${productKey(x)}" ${x === m ? 'selected' : ''}>${x.sensor} · ${label(x)}</option>`).join('')}</select>`
@@ -156,6 +164,7 @@ function update() {
     <div class="body">
       <div class="between"><h2>${m.name}</h2>${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</div>
       <p class="agency">${agencies(m)}</p>
+      ${family(m)}
       <div class="payload"><span>${icon('radio')}${m.sensor}</span>${chip(m)}</div>
       <div class="metrics">
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
@@ -175,8 +184,13 @@ function update() {
       </div>
     </div>`
   globe(list,active,pinned)
+  for (const b of panel.querySelectorAll('[data-sister]')) b.onclick = () => {
+    prefs.set(rowKey(m),b.dataset.sister)
+    render(true)
+    panel.querySelector('[data-sister][aria-pressed=true]')?.focus({preventScroll:true})
+  }
   if ($('#product')) $('#product').onchange = e => {
-    prefs.set(m.id,e.target.value)
+    prefs.set(rowKey(m),e.target.value)
     render(true)
     $('#product')?.focus({preventScroll:true})
   }
@@ -197,8 +211,8 @@ const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
-  <p class="fine">Spacecraft illustration · ${link(m.artSource,m.credit)}</p>`
-const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,refresh:()=>{ update(); mark() },notify:toast})
+  <p class="fine">${m.photo ? 'Photograph' : 'Illustration'} · ${link(m.artSource,m.credit)}</p>`
+const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast})
 const data = initData({icon,show,modal,planner,productKey,details})
 
 function mark() {
@@ -224,7 +238,7 @@ function orbitInfo() {
   const explain = m.ended ? 'Only archived observations are available for this mission.' :
     !point ? 'No recent orbit data is available. The globe hides positions based on records older than 14 days.' :
     'The marker shows the satellite’s estimated position. The dotted line points to the ground directly below it. Select the crosshair to follow the satellite.'
-  const area = m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
+  const area = m.area ? `The green outline shows the area ${m.sensor} scans. Passes uses the same outline.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
     : `The bright line marks the estimated scan now. The shaded strip shows where ${m.sensor} could look from ${minutes} minutes ago to ${minutes} minutes ahead. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>

@@ -22,6 +22,12 @@ The satellite cards use published illustrations. The Sentinel-1, Sentinel-2, Sen
 | swot.jpg | NASA JPL, [SWOT above Earth](https://www.jpl.nasa.gov/images/pia25621-swot-above-earth-illustration/) ([image](https://images-assets.nasa.gov/image/PIA25621/PIA25621~medium.jpg)) |
 | icesat.jpg | NASA, [ICESat-2](https://science.nasa.gov/mission/icesat-2/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/icesat2-hqprint-print.jpg?w=860)) |
 | pace.jpg | NASA, [PACE](https://science.nasa.gov/mission/pace/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/pace-spacecraft-beauty2-jpg.webp)) |
+| ls8.jpg | NASA, [Landsat 8](https://science.nasa.gov/mission/landsat-8/) |
+| nisar.jpg | NASA/JPL-Caltech, [NISAR](https://science.nasa.gov/mission/nisar/) |
+| s6.jpg | NASA, [Sentinel-6 Michael Freilich](https://images.nasa.gov/details/PIA24105), the twin of Sentinel-6B |
+| iss.jpg | NASA, [International Space Station](https://images.nasa.gov/details/iss066e081311), photograph taken in November 2021 |
+| tempo.jpg | NASA, [TEMPO on Intelsat 40e](https://science.nasa.gov/mission/tempo/) |
+| earthcare.jpg | ESA, [EarthCARE](https://earth.esa.int/eogateway/missions/earthcare) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
 | night.webp | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |

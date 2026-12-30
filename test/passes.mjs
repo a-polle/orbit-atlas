@@ -62,6 +62,26 @@ test('a geostationary satellite sees its own disk only', () => {
   assert.equal(fixedView({}, { lat: 43.06, lon: 141.35 }, east).visible, false)
 })
 
+test('a sensor with a fixed scan area sees only that area', () => {
+  const tempo = products.find(m => m.id === 'tempo')
+  const host = () => ({ lat: 0, lon: -91, altitude: 35786 })
+  for (const [lat, lon] of [[40.7,-74],[34.05,-118.2],[19.4,-99.1],[53.5,-113.5]]) assert.equal(fixedView(tempo, { lat, lon }, host).visible, true, lat + ', ' + lon)
+  for (const [lat, lon] of [[4.7,-74.1],[43.06,141.35],[64.1,-21.9],[-33.4,-70.7]]) assert.equal(fixedView(tempo, { lat, lon }, host).visible, false, lat + ', ' + lon)
+})
+
+test('the next pass can come from a sister satellite', t => {
+  const when = new Date('2026-12-26T10:00:00Z')
+  t.mock.timers.enable({ apis: ['Date'], now: +when })
+  const place = { name: 'Nairobi', lat: -1.29, lon: 36.82 }
+  const twin = products.find(m => m.id === 'noaa_21'), other = { ...twin, id: 'other', name: 'Other', norad: 1 }
+  // The second satellite flies the same path two hours earlier.
+  const both = (m, date) => locate({ id: 'noaa_21' }, new Date(+date + (m === other ? 2 * 3600000 : 0)))
+  const alone = initPlanner({ locate: both, epoch: () => when, initialPlace: place })
+  const pair = initPlanner({ locate: both, epoch: () => when, initialPlace: place, sisters: () => [twin, other] })
+  assert.doesNotMatch(alone.next(twin), /Other/)
+  assert.match(pair.next(twin), /Next over Nairobi/)
+})
+
 test('places can be typed in several ways', () => {
   const sapporo = { lat: 43.06, lon: 141.35 }
   for (const text of ['43.06, 141.35', '43.06 141.35', '43.06°N 141.35°E', '141.35E, 43.06N']) assert.deepEqual(parsePlace(text), sapporo)

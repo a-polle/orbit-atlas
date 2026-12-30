@@ -13,17 +13,36 @@ const viirs = {
   cycle: 'Day and night passes', coverage: 'Global', provider: 'NASA FIRMS'
 }
 
+// Outline of a full TEMPO scan on 28 December 2026, as [latitude, longitude].
+const northAmerica = [[57.3,-163.9],[54.5,-152.9],[50.3,-143],[43.8,-133.9],[35.5,-127.2],[25.1,-122.3],[17.5,-120.2],
+  [17.3,-108.6],[17.4,-65.1],[29,-61.9],[38.9,-57.1],[47.4,-50],[54.8,-38.7],[59.4,-24.4],[62.8,-20.4],[62.1,-33.9],
+  [58.8,-63.3],[57.6,-87.4],[58.1,-109.3],[60,-131.6],[62.2,-148.8],[63.7,-159.6],[58.8,-163]]
+
+// Sister satellites share a row in the list. Each keeps its own orbit, dates
+// and archive entry, so only the differences are listed.
+const sister = (base, changes) => ({ ...base, ...changes })
+
 // Launch, nominal altitude and the lower bound on the expected end year come
-// from the linked OSCAR entries. Strip offsets are approximate km to the right of travel.
+// from the linked OSCAR entries, except for Sentinel-2A, where Copernicus has
+// announced the last day. Strip offsets are approximate km to the right of travel.
 export const missions = [
   {
-    ...viirs, norad: 54234, id: 'noaa_21', name: 'NOAA-21', alias: 'JPSS-2', image: 'jpss2.png',
+    ...viirs, norad: 54234, id: 'noaa_21', family: 'NOAA-20/21', name: 'NOAA-21', alias: 'JPSS-2', image: 'jpss2.png',
     agencies: { NOAA: 'https://www.nesdis.noaa.gov/news/noaa-21-operational', NASA: nasa('jpss') },
     artSource: 'https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png',
     credit: 'NOAA / NESDIS', launch: '2022-11-10', through: 2029,
     product: 'VJ214IMGTDL_NRT', data: firms + 'active_fire/', source: laads + 'VJ214IMG',
     note: 'VIIRS detects fires and other heat sources day and night. A fire may cover only a small part of the 375 m pixel that triggered the alert.',
     reference: 'https://www.nesdis.noaa.gov/news/noaa-21-operational'
+  },
+  {
+    ...viirs, norad: 43013, id: 'noaa_20', family: 'NOAA-20/21', name: 'NOAA-20', alias: 'JPSS-1', image: 'jpss2.png',
+    agencies: { NOAA: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system', NASA: nasa('jpss') },
+    artSource: 'https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png',
+    credit: 'NOAA / NESDIS, showing JPSS-2', launch: '2017-11-18', through: 2031,
+    product: 'VJ114IMGTDL_NRT', data: firms + 'active_fire/', source: laads + 'VJ114IMG',
+    note: 'NOAA-20 carries the same VIIRS sensor as NOAA-21 and flies in the same orbit, about half a lap apart. Together they give about four looks a day, and more toward the poles.',
+    reference: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system'
   },
   {
     norad: 42969, measures: ['methane'], tech: 'Spectrometer', swath: 2600, sunlit: true,
@@ -145,12 +164,12 @@ export const sunset = m => m.ended ? date(m.ended) : m.through + ' or later'
 export const status = m => m.ended ? 'Archive' : 'Active'
 export const orbit = m => m.geo ? 'Geostationary' : m.inclined ? 'Inclined LEO' : 'Sun-synchronous'
 export const altitude = m => m.altitude.toLocaleString('en-US') + ' km'
-export const wmo = m => 'https://space.oscar.wmo.int/satellites/view/' + m.id
+export const wmo = m => 'https://space.oscar.wmo.int/satellites/view/' + (m.wmo || m.id)
 
 function moreMissions() {
-  return [
+  const [sentinel2, sentinel1, landsat, gpm, smap, sentinel3, ...others] = [
     {
-      id:'sentinel_2c', norad:60989, name:'Sentinel-2C', alias:'S2C NDVI crop health',
+      id:'sentinel_2c', family:'Sentinel-2A/B/C', norad:60989, name:'Sentinel-2C', alias:'S2C NDVI crop health',
       agencies: { ESA: esaFacts('sentinel-2'), Copernicus: wiki + 's2-mission' },
       image:'s2.jpg', credit:'ESA / Copernicus', launch:'2024-09-04', through:2034, altitude:786,
       artSource: copernicus + 'sentinel-2',
@@ -162,7 +181,7 @@ function moreMissions() {
       note:'The red and near-infrared bands help show changes in crops and forest cover. Four bands have 10 m pixels. The rest use 20 or 60 m pixels. The 10-day repeat is for Sentinel-2C alone.'
     },
     {
-      id:'sentinel_1c', norad:62261, name:'Sentinel-1C', alias:'S1C InSAR interferometry subsidence',
+      id:'sentinel_1c', family:'Sentinel-1C/D', norad:62261, name:'Sentinel-1C', alias:'S1C InSAR interferometry subsidence',
       agencies: { ESA: esaFacts('sentinel-1'), Copernicus: wiki + 's1-mission' },
       image:'s1.jpg', credit:'ESA / Copernicus', launch:'2024-12-05', through:2034, altitude:693,
       artSource: copernicus + 'sentinel-1',
@@ -175,7 +194,7 @@ function moreMissions() {
       note:'Radar can map floods even under cloud cover. Pairs of images can also reveal ground movement. The resolution shown here applies to a single look in Interferometric Wide mode.'
     },
     {
-      id:'landsat_9', norad:49260, name:'Landsat 9', alias:'L9 Landsat-9 NDVI NBR',
+      id:'landsat_9', family:'Landsat 8/9', norad:49260, name:'Landsat 9', alias:'L9 Landsat-9 NDVI NBR',
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-9', NASA: nasa('landsat-9') },
       image:'ls9.jpg', credit:'NASA', launch:'2021-09-27', through:2031, altitude:705,
       artSource: nasa('landsat-9'),
@@ -215,7 +234,7 @@ function moreMissions() {
       note:'A 36 km cell can span many fields, so SMAP is most useful for regional soil moisture patterns. Frozen ground and dense vegetation can obscure the signal.'
     },
     {
-      id:'sentinel_3b', norad:43437, name:'Sentinel-3B', alias:'S3B algae phytoplankton turbidity',
+      id:'sentinel_3b', family:'Sentinel-3A/B', norad:43437, name:'Sentinel-3B', alias:'S3B algae phytoplankton turbidity',
       agencies: { ESA: esaFacts('sentinel-3'), EUMETSAT: 'https://www.eumetsat.int/sentinel-3' },
       image:'s3.jpg', credit:'ESA / Copernicus', launch:'2018-04-25', through:2028, altitude:814.5,
       artSource: copernicus + 'sentinel-3',
@@ -284,6 +303,108 @@ function moreMissions() {
       note:'Thermal infrared images show cloud tops and the movement of typhoons over the western Pacific, day and night. The 2 km spacing applies directly below the satellite.'
     }
   ]
+  return [
+    sentinel2,
+    sister(sentinel2, {
+      id:'sentinel_2b', norad:42063, name:'Sentinel-2B', alias:'S2B NDVI crop health', launch:'2017-03-07', through:2027,
+      note:'Sentinel-2B flies half an orbit from Sentinel-2C, so the pair passes over the same ground every five days. Four bands have 10 m pixels. The rest use 20 or 60 m pixels.'
+    }),
+    sister(sentinel2, {
+      id:'sentinel_2a', norad:40697, name:'Sentinel-2A', alias:'S2A NDVI crop health', launch:'2015-06-23', through:2027,
+      coverage:'Selected regions', reference:'https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027',
+      swathNote:'Sentinel-2A only takes images in selected regions.',
+      note:'Sentinel-2A adds images to those from 2B and 2C. Copernicus plans to end this extra campaign on 31 December 2027.'
+    }),
+    sentinel1,
+    sister(sentinel1, {
+      id:'sentinel_1d', norad:66315, name:'Sentinel-1D', alias:'S1D InSAR interferometry subsidence', launch:'2025-11-04', through:2035,
+      note:'Sentinel-1D carries the same radar as Sentinel-1C and flies half an orbit away, so the pair covers the same track every six days. The resolution shown here applies to a single look in Interferometric Wide mode.'
+    }),
+    {
+      id:'nisar', norad:65053, name:'NISAR', alias:'NASA-ISRO Synthetic Aperture Radar L-band biomass InSAR',
+      agencies: { NASA: nasa('nisar'), ISRO: 'https://www.isro.gov.in/Mission_GSLVF16_NISAR_Home.html' },
+      image:'nisar.jpg', credit:'NASA / JPL-Caltech', launch:'2025-07-30', through:2028, altitude:747,
+      artSource: nasa('nisar'),
+      sensor:'L-SAR', instrument:'L-band synthetic aperture radar', tech:'Radar',
+      measures:['forest','crops','flood','land'], swath:240, strips:[[-688,-440]], sunlit:false,
+      swathNote:'The radar looks to the left of its path.',
+      pixel:'10–20 m', km:0.02, interval:288, frequency:'12 days', cycle:'Track repeat', coverage:'Global land',
+      product:'NISAR_L2_GCOV_V1', provider:'Alaska Satellite Facility', data:'https://search.asf.alaska.edu/',
+      source:'https://nisar-docs.asf.alaska.edu/gcov/', reference:'https://nisar.jpl.nasa.gov/mission/quick-facts/',
+      swathSource:'https://nisar.jpl.nasa.gov/mission/quick-facts/',
+      note:'NISAR’s 24 cm radar waves reach through leaves to branches and trunks, so it can follow changes in forests and find flooding under trees, day or night and through clouds.'
+    },
+    landsat,
+    sister(landsat, {
+      id:'landsat_8', norad:39084, name:'Landsat 8', alias:'L8 Landsat-8 NDVI NBR',
+      agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-8', NASA: nasa('landsat-8') },
+      image:'ls8.jpg', launch:'2013-02-11', through:2026, artSource: nasa('landsat-8'),
+      sensor:'OLI', instrument:'Operational Land Imager', product:'LC08 Level-2 SR',
+      note:'Landsat 8 and Landsat 9 follow the same tracks eight days apart. Its record starts in 2013, which helps when you compare a place over many years.'
+    }),
+    {
+      id:'iss', wmo:'iss_emit', norad:25544, name:'Space Station', alias:'ISS International Space Station plume leak',
+      agencies: { NASA: nasa('emit'), JPL: 'https://earth.jpl.nasa.gov/emit/' },
+      image:'iss.jpg', photo:true, credit:'NASA', launch:'2022-07-15', through:2029, altitude:424, inclined:true,
+      artSource: 'https://images.nasa.gov/details/iss066e081311',
+      sensor:'EMIT', instrument:'Earth Surface Mineral Dust Source Investigation', tech:'Spectrometer',
+      measures:['methane'], swath:80, strips:[[-32,48]], sunlit:true,
+      swathNote:'EMIT only takes images where a scan is scheduled.',
+      pixel:'60 m', km:0.06, interval:null, frequency:'Variable', cycle:'Track sampling', coverage:'52° S to 52° N',
+      product:'EMITL2BCH4ENH', provider:'NASA Earthdata', data:earthdata+'EMITL2BCH4ENH',
+      source:'https://github.com/emit-sds/emit-sds-tgp/blob/main/docs/EMIT_L2B_TRACE_GAS_User_Guide.md',
+      swathSource:'https://github.com/emit-sds/emit-sds-tgp/blob/main/docs/EMIT_L2B_TRACE_GAS_User_Guide.md',
+      reference:nasa('emit'),
+      note:'EMIT shows methane plumes from single sites such as landfills, pipelines and oil wells. Bright spots can also come from the ground surface, so check a plume’s shape before you trust it. The launch date is the instrument’s.'
+    },
+    gpm,
+    smap,
+    sentinel3,
+    sister(sentinel3, {
+      id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A algae phytoplankton turbidity', launch:'2016-02-16', through:2027,
+      note:'Sentinel-3A carries the same camera as Sentinel-3B. Together they cover the equator in less than two days, excluding sun glint. Clouds can block the view.'
+    }),
+    {
+      id:'sentinel_6b', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves',
+      agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
+      image:'s6.jpg', credit:'NASA, showing Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
+      artSource: 'https://images.nasa.gov/details/PIA24105',
+      sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
+      measures:['sea'], swath:20, nadir:true, sunlit:false,
+      swathNote:'The altimeter measures only below its track. Passes lists it when the track comes within 10 km.',
+      pixel:'300 m', km:0.3, interval:238, frequency:'10 days', cycle:'Track repeat', coverage:'66° S to 66° N',
+      product:'JASON_CS_S6B_L2_ALT_HR_STD_OST_NRT_G', provider:'NASA Earthdata', data:earthdata+'JASON_CS_S6B_L2_ALT_HR_STD_OST_NRT_G',
+      source:'https://user.eumetsat.int/data/satellites/sentinel-6/resources',
+      reference:'https://www.eoportal.org/satellite-missions/copernicus-sentinel-6-michael-freilich',
+      note:'Sentinel-6B measures the height of the sea surface and of waves. It continues a sea level record that began in 1992. The 300 m resolution applies along the track.'
+    },
+    ...others,
+    {
+      id:'earthcare', norad:59908, name:'EarthCARE', alias:'Earth Cloud Aerosol and Radiation Explorer Hakuryu lidar profile',
+      agencies: { ESA: 'https://earth.esa.int/eogateway/missions/earthcare', JAXA: 'https://global.jaxa.jp/projects/sat/earthcare/' },
+      image:'earthcare.jpg', credit:'ESA', launch:'2024-05-28', through:2034, altitude:394,
+      artSource: 'https://earth.esa.int/eogateway/missions/earthcare',
+      sensor:'ATLID', instrument:'Atmospheric Lidar', tech:'Lidar',
+      measures:['aerosol','cloud'], swath:20, nadir:true, sunlit:false,
+      swathNote:'The laser measures only below its track. Passes lists it when the track comes within 10 km.',
+      pixel:'140 m', km:0.14, interval:600, frequency:'25 days', cycle:'Track repeat', coverage:'Global tracks',
+      product:'ATL_EBD_2A', provider:'ESA EarthCARE', data:'https://earth.esa.int/eogateway/missions/earthcare/data',
+      source:'https://earth.esa.int/eogateway/instruments/atlid', reference:'https://www.eoportal.org/satellite-missions/earthcare',
+      note:'The laser shows how high smoke, dust and thin clouds are and how thick each layer is. Its pulses are about 140 m apart along the track, with a value every 103 m in height. Thick clouds block everything below them.'
+    },
+    {
+      id:'tempo', norad:56174, name:'TEMPO', alias:'Tropospheric Emissions Monitoring of Pollution Intelsat 40e',
+      agencies: { NASA: nasa('tempo'), SAO: 'https://tempo.si.edu/instrument.html' },
+      image:'tempo.jpg', credit:'NASA, showing the host satellite Intelsat 40e', launch:'2023-04-07', through:2029, altitude:35786, geo:true,
+      artSource: nasa('tempo'),
+      sensor:'TEMPO', instrument:'Tropospheric Emissions: Monitoring of Pollution', tech:'Spectrometer',
+      measures:['air'], swath:null, sunlit:true, area:northAmerica, pixel:'2 × 4.75 km', km:4.75,
+      interval:1, frequency:'Hourly', cycle:'Daylight scan', coverage:'North America',
+      product:'TEMPO_NO2_L3_NRT', provider:'NASA Earthdata', data:earthdata+'TEMPO_NO2_L3_NRT',
+      source:'https://tempo.si.edu/instrument.html', reference:nasa('tempo'),
+      note:'TEMPO scans North America every hour in daylight, so you can follow pollution from the morning rush to the evening. It travels on the communications satellite Intelsat 40e. The pixel size applies to the center of the scan.'
+    }
+  ]
 }
 
 const variants = {
@@ -292,6 +413,21 @@ const variants = {
     pixel:'≈ 460 m', km:0.464, nightOnly:true, cycle:'Night pass', coverage:'Global land',
     data:earthdata+'VJ246A1_NRT', provider:'NASA Earthdata', source:laads+'VJ246A1_NRT',
     note:'Night lights can reveal power outages or changes in urban areas. The grid spacing is 15 arcseconds, about 460 m at the equator. Clouds, moonlight and snow also affect brightness.'
+  },
+  nisar: {
+    measures:['deformation'], product:'NISAR_L2_GUNW_V1', pixel:'80 m', km:0.08,
+    source:'https://nisar-docs.asf.alaska.edu/gunw/',
+    note:'Each file compares two passes 12 days apart and shows how far the ground moved toward or away from the satellite, for example after an earthquake or above a drained aquifer.'
+  },
+  iss: {
+    measures:['heat','drought'], sensor:'ECOSTRESS', instrument:'ECOsystem Spaceborne Thermal Radiometer Experiment on Space Station',
+    agencies: { NASA: nasa('ecostress'), JPL: 'https://ecostress.jpl.nasa.gov/' }, wmo:'iss_ecostress',
+    tech:'Thermal', launch:'2018-06-29', swath:400, strips:undefined, sunlit:false, pixel:'70 m', km:0.07,
+    swathNote:'ECOSTRESS only takes images where a scan is scheduled.',
+    product:'ECO_L2T_LSTE', data:earthdata+'ECO_L2T_LSTE', reference:nasa('ecostress'),
+    source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/ECOL2_User_Guide_V3.pdf',
+    swathSource:'https://ecostress.jpl.nasa.gov/downloads/atbd/ECOSTRESS_L1_ATBD_Geolocation_2018-03-08.pdf',
+    note:'ECOSTRESS measures how hot the ground and plants are. The station passes at a different local time on each visit, so you can compare morning, afternoon and night. The launch date is the instrument’s.'
   },
   sentinel_5p: {
     measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, source:wiki+'s5p-products',
@@ -305,8 +441,12 @@ const variants = {
   }
 }
 
+variants.noaa_20 = { ...variants.noaa_21, product:'VJ146A1_NRT', data:earthdata+'VJ146A1_NRT', source:laads+'VJ146A1_NRT' }
+variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
+
 // One satellite can offer different products with independent footprints.
 export const products = missions.flatMap(m => variants[m.id] ? [m, {...m,...variants[m.id]}] : [m])
 export const productKey = m => missions.includes(m) ? m.id : m.id + ':' + m.product
-export const swath = m => m.geo ? 'Full disk' : m.swath.toLocaleString('en-US') + ' km'
+export const rowKey = m => m.family || m.id
+export const swath = m => m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.swath.toLocaleString('en-US') + ' km'
 export const lighting = m => m.nightOnly ? 'Night only' : m.sunlit ? 'Daylight' : 'Day and night'

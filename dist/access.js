@@ -11,7 +11,7 @@ const python = ['Python']
 const gis = ['Map software', ...python]
 const table = ['Spreadsheet', ...gis]
 
-export const access = {
+const records = {
   noaa_21: {
     kind: 'Points', gives: 'Each row gives the location, time, brightness and radiative power of a fire detection.',
     format: 'CSV, Shapefile, KML', opens: table, account: 'None', hours: 3, arrives: 'Within 3 hours', size: '5 MB per day, worldwide',
@@ -57,7 +57,7 @@ export const access = {
   sentinel_2c: {
     kind: 'Image', gives: 'True-color images with 10 m pixels, made from three of the 12 visible and infrared bands.',
     format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'None for direct downloads', hours: 4, arrives: 'About 4 hours', size: '160 MB per image', since: 'October 2024',
-    files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2']
+    files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2', 'sentinel-2c']
   },
   sentinel_1c: {
     kind: 'Image', gives: 'Radar images of the ground, even at night or through clouds. The files retain the phase of the radar signal so you can measure ground movement.',
@@ -67,12 +67,12 @@ export const access = {
   landsat_9: {
     kind: 'Image', gives: 'Surface reflectance in seven visible and infrared bands, each in a separate file. The download below is for the red band.',
     format: 'GeoTIFF', opens: gis, account: 'None', hours: 72, arrives: 'Within a few days', size: '100 MB per band', since: 'October 2021',
-    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'red', 'Red band']
+    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'red', 'Red band', 'landsat-9']
   },
   'landsat_9:LC09 Level-2 ST': {
     kind: 'Map', gives: 'A map of how hot the ground surface was when Landsat passed over.',
     format: 'GeoTIFF', opens: gis, account: 'None', hours: 72, arrives: 'Within a few days', size: '85 MB', since: 'October 2021',
-    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'lwir11', 'Temperature']
+    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'lwir11', 'Temperature', 'landsat-9']
   },
   gpm_core_observatory: {
     kind: 'Map', gives: 'Vertical profiles of rain and snow along the path of the radar.',
@@ -114,7 +114,57 @@ export const access = {
     kind: 'Points', gives: 'Historical records of where and when VIIRS detected fires, including brightness and radiative power.',
     format: 'CSV, Shapefile, JSON', opens: table, account: 'Email', arrives: 'Archive only', since: 'January 2012 to November 2026',
     files: [['Request archive', firms + 'download/']]
+  },
+  nisar: {
+    kind: 'Image', gives: 'Radar images with the effect of hills already corrected. Each file covers an area of about 240 by 240 km.',
+    format: 'HDF5', opens: python, account: 'Free', hours: 48, arrives: 'About 2 days', size: 'Up to 6 GB', since: 'September 2025',
+    files: [['Open NISAR archive', 'https://search.asf.alaska.edu/']], newest: ['nasa', 'NISAR_L2_GCOV_V1']
+  },
+  'nisar:NISAR_L2_GUNW_V1': {
+    kind: 'Map', gives: 'Maps of ground movement between two passes, measured along the radar’s line of sight.',
+    format: 'HDF5', opens: python, account: 'Free', hours: 48, arrives: 'About 2 days after the second pass', size: '2 GB', since: 'September 2025',
+    files: [['Open NISAR archive', 'https://search.asf.alaska.edu/']], newest: ['nasa', 'NISAR_L2_GUNW_V1']
+  },
+  iss: {
+    kind: 'Map', gives: 'Maps of extra methane in the air compared with the surroundings, with 60 m pixels.',
+    format: 'GeoTIFF', opens: gis, account: 'Free', hours: 48, arrives: 'About 1 day', size: '40–70 MB', since: 'August 2022',
+    files: [['Search Earthdata', search('EMITL2BCH4ENH')]], newest: ['nasa', 'EMITL2BCH4ENH', /_CH4ENH_[^/]*\.tif$/]
+  },
+  'iss:ECO_L2T_LSTE': {
+    kind: 'Map', gives: 'Maps of surface temperature with 70 m pixels. The download below is the temperature layer.',
+    format: 'GeoTIFF', opens: gis, account: 'Free', hours: 48, arrives: '1–3 days', size: '10–90 MB for all layers', since: 'July 2018',
+    files: [['Search Earthdata', search('ECO_L2T_LSTE')]], newest: ['nasa', 'ECO_L2T_LSTE', /_LST\.tif$/]
+  },
+  sentinel_6b: {
+    kind: 'Points', gives: 'Sea surface height, wave height and wind speed along the satellite’s track.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'Within 3 hours', size: '3 MB', since: 'July 2026',
+    files: [['Search Earthdata', search('JASON_CS_S6B_L2_ALT_HR_STD_OST_NRT_G')]], newest: ['nasa', 'JASON_CS_S6B_L2_ALT_HR_STD_OST_NRT_G']
+  },
+  earthcare: {
+    kind: 'Points', gives: 'Profiles from the ground up to about 40 km that show layers of smoke, dust and thin cloud.',
+    format: 'HDF5', opens: python, account: 'Free', hours: 3, arrives: 'Within a few hours', size: '20–100 MB', since: '2024',
+    files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], newest: ['earthcare', 'ATL_EBD_2A']
+  },
+  tempo: {
+    kind: 'Map', gives: 'Hourly maps of nitrogen dioxide in the lower atmosphere from Mexico to southern Canada.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'Within 3 hours', since: 'August 2026 for this early version. Final data go back to August 2023.',
+    files: [['Search Earthdata', search('TEMPO_NO2_L3')]], newest: ['nasa', 'TEMPO_NO2_L3_NRT']
   }
+}
+
+// Sister satellites deliver the same files under another name.
+const like = (key, changes) => ({ ...records[key], ...changes })
+const recent = name => [['Last 24 hours', fires + name + '_24h.csv'], ['Last 7 days', fires + name + '_7d.csv']]
+export const access = {
+  ...records,
+  noaa_20: like('noaa_21', { files: recent('noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global') }),
+  'noaa_20:VJ146A1_NRT': like('noaa_21:VJ246A1_NRT', { since: 'Past week. Older nights are in VJ146A1.', files: [['Search Earthdata', search('VJ146A1_NRT')]], newest: ['nasa', 'VJ146A1_NRT'] }),
+  sentinel_2a: like('sentinel_2c', { since: 'July 2015', newest: ['sentinel2', 'sentinel-2a'] }),
+  sentinel_2b: like('sentinel_2c', { since: 'July 2017', newest: ['sentinel2', 'sentinel-2b'] }),
+  sentinel_1d: like('sentinel_1c', { since: 'April 2026', newest: ['copernicus', 'SENTINEL-1', 'S1D_IW_SLC'] }),
+  sentinel_3a: like('sentinel_3b', { since: 'April 2016', newest: ['copernicus', 'SENTINEL-3', 'S3A_OL_2_WFR'] }),
+  landsat_8: like('landsat_9', { since: 'March 2013', newest: ['landsat', 'red', 'Red band', 'landsat-8'] }),
+  'landsat_8:LC08 Level-2 ST': like('landsat_9:LC09 Level-2 ST', { since: 'March 2013', newest: ['landsat', 'lwir11', 'Temperature', 'landsat-8'] })
 }
 
 export const accountText = { None: 'Not needed', Free: 'Free account', Email: 'Email code or free account' }
@@ -156,31 +206,44 @@ async function catalogue(collection, name, p) {
 
 // Each source returns up to three files that cover the place, newest first.
 const sources = {
-  async nasa(p, name) {
+  async nasa(p, name, wanted = /\.(nc4?|h5|hdf5?)$/i) {
     const query = new URLSearchParams({ short_name: name, point: p.lon + ',' + p.lat, sort_key: '-start_date', page_size: 3 })
     const { feed } = await json('https://cmr.earthdata.nasa.gov/search/granules.json?' + query)
     return feed.entry.map(g => {
       const links = (g.links || []).filter(l => !l.inherited && archiveUrl(l.href, 'nasa.gov'))
+      const previews = links.filter(l => /browse#$/.test(l.rel) && /\.(png|jpe?g)(\?|$)/.test(l.href) && !/protected/.test(l.href))
       return {
         time: g.time_start, size: g.granule_size && megabytes(Number(g.granule_size)),
-        link: links.find(l => /\/data#$/.test(l.rel) && /\.(nc4?|h5|hdf5?)(\?|$)/i.test(l.href))?.href,
-        preview: links.find(l => /browse#$/.test(l.rel) && /\.(png|jpe?g)(\?|$)/.test(l.href) && !/protected/.test(l.href))?.href
+        link: links.find(l => /\/data#$/.test(l.rel) && wanted.test(l.href.split('?')[0]))?.href,
+        preview: previews.find(l => /thumb/.test(l.href))?.href || previews[0]?.href
       }
     })
   },
-  async sentinel2(p) {
-    return (await stac('https://earth-search.aws.element84.com/v1', 'sentinel-2-c1-l2a', 'sentinel-2c', p)).map(f => ({
+  async sentinel2(p, platform) {
+    return (await stac('https://earth-search.aws.element84.com/v1', 'sentinel-2-c1-l2a', platform, p)).map(f => ({
       time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'],
       link: archiveUrl(f.assets.visual?.href, 'amazonaws.com'), preview: archiveUrl(f.assets.thumbnail?.href, 'amazonaws.com')
     }))
   },
-  async landsat(p, band) {
+  async landsat(p, band, label, platform) {
     const host = 'https://planetarycomputer.microsoft.com/api/'
-    return (await stac(host + 'stac/v1', 'landsat-c2-l2', 'landsat-9', p)).filter(f => archiveUrl(f.assets[band]?.href, 'blob.core.windows.net')).map(f => ({
+    return (await stac(host + 'stac/v1', 'landsat-c2-l2', platform, p)).filter(f => archiveUrl(f.assets[band]?.href, 'blob.core.windows.net')).map(f => ({
       time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], sign: host + 'sas/v1/sign?href=' + encodeURIComponent(f.assets[band].href),
       preview: f.assets.red && host + 'data/v1/item/preview.png?' + new URLSearchParams([['collection', 'landsat-c2-l2'], ['item', f.id], ['assets', 'red'], ['assets', 'green'], ['assets', 'blue'],
         ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'], ['max_size', '256']])
     }))
+  },
+  // The laser track is a thin line, so accept files that pass within about 50 km.
+  async earthcare(p, type) {
+    const wide = Math.min(180, 0.45 / Math.max(0.05, Math.cos(p.lat * Math.PI / 180)))
+    const box = [Math.max(-180, p.lon - wide), Math.max(-90, p.lat - 0.45), Math.min(180, p.lon + wide), Math.min(90, p.lat + 0.45)]
+    const query = new URLSearchParams({ productType: type, limit: 3, bbox: box.map(v => v.toFixed(2)).join() })
+    const { features } = await json('https://catalog.maap.eo.esa.int/catalogue/collections/EarthCAREL2Validated_MAAP/items?' + query)
+    return features.map(f => {
+      const file = f.assets.enclosure_h5
+      return { time: f.properties.datetime, size: file?.['file:size'] && megabytes(file['file:size'] / 1e6),
+        link: archiveUrl(file?.href, 'maap.eo.esa.int'), preview: archiveUrl(f.assets.thumbnail?.href, 'maap.eo.esa.int') }
+    })
   },
   async copernicus(p, collection, name) {
     return (await catalogue(collection, name, p)).map(f => ({

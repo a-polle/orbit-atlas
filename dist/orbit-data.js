@@ -3,12 +3,10 @@
 export const hour = 3_600_000
 const base = 'https://celestrak.org/NORAD/elements/gp.php?'
 const sources = [
-  ['GROUP=resource', [27424, 39574, 40376, 42969, 43437, 43613, 49260, 54754, 60989]],
-  ['GROUP=weather', [41836, 54234, 60133]],
+  ['GROUP=resource', [27424, 39084, 39574, 40376, 40697, 41335, 42063, 42969, 43437, 43613, 49260, 54754, 60989, 66514]],
+  ['GROUP=weather', [41836, 43013, 54234, 60133]],
   ['GROUP=science', [40059]],
-  ['CATNR=43672', [43672]],
-  ['CATNR=58928', [58928]],
-  ['CATNR=62261', [62261]]
+  ...[25544, 43672, 56174, 58928, 59908, 62261, 65053, 66315].map(id => ['CATNR=' + id, [id]])
 ]
 
 export const gpLink = m => base + 'CATNR=' + m.norad + '&FORMAT=csv'

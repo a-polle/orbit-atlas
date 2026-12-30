@@ -54,7 +54,7 @@ button:disabled{opacity:.45;cursor:default}
 .homemark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;color:#ffe08a;filter:drop-shadow(0 1px 3px #000)}
 .homemark svg{width:26px;height:26px;fill:#3b2f0acc}
 @media(max-width:610px){
-  .timeline{--name:88px}
+  .timeline{--name:100px}
   .line>span{font-size:.75rem}
   .line em{font-size:.7rem;padding:0 4px}
   .placeform .outline{flex:1;white-space:nowrap}

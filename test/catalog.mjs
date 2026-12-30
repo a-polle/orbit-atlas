@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
-import { fields, measures, select } from '../dist/catalog.js'
+import { fields, measures, select, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
   const [himawari] = select({agency:'JMA'},'JMA').list
@@ -40,16 +40,33 @@ test('archived mission age stops at the instrument end date', () => {
 
 test('combine topics and sensor characteristics on the same product', () => {
   const ids = f => select(f).list.map(m => m.id)
-  assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','sentinel_5p'])
+  assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p'])
   assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19'])
-  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c'])
-  assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_9','sentinel_2c'])
+  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar'])
+  assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_9','nisar','sentinel_2c'])
   assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])
   assert.equal(select({measures:['heat']}).list[0].sensor,'TIRS-2')
   assert.equal(select({measures:['air']}).list[0].km,5.5)
   assert.equal(select({},'noaa night lights').list[0].product,'VJ246A1_NRT')
   assert.equal(select({},'S5P no₂').list[0].product,'L2__NO2___')
   assert.equal(select({sort:'fine'}).list[0].km,0.01)
+})
+
+test('sister satellites share a row and keep their own records', () => {
+  const {list, groups, count} = select()
+  assert.equal(count, missions.length)
+  assert.equal(list.length, groups.size)
+  assert.ok(list.length < missions.length)
+  const group = groups.get('Sentinel-2A/B/C')
+  assert.equal(rowName(group), 'Sentinel-2A/B/C')
+  assert.equal(new Set(group.map(m => m.norad)).size, 3)
+  assert.deepEqual(sisters(groups.get('Landsat 8/9').find(m => m.sensor === 'TIRS'),groups.get('Landsat 8/9')).map(m => m.sensor), ['TIRS-2','TIRS'])
+  assert.equal(select({},'sentinel-2a').list[0].id, 'sentinel_2a')
+  assert.equal(select({},'sentinel-2').list[0].id, 'sentinel_2c')
+  const one = select({},'',new Set(['sentinel_2a']))
+  assert.equal(rowName(one.groups.get('Sentinel-2A/B/C')), 'Sentinel-2A')
+  const picked = select({},'',null,new Map([['Sentinel-2A/B/C','sentinel_2a']]))
+  assert.ok(picked.list.some(m => m.id === 'sentinel_2a'))
 })
 
 test('each filter choice has at least one matching product', () => {

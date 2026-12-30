@@ -16,7 +16,7 @@ function stored() {
   } catch { return null }
 }
 
-export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh, notify, initialPlace = stored() }) {
+export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, initialPlace = stored() }) {
   let place = initialPlace, after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
@@ -41,19 +41,34 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
         result.later = more?.passes.find(usable)
         result.miss = [result.miss, more?.miss].filter(Boolean).sort((a, b) => a.missed - b.missed)[0]
         result.until = more?.until || result.until
+        result.light = [...result.passes, ...(more?.passes || [])].some(p => p.unfit)
       }
     }
     cache.set(key, result)
     return result
   }
 
+  // Combine the satellites that carry the same sensor. Each pass keeps its own.
+  function together(m) {
+    const group = sisters(m).filter(x => !x.ended)
+    if (group.length < 2) return chances(m)
+    const all = group.map(x => ({ m: x, ...chances(x) })).filter(r => r.passes)
+    if (!all.length) return {}
+    const early = (a, b) => a.time - b.time
+    const passes = all.flatMap(r => r.passes.map(p => ({ ...p, by: r.m }))).sort(early)
+    const later = passes.some(usable) ? undefined : all.filter(r => r.later).map(r => ({ ...r.later, by: r.m })).sort(early)[0]
+    return { passes, later, light: all.some(r => r.light), miss: all.map(r => r.miss).filter(Boolean).sort((a, b) => a.missed - b.missed)[0],
+      until: new Date(Math.min(...all.map(r => r.until))) }
+  }
+
   function next(m) {
     if (!place || m.ended) return ''
-    const { fixed, passes: list, later, until } = chances(m)
+    const { fixed, passes: list, later, until, light } = together(m)
     if (!fixed && !list) return ''
     const pass = list?.find(usable) || later
-    const text = fixed ? (fixed.visible ? 'Always in view' : 'Out of view') :
-      pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') : 'None before ' + time(until, { day: 'numeric', month: 'short' })
+    const text = fixed ? (!fixed.visible ? 'Out of view' : m.sunlit ? 'In view by day' : 'Always in view') :
+      pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') + (pass.by && pass.by !== m ? ' <small>' + pass.by.name + '</small>' : '') :
+        (!light ? 'None' : m.nightOnly ? 'Only in daylight' : 'Only in the dark') + ' before ' + time(until, { day: 'numeric', month: 'short' })
     return `<div class="nextPass"><span>${fixed ? '' : 'Next over '}${escape(place.name)}</span><b>${text}</b></div>`
   }
 
@@ -85,17 +100,18 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
     if (!result.passes) return 'No orbit data'
     if (result.passes.some(usable)) return ''
     if (result.later) return 'Next ' + time(result.later.time)
+    if (result.light) return `${m.nightOnly ? 'Only in daylight' : 'Only in the dark'} before ${time(result.until, { day: 'numeric', month: 'short' })}`
     const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
     return near ? `${none}<span> · Closest pass misses by ${Math.max(1, Math.round(near.missed))} km</span>` : none
   }
 
   function rows() {
-    return listed().filter(m => !m.ended).map(m => ({ m, result: chances(m) }))
+    return listed().filter(m => !m.ended).map(m => ({ m, name: nameOf(m), result: together(m) }))
   }
 
   function table(all) {
     const list = all.filter(({ m }) => !only || m.id === only).flatMap(({ m, result }) =>
-      [...(result.passes || []).filter(usable), ...(result.later ? [result.later] : [])].map(pass => ({ m, pass })))
+      [...(result.passes || []).filter(usable), ...(result.later ? [result.later] : [])].map(pass => ({ m: pass.by || m, pass })))
     return list.sort((a, b) => a.pass.time - b.pass.time)
   }
 
@@ -138,8 +154,11 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
     const light = excluded.every(({ m }) => m.sunlit) ? 'Too dark' :
       excluded.every(({ m }) => m.nightOnly) ? 'Too bright' : 'Too bright or too dark'
     const days = midnights(start, end)
-    const notes = all.map(({ m }) => m).filter(m => m.swathNote && (!only || m.id === only))
-    const old = all.map(({ m }) => epoch(m)).filter(Boolean).sort((a, b) => a - b)[0]
+    const notes = all.filter(({ m }) => !only || m.id === only).flatMap(({ m, name }) => {
+      const group = sisters(m), shared = group.every(x => x.swathNote === m.swathNote)
+      return shared ? [{ name, swathNote: m.swathNote }] : group
+    }).filter(m => m.swathNote)
+    const old = all.flatMap(({ m }) => sisters(m)).filter(m => !m.ended).map(epoch).filter(Boolean).sort((a, b) => a - b)[0]
     const age = old ? (start - old) / day : 0
     box.innerHTML = `
       <div class="between where"><div><h3>${escape(place.name)}<button id="forget" aria-label="Clear place" title="Clear place">${icon('x')}</button></h3>${place.name === position(place) ? '' : '<span>' + position(place) + '</span>'}</div>
@@ -148,14 +167,14 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
       <div class="timeline" aria-hidden="true">
         <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
         <div class="line axis"><span></span><div>${days.map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
-        ${all.map(({ m, result }) => `<div class="line" data-row="${m.id}"><span>${m.name}</span><div>${
+        ${all.map(({ m, name, result }) => `<div class="line" data-row="${m.id}"><span>${name}</span><div>${
           result.fixed?.visible ? '<i class="always"></i>' : rowNote(m, result) ? `<em>${rowNote(m, result)}</em>` :
           result.passes.map(p => `<i class="tick ${p.unfit ? 'unfit' : ''}" style="left:${share(p.time)}"></i>`).join('')}</div></div>`).join('')}
         <div id="tip" hidden></div>
       </div>
       <div class="key"><span><i class="tick"></i>Pass</span>${excluded.length ? `<span><i class="tick unfit"></i>${light}</span>` : ''}<span><i class="night"></i>Night</span></div>
       <div class="between passhead"><h3>Passes</h3><div>
-        <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${m.name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
+        <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m, name }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
         <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button></div></div>
       ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th></tr></thead><tbody>
         ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
@@ -192,8 +211,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
       const fixed = entry?.result.fixed
       tip.hidden = !pass && !fixed?.visible
       if (tip.hidden) return
-      tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${entry.m.name}<br>${Math.round(pass.km)} km ${pass.side} of the ground track<br>View angle ${Math.round(pass.zenith)}°, Sun ${Math.round(pass.sun)}°` :
-        `<b>Always in view</b>${entry.m.name}<br>View angle ${Math.round(fixed.zenith)}°<br>${entry.m.frequency} between scans`
+      tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${(pass.by || entry.m).name}<br>${Math.round(pass.km)} km ${pass.side} of the ground track<br>View angle ${Math.round(pass.zenith)}°, Sun ${Math.round(pass.sun)}°` :
+        `<b>${entry.m.sunlit ? 'In view by day' : 'Always in view'}</b>${entry.m.name}<br>View angle ${Math.round(fixed.zenith)}°<br>${entry.m.frequency} between scans`
       const base = line.getBoundingClientRect()
       const at = track.left - base.left + (pass ? (pass.time - start) / (end - start) * track.width : x)
       tip.style.left = Math.min(Math.max(at - tip.offsetWidth / 2, 0), base.width - tip.offsetWidth) + 'px'

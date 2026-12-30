@@ -139,7 +139,17 @@ export function fixedView(m, place, locate, date = new Date()) {
   const here = locate(m, date)
   if (!here) return null
   const zenith = viewZenith(distance(here, place), here.altitude)
-  return { zenith, visible: zenith <= fullDiskLimit, lon: here.lon }
+  return { zenith, visible: zenith <= fullDiskLimit && (!m.area || inside(place, m.area)), lon: here.lon }
+}
+
+// Count how many edges of the outline lie east of the point.
+export function inside({ lat, lon }, outline) {
+  let within = false
+  outline.forEach(([a, x], i) => {
+    const [b, y] = outline.at(i - 1)
+    if (a > lat !== b > lat && lon < x + (lat - a) / (b - a) * (y - x)) within = !within
+  })
+  return within
 }
 
 // Accepts "43.06, 141.35", "43.06 141.35", "43.06N 141.35E" and "141.35E, 43.06N".

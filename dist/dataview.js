@@ -46,7 +46,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
       ${f.preview ? `<img src="${escape(f.preview)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="nopreview">${icon('database')}</span>`}
       <div><b>${when(f.time)}</b><span>${[f.size, f.cloud != null && Math.round(f.cloud) + '% cloud cover'].filter(Boolean).join(', ')}</span>
         ${f.name ? `<code>${escape(f.name)}</code>` : ''}</div>${action(f)}</li>`).join('')}</ul>
-      ${a.account === 'Free' ? `<p class="fine">${a.newest[0] === 'nasa' ? 'Sign in with a free NASA Earthdata account to download.' : 'Paste the file name into the map’s search box. You’ll need a free Copernicus account to download it.'}</p>` : ''}`
+      ${a.account === 'Free' ? `<p class="fine">${a.newest[0] === 'nasa' ? 'Sign in with a free NASA Earthdata account to download.' : a.newest[0] === 'earthcare' ? 'These tracks pass within about 50 km. Sign in with a free ESA account to download.' : 'Paste the file name into the map’s search box. You’ll need a free Copernicus account to download it.'}</p>` : ''}`
     for (const image of box.querySelectorAll('img')) image.onerror = () => { image.outerHTML = `<span class="nopreview">${icon('database')}</span>` }
     for (const b of box.querySelectorAll('[data-sign]')) b.onclick = async () => {
       b.disabled = true

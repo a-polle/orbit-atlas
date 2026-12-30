@@ -21,6 +21,27 @@ test('data filters find open and fast products', () => {
   for (const [key, , choices] of dataFields(productKey)) for (const [value] of choices) assert.ok(names({ [key]: String(value) }).length, key + ' ' + value)
 })
 
+test('each sister satellite searches its own files', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [], value: [] }))
+  const place = { lat: 43.06, lon: 141.35 }
+  for (const [key, name] of [['sentinel_2a','sentinel-2a'],['sentinel_2c','sentinel-2c'],['landsat_8','landsat-8'],['landsat_9','landsat-9']]) {
+    await newest(access[key], place)
+    assert.equal(JSON.parse(request.mock.calls.at(-1).arguments[1].body).query.platform.eq, name)
+  }
+  await newest(access.sentinel_1d, place)
+  assert.match(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter'), /S1D_IW_SLC/)
+  await newest(access.earthcare, place)
+  assert.equal(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('productType'), 'ATL_EBD_2A')
+})
+
+test('the temperature layer is chosen from a file with several layers', async t => {
+  const base = 'https://data.lpdaac.earthdatacloud.nasa.gov/ECOv003_L2T_LSTE_32UMV_01'
+  const data = 'http://esipfed.org/ns/fedsearch/1.1/data#'
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ feed: { entry: [
+    { links: ['_view_zenith.tif','_LST_err.tif','_LST.tif'].map(end => ({ href: base + end, rel: data })) }] } }))
+  assert.equal((await newest(access['iss:ECO_L2T_LSTE'], { lat: 49, lon: 8.8 }))[0].link, base + '_LST.tif')
+})
+
 test('archive queries round coordinates and use the returned data link', async t => {
   const file = 'https://data.gesdisc.earthdata.nasa.gov/data/example.nc'
   const entry = href => ({ links: [{ href, rel: 'https://esipfed.org/ns/fedsearch/1.1/data#' }] })
