@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { initEarth } from '../dist/earth-gl.js'
+import { sunlight } from '../dist/globe.js'
+
+test('the globe is lit from the real position of the Sun', () => {
+  // 17:20 UTC on 30 December: noon near 80° W, night over Japan.
+  const date = new Date('2026-12-30T17:20:00Z')
+  assert.ok(sunlight(-80, -23, date)[2] > 0.99)
+  assert.ok(sunlight(140, 35, date)[2] < -0.5)
+  assert.ok(sunlight(-120, 0, date)[0] > 0 && sunlight(-40, 0, date)[0] < 0)
+})
 
 test('missing WebGL leaves the original canvas available for 2D drawing', () => {
   assert.equal(initEarth({ getContext: () => null }), null)

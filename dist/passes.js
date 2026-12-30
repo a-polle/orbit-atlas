@@ -30,16 +30,22 @@ export function viewZenith(km, altitude) {
 
 // Solar elevation without refraction, after the Astronomical Almanac's low
 // precision formulas. The error stays near 0.01 degrees between 1950 and 2050.
-export function sunElevation(place, date) {
+// The point on Earth where the Sun is overhead.
+export function sunPoint(date) {
   const n = (date - Date.UTC(2000, 0, 1, 12)) / day
   const g = (357.528 + 0.9856003 * n) * rad
   const ecliptic = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad
   const tilt = (23.439 - 4e-7 * n) * rad
   const declination = Math.asin(Math.sin(tilt) * Math.sin(ecliptic))
   const ascension = Math.atan2(Math.cos(tilt) * Math.sin(ecliptic), Math.cos(ecliptic))
-  const sidereal = (280.46061837 + 360.98564736629 * n + place.lon) * rad
-  return Math.asin(Math.sin(place.lat * rad) * Math.sin(declination) +
-    Math.cos(place.lat * rad) * Math.cos(declination) * Math.cos(sidereal - ascension)) / rad
+  const lon = ascension / rad - 280.46061837 - 360.98564736629 * n
+  return { lat: declination / rad, lon: lon - 360 * Math.round(lon / 360) }
+}
+
+export function sunElevation(place, date) {
+  const sun = sunPoint(date)
+  return Math.asin(Math.sin(place.lat * rad) * Math.sin(sun.lat * rad) +
+    Math.cos(place.lat * rad) * Math.cos(sun.lat * rad) * Math.cos((sun.lon - place.lon) * rad)) / rad
 }
 
 // Strips the instrument sees, in km from the ground track. Positive values lie
