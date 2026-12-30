@@ -1,4 +1,5 @@
 import { missions, products, productKey, orbit, status, lighting } from './missions.js'
+import { dataFields } from './access.js'
 
 // Short names appear on the globe and cards. Each search also checks the
 // science terms and the ways people describe the project in plain language.
@@ -55,7 +56,9 @@ export const color = key => topics[topic(key)][2]
 export const byKey = id => products.find(m => productKey(m) === id)
 
 const group = values => [...new Set(values)].sort().map(name => [name, name])
+export const dataFilters = dataFields(productKey)
 export const fields = [
+  ...dataFilters,
   ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
   ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
   ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],

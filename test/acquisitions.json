@@ -1,0 +1,265 @@
+{
+ "elements": {
+  "sentinel_2c": {
+   "OBJECT_NAME": "SENTINEL-2C",
+   "OBJECT_ID": "2024-157A",
+   "EPOCH": "2026-12-30T04:28:37.983936",
+   "MEAN_MOTION": 14.30817249,
+   "ECCENTRICITY": 0.0001339,
+   "INCLINATION": 98.5678,
+   "RA_OF_ASC_NODE": 76.1649,
+   "ARG_OF_PERICENTER": 99.8447,
+   "MEAN_ANOMALY": 260.2887,
+   "EPHEMERIS_TYPE": 0,
+   "CLASSIFICATION_TYPE": "U",
+   "NORAD_CAT_ID": 60989,
+   "ELEMENT_SET_NO": 999,
+   "REV_AT_EPOCH": 12101,
+   "BSTAR": 3.7473e-05,
+   "MEAN_MOTION_DOT": 5.5e-07,
+   "MEAN_MOTION_DDOT": 0
+  },
+  "noaa_21": {
+   "OBJECT_NAME": "NOAA 21 (JPSS-2)",
+   "OBJECT_ID": "2022-150A",
+   "EPOCH": "2026-12-30T06:18:39.187584",
+   "MEAN_MOTION": 14.1956515,
+   "ECCENTRICITY": 0.0002039,
+   "INCLINATION": 98.727,
+   "RA_OF_ASC_NODE": 299.9163,
+   "ARG_OF_PERICENTER": 25.2247,
+   "MEAN_ANOMALY": 334.9028,
+   "EPHEMERIS_TYPE": 0.0,
+   "CLASSIFICATION_TYPE": "U",
+   "NORAD_CAT_ID": 54234.0,
+   "ELEMENT_SET_NO": 999.0,
+   "REV_AT_EPOCH": 21436.0,
+   "BSTAR": 2.6838314e-05,
+   "MEAN_MOTION_DOT": 1.3e-07,
+   "MEAN_MOTION_DDOT": 0.0
+  },
+  "sentinel_3b": {
+   "OBJECT_NAME": "SENTINEL-3B",
+   "OBJECT_ID": "2018-039A",
+   "EPOCH": "2026-12-30T03:10:52.979232",
+   "MEAN_MOTION": 14.26737384,
+   "ECCENTRICITY": 0.00016,
+   "INCLINATION": 98.6242,
+   "RA_OF_ASC_NODE": 68.8434,
+   "ARG_OF_PERICENTER": 96.2364,
+   "MEAN_ANOMALY": 263.8999,
+   "EPHEMERIS_TYPE": 0,
+   "CLASSIFICATION_TYPE": "U",
+   "NORAD_CAT_ID": 43437,
+   "ELEMENT_SET_NO": 999,
+   "REV_AT_EPOCH": 45206,
+   "BSTAR": 3.5769e-05,
+   "MEAN_MOTION_DOT": 4.3e-07,
+   "MEAN_MOTION_DDOT": 0
+  },
+  "sentinel_1c": {
+   "OBJECT_NAME": "SENTINEL-1C",
+   "OBJECT_ID": "2024-235A",
+   "EPOCH": "2026-12-30T05:55:30.621216",
+   "MEAN_MOTION": 14.59200773,
+   "ECCENTRICITY": 0.00012517,
+   "INCLINATION": 98.1824,
+   "RA_OF_ASC_NODE": 8.747,
+   "ARG_OF_PERICENTER": 89.1689,
+   "MEAN_ANOMALY": 270.9654,
+   "EPHEMERIS_TYPE": 0,
+   "CLASSIFICATION_TYPE": "U",
+   "NORAD_CAT_ID": 62261,
+   "ELEMENT_SET_NO": 999,
+   "REV_AT_EPOCH": 11000,
+   "BSTAR": 1.9132583e-05,
+   "MEAN_MOTION_DOT": 4.4e-07,
+   "MEAN_MOTION_DDOT": 0
+  }
+ },
+ "observed": [
+  {
+   "mission": {
+    "id": "noaa_21",
+    "swath": 3060
+   },
+   "name": "Nairobi",
+   "place": {
+    "lat": -1.29,
+    "lon": 36.82
+   },
+   "from": "2026-12-26T00:00:00Z",
+   "days": 3.5,
+   "tolerance": 20,
+   "source": "NASA CMR, VJ203IMG_NRT",
+   "times": [
+    [
+     "2026-12-26T10:54:00.000Z",
+     "2026-12-26T11:00:00.000Z"
+    ],
+    [
+     "2026-12-26T23:36:00.000Z",
+     "2026-12-26T23:42:00.000Z"
+    ],
+    [
+     "2026-12-27T10:36:00.000Z",
+     "2026-12-27T10:42:00.000Z"
+    ],
+    [
+     "2026-12-27T23:18:00.000Z",
+     "2026-12-27T23:24:00.000Z"
+    ],
+    [
+     "2026-12-28T10:18:00.000Z",
+     "2026-12-28T10:24:00.000Z"
+    ],
+    [
+     "2026-12-28T23:00:00.000Z",
+     "2026-12-28T23:06:00.000Z"
+    ],
+    [
+     "2026-12-29T11:36:00.000Z",
+     "2026-12-29T11:42:00.000Z"
+    ]
+   ]
+  },
+  {
+   "mission": {
+    "id": "sentinel_1c",
+    "strips": [
+     [
+      344,
+      617
+     ]
+    ]
+   },
+   "name": "Bremen",
+   "place": {
+    "lat": 53.08,
+    "lon": 8.8
+   },
+   "from": "2026-12-17T00:00:00Z",
+   "days": 12.5,
+   "tolerance": 20,
+   "source": "ASF, Sentinel-1C IW",
+   "times": [
+    [
+     "2026-12-19T05:32:38Z",
+     "2026-12-19T05:33:05Z"
+    ],
+    [
+     "2026-12-22T17:08:01Z",
+     "2026-12-22T17:08:29Z"
+    ],
+    [
+     "2026-12-24T05:40:52Z",
+     "2026-12-24T05:41:19Z"
+    ],
+    [
+     "2026-12-27T17:16:08Z",
+     "2026-12-27T17:16:34Z"
+    ]
+   ]
+  },
+  {
+   "mission": {
+    "id": "sentinel_2c",
+    "swath": 290,
+    "sunlit": true
+   },
+   "name": "Bremen",
+   "place": {
+    "lat": 53.08,
+    "lon": 8.8
+   },
+   "from": "2026-12-13T00:00:00Z",
+   "days": 16.5,
+   "tolerance": 60,
+   "source": "Earth Search, sentinel-2-l1c",
+   "times": [
+    [
+     "2026-12-19T10:36:17.127000Z",
+     "2026-12-19T10:36:17.127000Z"
+    ],
+    [
+     "2026-12-22T10:46:12.470000Z",
+     "2026-12-22T10:46:12.470000Z"
+    ],
+    [
+     "2026-12-29T10:36:21.293000Z",
+     "2026-12-29T10:36:21.293000Z"
+    ]
+   ]
+  },
+  {
+   "mission": {
+    "id": "sentinel_3b",
+    "strips": [
+     [
+      -327,
+      947
+     ]
+    ],
+    "sunlit": true
+   },
+   "name": "Bremen",
+   "place": {
+    "lat": 53.08,
+    "lon": 8.8
+   },
+   "from": "2026-12-24T00:00:00Z",
+   "days": 5,
+   "tolerance": 20,
+   "source": "Copernicus Data Space, S3B_OL_1_EFR",
+   "times": [
+    [
+     "2026-12-24T09:44:31.729000Z",
+     "2026-12-24T09:45:56.888823Z"
+    ],
+    [
+     "2026-12-25T09:18:20.643000Z",
+     "2026-12-25T09:19:46.014857Z"
+    ],
+    [
+     "2026-12-27T10:06:57.793000Z",
+     "2026-12-27T10:08:23.459274Z"
+    ],
+    [
+     "2026-12-28T09:40:46.700000Z",
+     "2026-12-28T09:42:12.533769Z"
+    ]
+   ]
+  },
+  {
+   "mission": {
+    "id": "sentinel_3b",
+    "strips": [
+     [
+      -327,
+      947
+     ]
+    ],
+    "sunlit": true
+   },
+   "name": "Nairobi",
+   "place": {
+    "lat": -1.29,
+    "lon": 36.82
+   },
+   "from": "2026-12-24T00:00:00Z",
+   "days": 5,
+   "tolerance": 20,
+   "source": "Copernicus Data Space, S3B_OL_1_EFR",
+   "times": [
+    [
+     "2026-12-26T07:24:35.928486Z",
+     "2026-12-26T07:27:35.928486Z"
+    ],
+    [
+     "2026-12-27T07:01:25.020680Z",
+     "2026-12-27T07:04:25.020680Z"
+    ]
+   ]
+  }
+ ]
+}

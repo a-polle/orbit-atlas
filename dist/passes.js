@@ -1,0 +1,136 @@
+// Observation chances for one place. The caller supplies locate(mission, date),
+// which returns the point below the satellite as { lat, lon, altitude } in
+// degrees and kilometres. Nothing here touches the page.
+const rad = Math.PI / 180
+const earth = 6371.0088
+const minute = 60000
+const day = 1440 * minute
+
+export const fullDiskLimit = 80
+export const lowSun = 20
+
+const vector = ({ lat, lon }) => {
+  const c = Math.cos(lat * rad)
+  return [c * Math.cos(lon * rad), c * Math.sin(lon * rad), Math.sin(lat * rad)]
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const length = a => Math.hypot(...a)
+
+// atan2 stays exact for short and very long distances.
+export function distance(a, b) {
+  const p = vector(a), q = vector(b)
+  return earth * Math.atan2(length(cross(p, q)), dot(p, q))
+}
+
+// Angle at the ground between straight up and the satellite.
+export function viewZenith(km, altitude) {
+  const angle = km / earth
+  return Math.atan2(Math.sin(angle), Math.cos(angle) - earth / (earth + altitude)) / rad
+}
+
+// Solar elevation without refraction, after the Astronomical Almanac's low
+// precision formulas. The error stays near 0.01 degrees between 1950 and 2050.
+export function sunElevation(place, date) {
+  const n = (date - Date.UTC(2000, 0, 1, 12)) / day
+  const g = (357.528 + 0.9856003 * n) * rad
+  const ecliptic = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad
+  const tilt = (23.439 - 4e-7 * n) * rad
+  const declination = Math.asin(Math.sin(tilt) * Math.sin(ecliptic))
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(ecliptic), Math.cos(ecliptic))
+  const sidereal = (280.46061837 + 360.98564736629 * n + place.lon) * rad
+  return Math.asin(Math.sin(place.lat * rad) * Math.sin(declination) +
+    Math.cos(place.lat * rad) * Math.cos(declination) * Math.cos(sidereal - ascension)) / rad
+}
+
+// Strips the instrument sees, in km from the ground track. Positive values lie
+// to the right of the flight direction. Most instruments look to both sides, so
+// a mission only lists strips when it does not.
+export const strips = m => m.strips || [[-m.swath / 2, m.swath / 2]]
+
+const gap = (offset, m) => Math.min(...strips(m).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
+const reach = m => Math.max(...strips(m).flat().map(Math.abs))
+
+// Distance from the track with its sign. Compares two moments one second apart
+// in the frame that turns with the Earth, as the ground track does.
+function offsetAt(m, place, time, locate) {
+  const here = locate(m, new Date(time)), next = locate(m, new Date(time + 1000))
+  if (!here || !next) return null
+  const side = dot(cross(vector(here), vector(next)), vector(place)) > 0 ? -1 : 1
+  return { here, offset: side * distance(here, place) }
+}
+
+function closest(m, place, low, high, locate) {
+  const at = time => {
+    const point = locate(m, new Date(time))
+    return point ? distance(point, place) : Infinity
+  }
+  while (high - low > 500) {
+    const a = low + (high - low) / 3, b = high - (high - low) / 3
+    if (at(a) < at(b)) high = b
+    else low = a
+  }
+  return (low + high) / 2
+}
+
+// Every closest approach is one chance. A pass counts when the place lies inside
+// a strip. The nearest miss is kept, because a narrow track can stay away for weeks.
+// The search ends early when the orbit data does, and until says where.
+export function passes(m, place, locate, { from = new Date(), days = 3, step = 2 } = {}) {
+  const start = Number(from), end = start + days * day, wide = step * minute
+  const found = []
+  let miss = null
+  const at = time => {
+    const point = locate(m, new Date(time))
+    return point ? distance(point, place) : null
+  }
+  let before = at(start - wide), now = at(start)
+  if (before === null || now === null) return null
+  let until = start
+  for (let time = start; time <= end; time += wide) {
+    const after = at(time + wide)
+    if (after === null) break
+    until = Math.min(time + wide, end)
+    if (now < before && now <= after && now < reach(m) + 3000) {
+      const moment = closest(m, place, time - wide, time + wide, locate)
+      const view = moment >= start && moment <= end && offsetAt(m, place, moment, locate)
+      if (view) {
+        const { here, offset } = view, km = Math.abs(offset), sun = sunElevation(place, new Date(moment))
+        const pass = {
+          time: new Date(moment), km, side: offset > 0 ? 'right' : 'left', sun,
+          zenith: viewZenith(km, here.altitude), missed: gap(offset, m),
+          unfit: m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0, low: Boolean(m.sunlit) && sun > 0 && sun < lowSun
+        }
+        if (!pass.missed) found.push(pass)
+        else if (!pass.unfit && (!miss || pass.missed < miss.missed)) miss = pass
+      }
+    }
+    before = now
+    now = after
+  }
+  return { passes: found, miss, until: new Date(until) }
+}
+
+export const usable = pass => !pass.unfit
+
+// A geostationary satellite sees a place always or never.
+export function fixedView(m, place, locate, date = new Date()) {
+  const here = locate(m, date)
+  if (!here) return null
+  const zenith = viewZenith(distance(here, place), here.altitude)
+  return { zenith, visible: zenith <= fullDiskLimit, lon: here.lon }
+}
+
+// Accepts "43.06, 141.35", "43.06 141.35", "43.06N 141.35E" and "141.35E, 43.06N".
+export function parsePlace(text) {
+  const parts = [...String(text).trim().toUpperCase().replaceAll('−', '-').replaceAll('°', '')
+    .matchAll(/([+-]?\d+(?:\.\d+)?)\s*([NSEW])?/g)]
+  if (parts.length !== 2 || !/^[\d\s.,;+\-−°NSEW]+$/i.test(text.trim())) return null
+  let [a, b] = parts.map(([, number, letter]) => ({
+    value: Number(number) * (/[SW]/.test(letter || '') ? -1 : 1), letter
+  }))
+  if (/[EW]/.test(a.letter || '') || /[NS]/.test(b.letter || '')) [a, b] = [b, a]
+  if (/[EW]/.test(a.letter || '') || /[NS]/.test(b.letter || '')) return null
+  if (Math.abs(a.value) > 90 || Math.abs(b.value) > 180) return null
+  return { lat: a.value, lon: b.value }
+}

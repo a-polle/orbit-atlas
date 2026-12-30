@@ -1,0 +1,281 @@
+// Pass planner: choose a place, then see when each listed satellite observes it.
+import { passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
+
+const span = 3, reachDays = 16, hour = 3600000, day = 24 * hour
+const memory = 'atlas.place'
+const zones = { utc: 'UTC', local: undefined }
+const degrees = (value, letters) => Math.abs(value).toFixed(2) + '° ' + letters[value < 0 ? 1 : 0]
+const position = p => degrees(p.lat, 'NS') + ', ' + degrees(p.lon, 'EW')
+const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
+
+function stored() {
+  try {
+    const p = JSON.parse(localStorage.getItem(memory))
+    return Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? { name: String(p.name), lat: p.lat, lon: p.lon } : null
+  } catch { return null }
+}
+
+export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh, notify }) {
+  let place = stored(), after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
+
+  const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
+    date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
+  const zoneName = () => zone === 'utc' ? 'UTC' : 'your time'
+
+  // One result per mission, place and quarter of an hour. Narrow instruments
+  // can miss a place for days, so the search then continues to 16 days.
+  function chances(m) {
+    const key = [m.id, place.lat, place.lon, Math.floor(Date.now() / hour * 4)].join()
+    if (cache.has(key)) return cache.get(key)
+    if (cache.size > 200) cache.clear()
+    const from = new Date()
+    let result
+    if (m.ended) result = { ended: true }
+    else if (m.geo) result = { fixed: fixedView(m, place, locate, from) }
+    else {
+      result = passes(m, place, locate, { from, days: span }) || {}
+      if (result.passes && !result.passes.some(usable)) {
+        const more = passes(m, place, locate, { from: result.until, days: reachDays - span })
+        result.later = more?.passes.find(usable)
+        result.miss = [result.miss, more?.miss].filter(Boolean).sort((a, b) => a.missed - b.missed)[0]
+        result.until = more?.until || result.until
+      }
+    }
+    cache.set(key, result)
+    return result
+  }
+
+  // The line for the preview panel.
+  function next(m) {
+    if (!place || m.ended) return ''
+    const { fixed, passes: list, later, until } = chances(m)
+    if (!fixed && !list) return ''
+    const pass = list?.find(usable) || later
+    const text = fixed ? (fixed.visible ? 'Always in view' : 'Out of view') :
+      pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') : 'None before ' + time(until, { day: 'numeric', month: 'short' })
+    return `<div>Next over ${escape(place.name)}<b>${text}</b></div>`
+  }
+
+  function shade(start, end) {
+    const stops = [], step = 10 * 60000
+    let from = null
+    const share = t => ((t - start) / (end - start) * 100).toFixed(2)
+    for (let t = start; t <= end; t += step) {
+      const night = sunElevation(place, new Date(t)) <= 0
+      if (night && from === null) from = t
+      if ((!night || t + step > end) && from !== null) {
+        stops.push(`<i class="night" style="left:${share(from)}%;width:${(share(t) - share(from)).toFixed(2)}%"></i>`)
+        from = null
+      }
+    }
+    return stops.join('')
+  }
+
+  // Midnights in the chosen time zone.
+  function midnights(start, end) {
+    const found = []
+    const clock = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zones[zone] })
+    for (let t = Math.ceil(start / (hour / 4)) * hour / 4; t < end; t += hour / 4) if (clock(t) === '00:00') found.push(t)
+    return found
+  }
+
+  function rowNote(m, result) {
+    if (result.fixed) return result.fixed.visible ? '' : 'Out of view'
+    if (!result.passes) return 'No orbit data'
+    if (result.passes.some(usable)) return ''
+    if (result.later) return 'Next ' + time(result.later.time)
+    const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
+    return near ? `${none}<span>. Nearest view ${Math.max(1, Math.round(near.missed))} km away</span>` : none
+  }
+
+  function rows() {
+    return listed().filter(m => !m.ended).map(m => ({ m, result: chances(m) }))
+  }
+
+  function table(all) {
+    const list = all.filter(({ m }) => !only || m.id === only).flatMap(({ m, result }) =>
+      [...(result.passes || []).filter(usable), ...(result.later ? [result.later] : [])].map(pass => ({ m, pass })))
+    return list.sort((a, b) => a.pass.time - b.pass.time)
+  }
+
+  function save(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: name })
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  const file = end => 'passes-' + place.lat.toFixed(2) + '_' + place.lon.toFixed(2) + end
+  const stamp = date => date.toISOString().replace(/[-:]|\.\d+/g, '')
+  const csv = list => ['satellite,sensor,product,time_utc,track_distance_km,track_side,view_zenith_deg,sun_elevation_deg',
+    ...list.map(({ m, pass }) => [m.name, m.sensor, m.product, pass.time.toISOString(), pass.km.toFixed(3), pass.side,
+      pass.zenith.toFixed(3), pass.sun.toFixed(3)].map(v => '"' + String(v).replaceAll('"', '""') + '"').join(','))].join('\r\n') + '\r\n'
+  const calendar = list => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orbit Atlas//Passes//EN',
+    ...list.flatMap(({ m, pass }) => ['BEGIN:VEVENT', 'UID:' + m.id + '-' + stamp(pass.time) + '-' + place.lat.toFixed(2) + place.lon.toFixed(2) + '@orbit-atlas',
+      'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(pass.time), 'DURATION:PT1M',
+      'SUMMARY:' + m.name + ' over ' + place.name.replace(/([,;\\])/g, '\\$1'),
+      'DESCRIPTION:' + m.sensor + '\\, view angle ' + Math.round(pass.zenith) + '°\\, sun ' + Math.round(pass.sun) + '°', 'END:VEVENT']),
+    'END:VCALENDAR'].join('\r\n') + '\r\n'
+
+  function results() {
+    const box = modal.querySelector('#planned')
+    if (!box) return
+    if (!place) {
+      box.innerHTML = `<div class="empty">${icon('map-pin')}<b>Choose a place</b><p>Search for a city, enter coordinates or pick a point on the globe.</p></div>`
+      return
+    }
+    // Let the window appear before the longer searches start.
+    if (!box.innerHTML) {
+      box.innerHTML = '<p>Calculating passes</p>'
+      setTimeout(results, 30)
+      return
+    }
+    const start = Date.now(), end = start + span * day, all = rows()
+    if (only && !all.some(({ m }) => m.id === only)) only = ''
+    const share = t => ((t - start) / (end - start) * 100).toFixed(2) + '%'
+    const list = table(all)
+    const days = midnights(start, end)
+    const notes = all.map(({ m }) => m).filter(m => m.swathNote && (!only || m.id === only))
+    const old = all.map(({ m }) => epoch(m)).filter(Boolean).sort((a, b) => a - b)[0]
+    const age = old ? (start - old) / day : 0
+    box.innerHTML = `
+      <div class="between where"><div><h3>${escape(place.name)}</h3><span>${position(place)}</span></div>
+        <label>Times in <span><select id="zone"><option value="utc">UTC</option><option value="local" ${zone === 'local' ? 'selected' : ''}>Your time zone</option></select>${icon('chevron-down')}</span></label></div>
+      ${age > 7 ? `<p class="stale">${icon('triangle-alert')}The orbit data is ${Math.floor(age)} days old. Pass times can be off by minutes and narrow views can be wrong.</p>` : ''}
+      <div class="timeline" aria-hidden="true">
+        <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
+        <div class="line axis"><span></span><div>${days.map(t => `<b style="left:${share(t)}">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
+        ${all.map(({ m, result }) => `<div class="line" data-row="${m.id}"><span>${m.name}</span><div>${
+          result.fixed?.visible ? '<i class="always"></i>' : rowNote(m, result) ? `<em>${rowNote(m, result)}</em>` :
+          result.passes.map(p => `<i class="tick ${p.unfit ? 'unfit' : ''}" style="left:${share(p.time)}"></i>`).join('')}</div></div>`).join('')}
+        <div id="tip" hidden></div>
+      </div>
+      <div class="key"><span><i class="tick"></i>Pass</span><span><i class="tick unfit"></i>Wrong light for this sensor</span><span><i class="night"></i>Night here</span></div>
+      <div class="between passhead"><h3>Passes</h3><div>
+        <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${m.name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
+        <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button></div></div>
+      ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From track</th><th>View angle</th><th>Sun height</th></tr></thead><tbody>
+        ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p>No passes to list for this selection.</p>'}
+      ${notes.length ? `<details><summary>Sensors with special pointing</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
+      <p class="fine">A pass means the place lies inside the sensor’s view. Clouds, planned pauses and pointing can still prevent an observation. View angle is measured from straight up at the place. A sun below 20° is marked low, because many products leave out such scenes.${old ? ' Oldest orbit data: ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''} Times and view edges get less certain further ahead.</p>`
+    box.querySelector('#zone').onchange = e => { zone = e.target.value; results(); refresh() }
+    box.querySelector('#only').onchange = e => { only = e.target.value; results() }
+    box.querySelector('#csv').onclick = () => save(file('.csv'), 'text/csv', csv(list))
+    box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
+    hover(box.querySelector('.timeline'), all, start, end)
+  }
+
+  // The nearest pass in the row answers, so a thin tick needs no exact aim.
+  function hover(line, all, start, end) {
+    const tip = line.querySelector('#tip')
+    line.onpointerleave = () => tip.hidden = true
+    line.onpointermove = line.onpointerdown = e => {
+      const row = e.target.closest('[data-row]'), entry = row && all.find(({ m }) => m.id === row.dataset.row)
+      const track = row?.querySelector('div').getBoundingClientRect(), list = entry?.result.passes
+      const x = track && e.clientX - track.left
+      const pass = list?.length && !rowNote(entry.m, entry.result) && x >= 0 ? list.reduce((a, b) =>
+        Math.abs((a.time - start) / (end - start) * track.width - x) < Math.abs((b.time - start) / (end - start) * track.width - x) ? a : b) : null
+      const fixed = entry?.result.fixed
+      tip.hidden = !pass && !fixed?.visible
+      if (tip.hidden) return
+      tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${entry.m.name}<br>${Math.round(pass.km)} km ${pass.side} of the track<br>View angle ${Math.round(pass.zenith)}°, sun ${Math.round(pass.sun)}°` :
+        `<b>Always in view</b>${entry.m.name}<br>View angle ${Math.round(fixed.zenith)}°<br>${entry.m.frequency} between scans`
+      const base = line.getBoundingClientRect()
+      const at = track.left - base.left + (pass ? (pass.time - start) / (end - start) * track.width : x)
+      tip.style.left = Math.min(Math.max(at - tip.offsetWidth / 2, 0), base.width - tip.offsetWidth) + 'px'
+      const top = row.offsetTop - tip.offsetHeight - 6
+      tip.style.top = (top < 0 ? row.offsetTop + row.offsetHeight + 6 : top) + 'px'
+    }
+  }
+
+  function choose(p) {
+    place = { name: p.name || position(p), lat: p.lat, lon: p.lon }
+    try { localStorage.setItem(memory, JSON.stringify(place)) }
+    catch { notify('Storage unavailable. The place lasts until reload.') }
+    refresh()
+  }
+
+  async function cities() {
+    names ||= fetch('./places.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { names = null; return [] })
+    return names
+  }
+
+  async function suggest(input, list) {
+    const query = input.value.trim(), point = parsePlace(query)
+    if (point) {
+      list.innerHTML = `<button type="button" role="option">${icon('crosshair')}${position(point)}</button>`
+      list.firstChild.onclick = () => take(point)
+    } else {
+      const wanted = plain(query)
+      const all = wanted.length > 1 ? await cities() : []
+      if (input.value.trim() !== query) return
+      const match = all.filter(([name, , , , ascii]) => plain(name).startsWith(wanted) || plain(ascii || '').startsWith(wanted)).slice(0, 6)
+      list.innerHTML = match.map(([name, country]) => `<button type="button" role="option">${icon('map-pin')}${escape(name)}<small>${escape(country)}</small></button>`).join('') ||
+        (wanted.length > 1 ? '<p>No city found. You can enter coordinates, for example 43.06, 141.35</p>' : '')
+      list.querySelectorAll('button').forEach((b, i) => b.onclick = () => take({ name: match[i][0], lat: match[i][2], lon: match[i][3] }))
+    }
+    list.hidden = !list.innerHTML
+    function take(p) {
+      choose(p)
+      input.value = ''
+      list.hidden = true
+      finish()
+    }
+  }
+
+  function finish() {
+    const done = after
+    after = null
+    if (done) done()
+    else results()
+  }
+
+  function open(done = null) {
+    after = done
+    show('Passes over a place', `<div class="content planner">
+      <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City or coordinates" aria-label="City or coordinates" autocomplete="off"></label>
+        <button type="button" class="outline" id="here">${icon('crosshair')}My location</button>
+        <button type="button" class="outline" id="pick">${icon('globe')}Pick on globe</button>
+        <div id="found" role="listbox" hidden></div></form>
+      <div id="planned"></div></div>`, true)
+    const input = modal.querySelector('.placeform input'), found = modal.querySelector('#found')
+    input.oninput = () => suggest(input, found)
+    input.onkeydown = e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); found.querySelector('button')?.focus() }
+    }
+    modal.querySelector('.placeform').onsubmit = async e => {
+      e.preventDefault()
+      await suggest(input, found)
+      found.querySelector('button')?.click()
+    }
+    modal.querySelector('#pick').onclick = () => {
+      picking = true
+      document.body.classList.add('picking')
+      modal.close()
+      notify('Click the globe to choose a place')
+    }
+    const here = modal.querySelector('#here')
+    here.hidden = !navigator.geolocation || !isSecureContext
+    here.onclick = () => navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { choose({ name: 'My location', lat: coords.latitude, lon: coords.longitude }); finish() },
+      () => notify('Your location is not available. Search for a city instead.'), { timeout: 10000 })
+    results()
+  }
+
+  // Called for a click on the Earth. Returns true when the click chose a place.
+  function clicked(lat, lon) {
+    if (!picking) return false
+    cancel()
+    choose({ lat, lon })
+    if (after) finish()
+    else open()
+    return true
+  }
+  function cancel() {
+    picking = false
+    document.body.classList.remove('picking')
+  }
+
+  return { open, next, clicked, cancel, place: () => place }
+}

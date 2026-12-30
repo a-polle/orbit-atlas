@@ -1,0 +1,63 @@
+.planner .search{margin:0;flex:1 1 220px}
+.planner .search input{height:38px}
+.placeform{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.placeform .outline{min-height:40px;color:#cfdae8}
+#found{position:absolute;z-index:5;top:46px;left:0;width:min(100%,420px);background:#121c2a;border:1px solid var(--border);border-radius:10px;padding:5px;box-shadow:0 14px 34px #000a}
+#found button{width:100%;justify-content:flex-start;padding:9px 10px;border-radius:7px}
+#found button:hover,#found button:focus-visible{background:#1c3345}
+#found small{color:var(--muted);font-weight:400}
+#found p{margin:0;padding:9px 10px;font-size:.86rem}
+#planned{margin-top:20px}
+.where{gap:12px;flex-wrap:wrap}
+.where>div span{font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.where label,.passhead>div{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
+.where label span,.passhead label span{position:relative;display:flex;align-items:center}
+.where select,.passhead select{padding:7px 29px 7px 9px;font-size:.84rem}
+.where .icon,.passhead .icon{position:absolute;right:8px;width:16px;pointer-events:none}
+.stale{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0!important;font-size:.86rem;color:#ffd6a8!important}
+.timeline{position:relative;margin-top:16px;--name:116px}
+.shades{position:absolute;top:26px;bottom:0;left:var(--name);right:0;border-radius:6px;overflow:hidden;background:#17273a}
+.shades i{position:absolute;top:0;bottom:0}
+.shades .night{background:#0a101a}
+.midnight{border-left:1px solid #ffffff26}
+.line{position:relative;display:flex;align-items:center;height:25px}
+.line>span{width:var(--name);flex-shrink:0;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.line>div{position:relative;flex:1;height:100%}
+.axis{height:26px}
+.axis b{position:absolute;padding-left:5px;font-size:.76rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.line+.line{border-top:1px solid #ffffff0d}
+.line[data-row]:hover{background:#ffffff0b}
+.tick{position:absolute;top:5px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--bright)}
+.tick.unfit{background:transparent;border:1px solid #7f93aa}
+.always{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--bright)}
+.line em{position:relative;font-style:normal;font-size:.78rem;color:#b9c7d8;padding:0 8px;line-height:25px;white-space:nowrap}
+.key{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 24px;font-size:.78rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{position:static;margin:0;flex-shrink:0}
+.key .night{width:14px;height:14px;border-radius:3px;background:#0a101a;border:1px solid var(--border)}
+#tip{position:absolute;z-index:4;pointer-events:none;background:#0a1626;border:1px solid #64dbff88;border-radius:9px;padding:8px 11px;font-size:.8rem;line-height:1.45;color:#c7d5e5;white-space:nowrap;box-shadow:0 5px 20px #0008}
+#tip b{display:block;color:white;font-weight:600}
+.passhead{gap:10px;flex-wrap:wrap}
+.passhead .outline{min-height:35px}
+.planner .table{margin-top:12px;max-height:38vh}
+.planner td,.planner th{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.planner td small{color:#ffd6a8}
+button:disabled{opacity:.45;cursor:default}
+.picking #space{cursor:crosshair}
+.picking .marker{pointer-events:none!important}
+.homemark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;color:#ffe08a;filter:drop-shadow(0 1px 3px #000)}
+.homemark svg{width:26px;height:26px;fill:#3b2f0acc}
+@media(max-width:610px){
+  .timeline{--name:88px}
+  .line>span{font-size:.75rem}
+  .line em{font-size:.7rem;padding:0 4px}
+  .placeform .outline{flex:1;white-space:nowrap}
+  .planner .search{flex:1 0 100%}
+  .line em span{display:none}
+}
+.planner details{margin-top:16px;font-size:.86rem}
+.planner summary{cursor:pointer;color:var(--bright)}
+.planner dl{margin-top:10px}
+.planner dl div{justify-content:flex-start;gap:12px}
+.planner dt{flex:0 0 105px}
+.planner dd{text-align:left}

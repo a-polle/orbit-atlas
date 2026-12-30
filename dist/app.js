@@ -1,7 +1,9 @@
 import { missions, products, date, age, status, orbit, sunset, altitude, wmo, productKey, swath, lighting } from './missions.js'
 import { symbolFor, measureName, select, matchingMeasure, byKey, color, label } from './catalog.js'
 import { filterDialog, categories } from './filters.js'
-import { initGlobe } from './globe.js'
+import { initGlobe, projectPlace } from './globe.js'
+import { initPlanner } from './planner.js'
+import { initData } from './dataview.js'
 import { epoch, locate, freshness } from './orbits.js'
 import { gpLink } from './orbit-data.js'
 
@@ -60,7 +62,7 @@ function pin(m) {
 }
 const query = () => $('#search').value
 const measure = m => matchingMeasure(m, filters, query())
-const globe = initGlobe({preview, pin, icon, measure})
+const globe = initGlobe({preview, pin, icon, measure, onPlace:(lat,lon) => planner.clicked(lat,lon)})
 const change = next => { filters = next; render() }
 const renderFilters = categories({icon, change})
 function counters() {
@@ -161,9 +163,10 @@ function update() {
       <div class="dates">
         <div>Launched<b>${date(m.launch)}</b></div>
         <div>${m.ended ? 'Sensor ended' : 'Est. end of life'}<b>${sunset(m)}</b></div>
+        ${planner.next(m)}
       </div>
       <div class="actions">
-        <button class="primary" data-action="data">${icon('database')}View data</button>
+        <button class="primary" data-action="data">${icon('download')}Get data</button>
         <button class="outline" data-action="compare" aria-pressed="${compared.has(productKey(m))}">
           ${compared.has(productKey(m)) ? icon('check') + 'Added' : icon('plus') + 'Compare'}</button>
       </div>
@@ -184,21 +187,27 @@ function show(title, content, wide = false) {
   modal.scrollTop = 0
 }
 
-function data(m) {
-  show(m.name + ' data', `
-    <div class="content">
-      <h3>${m.sensor}</h3><p>${m.instrument}</p>
-      <p>${m.note} ${m.swathNote || ''}</p>
-      <dl>${[['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
-        ['Swath',swath(m)],['Lighting',lighting(m)],['Observation',m.frequency + ' · ' + m.cycle],
-        ['Orbit',orbit(m)],['Launch',date(m.launch)],[m.ended?'Sensor ended':'Estimated end',sunset(m)]]
-          .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="direct">${link(m.data,'Open ' + m.provider)}</div>
-      <h3>Sources</h3>
-      <div class="sources">${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
-      <p class="fine">Spacecraft illustration © ${m.credit}. Product access may require a free account.</p>
-    </div>`)
+// The part of the data window that describes the sensor and its sources.
+const details = m => `<p>${m.instrument}. ${m.note} ${m.swathNote || ''}</p>
+  <dl>${[['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
+    ['Swath',swath(m)],['Lighting',lighting(m)],['Observation',m.frequency + ' · ' + m.cycle],
+    ['Orbit',orbit(m)],['Launch',date(m.launch)],[m.ended?'Sensor ended':'Estimated end',sunset(m)]]
+      .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
+  <p class="fine">Spacecraft illustration © ${m.credit}.</p>`
+const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,refresh:()=>{ update(); mark() },notify:toast})
+const data = initData({icon,show,modal,planner,productKey,details})
+
+function mark() {
+  const place = planner.place(), node = $('#homemark')
+  const at = place && projectPlace(place.lat,place.lon)
+  node.hidden = !at?.visible
+  if (node.hidden) return
+  node.style.left = at.x + 'px'
+  node.style.top = at.y + 'px'
+  node.title = place.name
 }
+$('#stage').addEventListener('globeview',mark)
 
 function orbitInfo() {
   if (!active) return guide()
@@ -256,9 +265,11 @@ function guide() {
     <p>The globe shows up to five other orbital paths. Earth hides markers on its far side. Geostationary heights are compressed. Earth imagery and lighting are illustrative.</p>
     <p>Use the project buttons for quick searches. Open Filters to combine measurements, sensor types and mission details. A chevron on a measurement switches between products.</p>
     <h3>Plan a project</h3>
-    <p>Compare adds a satellite to the comparison table. Bookmarks and comparisons stay in this browser. Use View data for instrument details, product links and sources.</p>
+    <p>Passes shows when each listed satellite sees a place. Search for a city, enter coordinates or pick a point on the globe. The place stays in this browser.</p>
+    <p>Get data lists the file format, the delivery time and download links. It can also search the archives for the newest files over your place.</p>
+    <p>Compare adds a satellite to the comparison table. Bookmarks and comparisons stay in this browser.</p>
     <p>Observation cycles describe typical coverage or track repeats. Clouds, viewing angle and scheduling can reduce usable observations. Estimated end years come from WMO OSCAR and can change.</p>
-    <p class="fine">Mission records checked 30 December 2026. Earth textures from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')}</p>
+    <p class="fine">Mission records checked 30 December 2026. Earth textures from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
   </div>`)
 }
 function clear() {
@@ -271,6 +282,7 @@ $('#search').oninput = () => render()
 $('#explore').onclick = () => { savedOnly = false; clear() }
 $('#saved').onclick = () => { savedOnly = !savedOnly; clear() }
 $('#compare').onclick = comparison
+$('#passes').onclick = () => planner.open()
 $('#filter').onclick = () => filterDialog({filters,icon,query:query(),saved:savedOnly ? saved : null,show,change,modal})
 $('#help').onclick = guide
 $('#about').onclick = orbitInfo
@@ -314,7 +326,8 @@ document.addEventListener('keydown',e => {
     $('#search').focus()
   }
   if (e.key === 'Escape' && e.target !== $('#search')) {
-    if (document.body.classList.contains('expanded')) expand()
+    if (document.body.classList.contains('picking')) planner.cancel()
+    else if (document.body.classList.contains('expanded')) expand()
     else if (pinned) pin(active)
   }
 })

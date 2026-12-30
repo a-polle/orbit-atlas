@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { passes, fixedView, distance, viewZenith, sunElevation, parsePlace, usable } from '../dist/passes.js'
+import { json2satrec, propagate, eciToGeodetic, gstime } from '../dist/lib/satellite.js'
+import { readFileSync } from 'node:fs'
+
+// Real acquisitions from the public archives, with orbit data of 30 December 2026.
+const { elements, observed } = JSON.parse(readFileSync(new URL('./acquisitions.json', import.meta.url)))
+const orbits = Object.fromEntries(Object.entries(elements).map(([id, e]) => [id, json2satrec(e)]))
+const locate = (m, date) => {
+  const at = eciToGeodetic(propagate(orbits[m.id], date).position, gstime(date))
+  return { lat: at.latitude * 180 / Math.PI, lon: at.longitude * 180 / Math.PI, altitude: at.height }
+}
+
+for (const { mission, place, name, from, days, times, tolerance } of observed) {
+  test(`${mission.id} passes over ${name} match the archive`, () => {
+    const found = passes(mission, place, locate, { from: new Date(from), days }).passes.filter(usable)
+    assert.equal(found.length, times.length)
+    found.forEach((pass, i) => {
+      const [start, end] = times[i].map(Date.parse)
+      assert.ok(pass.time >= start - tolerance * 1000 && pass.time <= end + tolerance * 1000, pass.time.toISOString())
+    })
+  })
+}
+
+test('a radar that looks to the right skips places on the left', () => {
+  const orbit = (m, date) => ({ lat: (date - 1e12) / 60000 * 3.6 - 90, lon: 0, altitude: 700 })
+  const radar = { strips: [[300, 600]] }, options = { from: new Date(1e12 + 20 * 60000), days: 10 / 1440 }
+  assert.equal(passes(radar, { lat: 0, lon: 4 }, orbit, options).passes.length, 1)
+  assert.equal(passes(radar, { lat: 0, lon: 4 }, orbit, options).passes[0].side, 'right')
+  assert.equal(passes(radar, { lat: 0, lon: -4 }, orbit, options).passes.length, 0)
+  assert.ok(Math.abs(passes(radar, { lat: 0, lon: 1 }, orbit, options).miss.missed - 188.8) < 0.2)
+})
+
+test('geometry and sun height agree with known values', () => {
+  assert.ok(Math.abs(distance({ lat: 0, lon: 179.5 }, { lat: 0, lon: -179.5 }) - 111.195) < 0.01)
+  assert.equal(viewZenith(0, 700), 0)
+  assert.ok(Math.abs(viewZenith(distance({ lat: 0, lon: 0 }, { lat: 0, lon: 81.3 }), 35786) - 90) < 0.1)
+  // Local noon at the December solstice: 90 - latitude - 23.44.
+  assert.ok(Math.abs(sunElevation({ lat: 43.06, lon: 141.35 }, new Date('2026-12-21T02:33:00Z')) - 23.5) < 0.1)
+  assert.ok(sunElevation({ lat: 43.06, lon: 141.35 }, new Date('2026-12-21T14:33:00Z')) < -60)
+})
+
+test('a geostationary satellite sees its own disk only', () => {
+  const east = () => ({ lat: 0, lon: -75.2, altitude: 35786 })
+  assert.equal(fixedView({}, { lat: 40.7, lon: -74 }, east).visible, true)
+  assert.equal(fixedView({}, { lat: 43.06, lon: 141.35 }, east).visible, false)
+})
+
+test('places can be typed in several ways', () => {
+  const sapporo = { lat: 43.06, lon: 141.35 }
+  for (const text of ['43.06, 141.35', '43.06 141.35', '43.06°N 141.35°E', '141.35E, 43.06N']) assert.deepEqual(parsePlace(text), sapporo)
+  assert.deepEqual(parsePlace('53.16S 70.91W'), { lat: -53.16, lon: -70.91 })
+  for (const text of ['Sapporo', '', '43.06', '95, 10', '10, 190', '1 2 3', '10E 20E', '10N 20N']) assert.equal(parsePlace(text), null, text)
+})

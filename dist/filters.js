@@ -1,4 +1,4 @@
-import { topics, measures, topic, symbolFor, fields, select, measureName } from './catalog.js'
+import { topics, measures, topic, symbolFor, fields, dataFilters, select, measureName } from './catalog.js'
 
 const keys = Object.keys(measures)
 const area = name => keys.filter(key => topic(key) === name)
@@ -36,7 +36,11 @@ export function categories({icon, change}) {
 
 export function filterDialog({filters, icon, query, saved, show, change, modal}) {
   const selected = filters.measures || []
-  const hasFields = fields.some(([key])=>filters[key])
+  const sensorFields = fields.filter(field => !dataFilters.includes(field))
+  const inputs = list => `<div class="fields">${list.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
+          <option value="">${key==='sort'?'Default order':'Any'}</option>
+          ${choices.map(([v,name])=>`<option value="${v}" ${String(v)===filters[key]?'selected':''}>${name}</option>`).join('')}
+        </select>${icon('chevron-down')}</span></label>`).join('')}</div>`
   show('Filters', `<form id="options">
     <div class="filterBody">
       <div class="between"><h3>What do you want to monitor?</h3>
@@ -46,11 +50,9 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
         return `<label style="--tone:${tone}" title="${title}"><input type="checkbox" name="measure" value="${key}" ${selected.includes(key)?'checked':''}>
           <span>${icon(symbolFor(key))}${measureName(key)}</span></label>`
       }).join('')}</div>
-      <details ${hasFields?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
-        <div class="fields">${fields.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
-          <option value="">${key==='sort'?'Default order':'Any'}</option>
-          ${choices.map(([v,name])=>`<option value="${v}" ${String(v)===filters[key]?'selected':''}>${name}</option>`).join('')}
-        </select>${icon('chevron-down')}</span></label>`).join('')}</div>
+      <h3 class="dataHead">What data do you need?</h3>${inputs(dataFilters)}
+      <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
+        ${inputs(sensorFields)}
         <p class="fine">Cycles include track repeats and use the longer interval in a range. Resolution uses the larger pixel dimension. End years are estimates.</p>
       </details>
     </div>
