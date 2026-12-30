@@ -420,7 +420,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     if (changed) stopFollow()
     active = current
     if (current && !current.ended) {
-      footprint.querySelector('span').textContent = current.area ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
+      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
       footprint.title = current.geo ? 'Estimated viewing area for ' + current.sensor :
         'Estimated coverage for ' + current.sensor + ' from ' + minutes + ' minutes ago to ' + minutes + ' minutes ahead'
     }
