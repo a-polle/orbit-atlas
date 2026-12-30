@@ -103,3 +103,11 @@ test('each filter choice has at least one matching product', () => {
     for (const [value] of choices) assert.ok(select({[key]:String(value)}).list.length, key+' '+value)
   }
 })
+
+test('Sentinel-1 opens with images for floods and offers phase files for ground movement', () => {
+  const shown = (filters, query) => select(filters, query).list.filter(m => m.name.startsWith('Sentinel-1')).map(m => m.product)
+  assert.deepEqual(shown({}, 'Sentinel-1'), ['IW GRDH','IW GRDH'])
+  assert.deepEqual(shown({measures:['flood']}, ''), ['IW GRDH','IW GRDH'])
+  assert.deepEqual(shown({measures:['deformation']}, ''), ['IW SLC','IW SLC'])
+  assert.deepEqual(shown({}, 'InSAR'), ['IW SLC','IW SLC'])
+})
