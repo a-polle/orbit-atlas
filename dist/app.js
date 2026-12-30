@@ -95,7 +95,10 @@ function render(keepScroll = false) {
     active = same || list[0]
     if (!same) { pinned = false; panel.classList.remove('sheet') }
   }
-  $('#total').textContent = result.count
+  const ids = own => new Set([...groups.values()].flat().filter(m => Boolean(m.ended) === own).map(m => m.id)).size
+  const activeCount = ids(false), legacy = ids(true)
+  $('#total').textContent = activeCount || legacy
+  $('#total').title = activeCount + ' active, ' + legacy + ' retired'
   $('h1').firstChild.textContent = savedOnly ? 'Saved ' : 'Satellites '
   renderFilters(filters)
   for (const key of ['saved','explore']) {
@@ -105,7 +108,7 @@ function render(keepScroll = false) {
   }
   const retired = list.find(m => m.ended)
   $('#list').innerHTML = list.map(m => `${m === retired ? `
-    <h2 class="legacy">Legacy missions<span>Archive only</span></h2>` : ''}
+    <h2 class="legacy">Legacy missions<span>${legacy} · Archive only</span></h2>` : ''}
     <div class="row" data-id="${m.id}">
       <button class="mission" aria-label="Pin ${rowName(groups.get(rowKey(m)))}">
         <span class="thumb">${image(m)}</span>
@@ -314,7 +317,7 @@ function guide() {
     <h3>Follow an orbit</h3>
     <p>Drag the globe or use the arrow keys to turn it. The crosshair follows a satellite until you drag again.</p>
     <p>Use the buttons above Earth to show coverage and the viewing cone. <b>Past 24 h</b> traces the estimated path in gold. Older sections fade. Times are in UTC. Retired satellites appear under <b>Legacy missions</b>.</p>
-    <p>Positions update every second. Select the coordinates below Earth to see how the estimates work.</p>
+    <p>Positions update every second. Select the coordinates below Earth to see how the estimates work. Day and night on the globe are real, the clouds are only a picture.</p>
     <p class="fine">For 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026, the median difference from ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} was 0.48 km. The largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Passes and data</h3>
     <p>Search for a country and choose <b>Go to</b>. Pass predictions apply to the pin. To move it, enter a city or coordinates in <b>Passes</b>. Clouds and schedules can leave gaps in observations.</p>
