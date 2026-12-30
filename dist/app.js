@@ -295,6 +295,8 @@ function guide() {
 }
 function clear() {
   $('#search').value = ''
+    <h3>Who runs this</h3>
+    <p>Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University. It is not an official service of the space agencies.</p>
   filters = {}
   modal.close()
   render()

@@ -4,6 +4,8 @@ Find satellites that measure what you need, see when they could pass over a loca
 
 For example, to map a flood on a cloudy day, choose **Floods** in **Filters** and set **Sensor type** to **Radar**. Select Sentinel-1C, open **Passes** to check the next opportunity, then use **Get data** to look for images already in the archive.
 
+Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University.
+
 ## Run locally
 
 From the project directory, run
