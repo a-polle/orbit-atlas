@@ -94,15 +94,13 @@ When editing the catalog, keep units, dates and measurements with their sources.
 
 After interface changes, check hover, keyboard focus, pinning and comparisons. On a touch screen, tap a marker, open **Get data** and return to the catalog. Compare the WebGL 2 and 2D views if you change how Earth is drawn.
 
-## Private hosting
+## Hosting your own copy
 
-Serve only `dist/`. On mm11, Tailscale Serve points HTTPS port 9445 at `~/.local/share/orbit-atlas/dist`. Keep this route private and separate from Funnel. The source checkout stays on hw.
-
-The user timer in `ops/` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, with up to five minutes of jitter. It runs while the user service manager is active, skips checks less than ten hours apart and validates new records before updating `dist/elements.json`. Preserve the host’s copy during deployment if it is newer.
+Serve only `dist/`. The user timer `ops/orbit-atlas.timer` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, with up to five minutes of jitter. It runs while the user service manager is active, skips checks less than ten hours apart and validates new records before updating `dist/elements.json`. Preserve the host’s copy during deployment if it is newer.
 
 ## Public site
 
-`ops/cloudflare.sh release` uploads the files committed on `main` to https://orbit-atlas-eo.pages.dev. `stage` prepares and checks a copy without uploading it. The timer `ops/orbit-atlas-public.timer` runs on hw, uploads fresh orbit records twice a day with the files of the last release and catches up after the laptop wakes. The security headers are in `dist/_headers`. Add the address of any new archive to `connect-src` there.
+`ops/cloudflare.sh release` uploads the files committed on `main` to https://orbit-atlas-eo.pages.dev. `stage` prepares and checks a copy without uploading it. The timer `ops/orbit-atlas-public.timer` uploads fresh orbit records twice a day with the files of the last release. If the computer was asleep, it catches up afterwards. The security headers are in `dist/_headers`. Add the address of any new archive to `connect-src` there.
 
 If the shared file is more than 24 hours old, the browser can request fresh records directly from CelesTrak. It sends only public group names and catalog numbers. Each browser limits requests to one attempt per site every 12 hours and keeps the last valid records if a request fails.
 
