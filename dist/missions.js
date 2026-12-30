@@ -40,7 +40,7 @@ export const missions = [
     ...viirs, norad: 43013, id: 'noaa_20', family: 'NOAA-20/21', name: 'NOAA-20', alias: 'JPSS-1', image: 'jpss2.png',
     agencies: { NOAA: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system', NASA: nasa('jpss') },
     artSource: 'https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png',
-    credit: 'NOAA / NESDIS, showing JPSS-2', launch: '2017-11-18', through: 2031,
+    credit: 'NOAA / NESDIS', pictured:'NOAA-21 (JPSS-2)', launch: '2017-11-18', through: 2031,
     product: 'VJ114IMGTDL_NRT', data: firms + 'active_fire/', source: laads + 'VJ114IMG',
     note: 'NOAA-20 carries the same VIIRS sensor as NOAA-21 and flies in the same orbit, about half a lap apart. Together they give about four looks a day, and more toward the poles.',
     reference: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system'
@@ -295,7 +295,7 @@ function moreMissions() {
     {
       id:'himawari_9', norad:41836, name:'Himawari-9', alias:'Himawari 9 typhoon cyclone cloud top temperature Japan',
       agencies: { JMA: 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html' },
-      image:'himawari8.jpg', photo:true, credit:'Japan Meteorological Agency, Himawari-8 before launch', launch:'2016-11-02', through:2034, altitude:35786, geo:true,
+      image:'himawari8.jpg', photo:true, credit:'Japan Meteorological Agency', pictured:'Himawari-8 before launch', launch:'2016-11-02', through:2034, altitude:35786, geo:true,
       artSource: 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html',
       sensor:'AHI', instrument:'Advanced Himawari Imager', tech:'Thermal',
       measures:['cloud','storm'], swath:null, sunlit:false, pixel:'2 km', km:2,
@@ -370,7 +370,7 @@ function moreMissions() {
     {
       id:'sentinel_6b', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves',
       agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
-      image:'s6.jpg', credit:'NASA, showing Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
+      image:'s6.jpg', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
       artSource: 'https://images.nasa.gov/details/PIA24105',
       sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
       measures:['sea'], swath:20, nadir:true, sunlit:false,
@@ -398,7 +398,7 @@ function moreMissions() {
     {
       id:'tempo', norad:56174, name:'TEMPO', alias:'Tropospheric Emissions Monitoring of Pollution Intelsat 40e',
       agencies: { NASA: nasa('tempo'), SAO: 'https://tempo.si.edu/instrument.html' },
-      image:'tempo.jpg', credit:'NASA, showing the host satellite Intelsat 40e', launch:'2023-04-07', through:2029, altitude:35786, geo:true,
+      image:'tempo.jpg', credit:'NASA', pictured:'Intelsat 40e, TEMPO’s host', launch:'2023-04-07', through:2029, altitude:35786, geo:true,
       artSource: nasa('tempo'),
       sensor:'TEMPO', instrument:'Tropospheric Emissions: Monitoring of Pollution', tech:'Spectrometer',
       measures:['air'], swath:null, sunlit:true, area:northAmerica, pixel:'2 × 4.75 km', km:4.75,

@@ -14,7 +14,7 @@ const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><
 document.querySelectorAll('[data-icon]').forEach(node => node.outerHTML = icon(node.dataset.icon))
 const button = (label, action, symbol, on = false) =>
   `<button class="square ${action}" title="${label}" aria-label="${label}" aria-pressed="${on}" data-action="${action}">${icon(symbol)}</button>`
-const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.name}, ${m.photo ? 'photograph' : 'illustration'} by ${m.credit}">`
+const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.pictured || m.name}, ${m.photo ? 'photograph' : 'illustration'} by ${m.credit}">`
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}${icon('external-link')}</a>`
 const agencies = m => Object.entries(m.agencies).map(([name,url]) => link(url,name)).join(' / ')
 const metric = (symbol, name, value) => `<div class="metric">${icon(symbol)}<div><small>${name}</small><strong>${value}</strong></div></div>`
@@ -159,6 +159,7 @@ function update() {
   panel.innerHTML = `
     <div class="hero">
       ${image(m)}
+      ${m.pictured ? link(m.artSource,'Pictured · ' + m.pictured) : ''}
       <span class="status ${m.ended ? 'archive' : ''}">${status(m)}</span>
       ${button(pinned ? 'Unpin preview' : 'Pin preview','pin',pinned ? 'pin-off' : 'pin',pinned)}
       <button class="square closeMobile" data-action="closeDetail" aria-label="Close preview">${icon('x')}</button>
@@ -175,7 +176,7 @@ function update() {
         ${metric('clock-3',m.ended ? 'Mission length' : 'Time in orbit',age(m))}
       </div>
       <div class="dates">
-        <div>Launched<b>${date(m.launch)}</b></div>
+        <div>${m.id === 'iss' ? m.sensor + ' launched' : 'Launched'}<b>${date(m.launch)}</b></div>
         <div>${m.ended ? 'Observations ended' : 'Expected end'}<b>${sunset(m)}</b></div>
         ${m.ended ? `<div>Spacecraft today<b>${today(m)}</b></div>` : ''}
         ${planner.next(m)}
@@ -214,7 +215,7 @@ const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
-  <p class="fine">${m.photo ? 'Photograph' : 'Illustration'} · ${link(m.artSource,m.credit)}</p>`
+  <p class="fine">${m.photo ? 'Photograph' : 'Illustration'}${m.pictured ? ' of ' + m.pictured : ''} · ${link(m.artSource,m.credit)}</p>`
 const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast})
 const data = initData({icon,show,modal,planner,productKey,details})
 

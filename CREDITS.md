@@ -1,6 +1,6 @@
 # Image credits
 
-The satellite cards use published illustrations. The Sentinel-1, Sentinel-2, Sentinel-3 and Himawari illustrations show the spacecraft family. The globe uses maps converted to WebP. Its lighting and clouds are illustrative.
+The satellite cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Its lighting and clouds are illustrative.
 
 | File | Source |
 | --- | --- |
@@ -17,7 +17,7 @@ The satellite cards use published illustrations. The Sentinel-1, Sentinel-2, Sen
 | s3.jpg | ESA / Copernicus, [Sentinel-3 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-3) ([image](https://dataspace.copernicus.eu/sites/default/files/styles/opengraph/public/media/images/2023-03/sentinel-3.jpg?h=3925372a&itok=6Qez492v)) |
 | ls9.jpg | NASA, [Landsat 9](https://science.nasa.gov/mission/landsat-9/) ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/missions/landsat/2021/12/landsat9_gulf_670_print_1.jpg?w=920)) |
 | gpm.jpg | NASA, [GPM](https://science.nasa.gov/mission/gpm/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/gpm-space-default-jpg.webp)) |
-| himawari8.jpg | [Japan Meteorological Agency website](https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html), photograph of Himawari-8 before launch, cropped. Used under the [Public Data License 1.0](https://www.jma.go.jp/jma/en/copyright.html) |
+| himawari8.jpg | [Japan Meteorological Agency](https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html), cropped [photograph of Himawari-8 before launch](https://www.jma.go.jp/jma/jma-eng/satellite/img/outline_fig2.jpg). Used under the [Public Data License 1.0](https://www.jma.go.jp/jma/en/copyright.html) |
 | smap.jpg | NASA, [SMAP](https://science.nasa.gov/mission/smap/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/smap-data-orbit-jpg.webp)) |
 | swot.jpg | NASA JPL, [SWOT above Earth](https://www.jpl.nasa.gov/images/pia25621-swot-above-earth-illustration/) ([image](https://images-assets.nasa.gov/image/PIA25621/PIA25621~medium.jpg)) |
 | icesat.jpg | NASA, [ICESat-2](https://science.nasa.gov/mission/icesat-2/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/icesat2-hqprint-print.jpg?w=860)) |

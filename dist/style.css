@@ -84,6 +84,8 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .hero .square{right:14px;color:white}
 .hero .square:hover,.hero .square[aria-pressed=true]{background:#12415e;color:#8feaff}
 .hero .closeMobile{display:none}
+.hero a{position:absolute;right:12px;bottom:5px;z-index:1;gap:5px;color:#e9f3ff;font-size:.71rem;text-shadow:0 1px 3px #000}
+.hero a svg.icon{width:12px;height:12px}
 .body{padding:7px 20px 21px}
 .body h2{font-size:1.68rem}
 .body .save{margin-right:-6px}
