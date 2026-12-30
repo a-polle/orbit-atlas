@@ -151,7 +151,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const box = modal.querySelector('#planned')
     if (!box) return
     if (!place) {
-      box.innerHTML = `<div class="empty">${icon('map-pin')}<b>Choose a place</b><p>Search for a city or country, enter coordinates or pick a point on the globe.</p></div>`
+      box.innerHTML = ''
       return
     }
     // Let the window appear before the longer searches start.

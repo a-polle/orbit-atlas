@@ -12,6 +12,11 @@
 #found small{color:var(--muted);font-weight:400}
 #found p{margin:0;padding:9px 10px;font-size:.86rem}
 #planned{margin-top:20px}
+/* Without a place the window is small, so the suggestions may reach past its edge. */
+#planned:empty{margin:0}
+dialog:has(#planned:empty){margin-top:6dvh;overflow:visible}
+dialog:has(#planned:empty) #found{max-height:50dvh;overflow-y:auto}
+dialog:has(#planned:empty) .heading{border-radius:18px 18px 0 0}
 .where{gap:12px;flex-wrap:wrap}
 .where>div span{font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .where label,.passhead>div{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
