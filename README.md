@@ -4,7 +4,7 @@ Find satellites that measure what you need, see when they could pass over a loca
 
 For example, to map a flood on a cloudy day, choose **Floods** in **Filters** and set **Sensor type** to **Radar**. Select Sentinel-1C, open **Passes** to check the next opportunity, then use **Get data** to look for images already in the archive.
 
-Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University.
+Maintained by Alexander Polle (University of Bremen and Hokkaido University).
 
 ## Run locally
 
@@ -36,9 +36,11 @@ A satellite can repeat its orbit without observing every location along the way.
 
 The globe uses the browser clock and [CelesTrak orbit records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) to estimate positions once a second with the SGP4 orbit model. The card shows estimated altitude when available and nominal altitude otherwise. An age warning appears after 72 hours. Predictions stop 14 days from the orbit record’s reference time.
 
-The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Lighting and clouds are illustrative. **Past 24 h** draws the path over the ground during the past day, with full hours in UTC.
+The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Lighting and clouds are illustrative. **Past 24 h** estimates the ground track for the past day from the current orbit record. The gold line fades with age. Labels show recent hours in UTC.
 
-From 27 to 30 December 2026, the estimates for Sentinel-1C and 1D were within 1.5 km of ESA’s [precise orbits](https://registry.opendata.aws/s1-orbits/), and typically within 1 km. A screen pixel covers about 15 km. `test/precise.mjs` repeats the check on twelve positions. The Space Station differed from NASA’s own forecast by up to 7 km during the first 20 hours after its orbit record.
+We compared 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026 with 25 [Copernicus orbit files](https://registry.opendata.aws/s1-orbits/) (`AUX_RESORB`). The median distance between the estimates and the reported positions was 0.48 km. The largest was 1.48 km. These figures apply only to those satellites and dates. Drag and maneuvers can change a spacecraft’s path between updates.
+
+`test/precise.mjs` repeats the comparison for 14 positions, including the largest difference for each satellite. `test/precise.json` includes the CelesTrak records from 30 December, the source filenames and the Earth-fixed coordinates in kilometers.
 
 A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days. If it finds no suitable pass, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
 
@@ -56,6 +58,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | --- | --- |
 | Layout, navigation and comparisons | `dist/index.html`, `dist/style.css`, `dist/app.js` |
 | Globe, markers and controls | `dist/globe.js` and `dist/earth-gl.js` |
+| Sensor coverage, viewing cones and ground tracks | `dist/coverage.js` |
 | Orbit records, validation and position estimates | `dist/elements.json`, `dist/orbit-data.js`, `dist/orbits.js` |
 | Instruments, measurements, filters and sources | `dist/missions.js`, `dist/catalog.js`, `dist/filters.js` |
 | Pass calculations, timeline and city search | `dist/passes.js`, `dist/planner.js`, `dist/places.json` |
@@ -66,7 +69,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 
 Run `node --test test/*.mjs` with Node 22.12 or newer. The pass tests compare predictions with recorded observations from 13–29 December 2026 in `test/acquisitions.json`. The time tolerance is 20 seconds, or 60 seconds for Sentinel-2C.
 
-When editing the catalog, keep units, dates and measurements with their sources. Distinguish projected mission lifetimes from confirmed end dates. Check that **Archive only** finds Suomi NPP and that **Active fires** with a one-hour observation cycle finds GOES-19.
+When editing the catalog, keep units, dates and measurements with their sources. Distinguish projected mission lifetimes from confirmed end dates. Check that **Archive only** finds all ten retired satellites. Envisat should have a position and Suomi NPP should have none. **Active fires** with a one-hour observation cycle should find GOES-19.
 
 After interface changes, check hover, keyboard focus, pinning and comparisons. On a touch screen, tap a marker, open **Get data** and return to the catalog. Compare the WebGL 2 and 2D views if you change how Earth is drawn.
 
