@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { passes, fixedView, distance, viewZenith, sunElevation, parsePlace, usable } from '../dist/passes.js'
+import { passes, fixedView, distance, viewZenith, sunElevation, sunPoint, parsePlace, usable } from '../dist/passes.js'
 import { json2satrec, propagate, eciToGeodetic, gstime } from '../dist/lib/satellite.js'
 import { readFileSync } from 'node:fs'
 import { initPlanner } from '../dist/planner.js'
 import { products } from '../dist/missions.js'
+
+// Passes opens in the visitor's time zone.
+process.env.TZ = 'UTC'
 
 // Real acquisitions from the public archives, with orbit data of 30 December 2026.
 const { elements, observed } = JSON.parse(readFileSync(new URL('./acquisitions.json', import.meta.url)))
@@ -53,6 +56,9 @@ test('geometry and sun height agree with known values', () => {
   assert.ok(Math.abs(viewZenith(distance({ lat: 0, lon: 0 }, { lat: 0, lon: 81.3 }), 35786) - 90) < 0.1)
   // Local noon at the December solstice: 90 - latitude - 23.44.
   assert.ok(Math.abs(sunElevation({ lat: 43.06, lon: 141.35 }, new Date('2026-12-21T02:33:00Z')) - 23.5) < 0.1)
+  // At the June solstice the Sun is over the Tropic of Cancer, near 0° at noon UTC.
+  const june = sunPoint(new Date('2026-06-21T12:00:00Z'))
+  assert.ok(Math.abs(june.lat - 23.44) < 0.01 && Math.abs(june.lon) < 1)
   assert.ok(sunElevation({ lat: 43.06, lon: 141.35 }, new Date('2026-12-21T14:33:00Z')) < -60)
 })
 

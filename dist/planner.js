@@ -17,7 +17,7 @@ function stored() {
 }
 
 export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, turn = () => {}, initialPlace = stored() }) {
-  let place = initialPlace, after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
+  let place = initialPlace, after = null, zone = 'local', only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
     date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
@@ -61,14 +61,22 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       until: new Date(Math.min(...all.map(r => r.until))) }
   }
 
+  // Positions get less certain with the age of the orbit record. A miss within
+  // this cautious margin (2 km plus 0.5 km per day) counts as possible.
+  function possible(m, { miss }) {
+    if (!miss) return ''
+    const days = Math.max(0, miss.time - epoch(m)) / day
+    return miss.missed <= 2 + days / 2 ? 'Possible ' + time(miss.time, { day: 'numeric', month: 'short' }) : ''
+  }
+
   function next(m) {
     if (!place || m.ended || m.monthly) return ''
-    const { fixed, passes: list, later, until, light } = together(m)
+    const result = together(m), { fixed, passes: list, later, until, light } = result
     if (!fixed && !list) return ''
     const pass = list?.find(usable) || later
     const text = fixed ? (!fixed.visible ? 'Out of view' : m.sunlit ? 'In view by day' : 'Always in view') :
       pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') + (pass.by && pass.by !== m ? ' <small>' + pass.by.name + '</small>' : '') :
-        (!light ? 'None' : m.nightOnly ? 'Only in daylight' : 'Only in the dark') + ' before ' + time(until, { day: 'numeric', month: 'short' })
+        !light && possible(m, result) || (!light ? 'None' : m.nightOnly ? 'Only in daylight' : 'Only in the dark') + ' before ' + time(until, { day: 'numeric', month: 'short' })
     return `<div class="nextPass"><span>${fixed ? '' : 'Next over '}${escape(place.name)}</span><b>${text}</b></div>`
   }
 
@@ -102,7 +110,9 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     if (result.later) return 'Next ' + time(result.later.time)
     if (result.light) return `${m.nightOnly ? 'Only in daylight' : 'Only in the dark'} before ${time(result.until, { day: 'numeric', month: 'short' })}`
     const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
-    return near ? `${none}<span> · Closest pass misses by ${Math.max(1, Math.round(near.missed))} km</span>` : none
+    const maybe = possible(m, result)
+    if (maybe) return `${maybe}<span> · Passes close to the edge of the scan</span>`
+    return near ? `${none}<span> · Closest pass misses by ${Math.round(near.missed)} km</span>` : none
   }
 
   function rows() {
@@ -163,7 +173,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     box.innerHTML = `
       <div class="between where"><div><h3>${escape(place.name)}<button id="forget" aria-label="Clear place" title="Clear place">${icon('x')}</button></h3>${place.name === position(place) ? '' : '<span>' + position(place) + '</span>'}</div>
         <label>Times in <span><select id="zone"><option value="utc">UTC</option><option value="local" ${zone === 'local' ? 'selected' : ''}>Your time zone</option></select>${icon('chevron-down')}</span></label></div>
-      ${age > 7 ? `<p class="stale">${icon('triangle-alert')}The oldest orbit record is ${Math.floor(age)} days old. Pass times may be off by several minutes. A sensor with a narrow field of view could miss this location.</p>` : ''}
+      ${age > 7 ? `<p class="stale">${icon('triangle-alert')}The oldest orbit record is ${Math.floor(age)} days old. Pass times may be off by several minutes. A narrow scan could miss your pin.</p>` : ''}
       <div class="timeline" aria-hidden="true">
         <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
         <div class="line axis"><span></span><div>${days.map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
@@ -180,8 +190,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
         </tbody></table></div>` : '<p>No passes are expected for this selection.</p>'}
       ${notes.length ? `<details><summary>Where each sensor looks</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
-      <p class="fine">A pass means the sensor could see this place. Clouds, pointing and schedules decide what it really records. Times further ahead are less certain.</p>
-      <p class="fine">The ground track is the line directly below the satellite. At a view angle of 0° the satellite is overhead. “Low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`
+      <p class="fine">A pass means the sensor could see this place. Clouds, viewing direction and schedules affect what it records. Times further ahead are less certain.</p>
+      <p class="fine">The ground track runs directly below the satellite. At a view angle of 0° the satellite is overhead. For daylight observations, “low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`
     box.querySelector('#forget').onclick = () => {
       place = null
       only = ''
@@ -225,7 +235,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     cache.clear()
     place = { name: p.name || position(p), lat: p.lat, lon: p.lon }
     try { localStorage.setItem(memory, JSON.stringify(place)) }
-    catch { notify('Your browser can’t save this place. It will be gone after a reload.') }
+    catch { notify('Your browser can’t save this place. Reloading will clear it.') }
     refresh()
     turn(place)
   }
@@ -311,7 +321,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       picking = true
       document.body.classList.add('picking')
       modal.close()
-      notify('Click a place on the globe')
+      notify('Choose a place on the globe')
     }
     const here = modal.querySelector('#here')
     here.hidden = !navigator.geolocation || !isSecureContext

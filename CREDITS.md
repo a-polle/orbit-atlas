@@ -1,6 +1,6 @@
 # Image credits
 
-The satellite cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. Its lighting and clouds are illustrative.
+The satellite cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. The clouds on the globe are illustrative.
 
 | File | Source |
 | --- | --- |

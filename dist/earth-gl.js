@@ -9,6 +9,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D land, clouds, night;
 uniform vec2 view;
+uniform vec3 sun;
 uniform float size;
 out vec4 color;
 const float pi = 3.141592653589793;
@@ -30,9 +31,9 @@ void main() {
   float cover = textureGrad(clouds, uv, dx, dy).r * 255.0;
   float lamps = textureGrad(night, uv, dx, dy).r * 255.0;
 
-  float light = -0.84 * x + 0.42 * y + 0.34 * z;
-  float dusk = clamp((light + 0.15) * 2.4, 0.0, 1.0);
-  float day = (0.29 + 0.73 * sqrt(max(0.0, light))) * dusk;
+  float light = dot(sun, vec3(x, y, z));
+  float dusk = clamp((light + 0.1) * 5.0, 0.0, 1.0);
+  float day = mix(0.17, 0.34 + 0.68 * sqrt(max(0.0, light)), dusk);
   float haze = pow(1.0 - z, 3.0) * (0.24 + 0.76 * dusk);
   float rim = pow(1.0 - z, 10.0) * (0.45 + 0.55 * dusk);
   float cloud = clamp((cover - 12.0) * 0.0051, 0.0, 1.0);
@@ -86,7 +87,7 @@ export function initEarth(canvas, redraw) {
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false
     gl.useProgram(program)
-    spots = Object.fromEntries(['view', 'size', ...names].map(name => [name, gl.getUniformLocation(program, name)]))
+    spots = Object.fromEntries(['view', 'sun', 'size', ...names].map(name => [name, gl.getUniformLocation(program, name)]))
     names.forEach((name, unit) => { gl.uniform1i(spots[name], unit); upload(name) })
     return true
   }
@@ -105,10 +106,11 @@ export function initEarth(canvas, redraw) {
       images[name] = image
       if (!gl.isContextLost()) upload(name)
     },
-    draw(lon, lat, size) {
+    draw(lon, lat, size, sun) {
       if (canvas.width !== size) canvas.width = canvas.height = size
       gl.viewport(0, 0, size, size)
       gl.uniform2f(spots.view, lon * Math.PI / 180, lat * Math.PI / 180)
+      gl.uniform3f(spots.sun, ...sun)
       gl.uniform1f(spots.size, size)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
