@@ -31,5 +31,6 @@
 }
 #options .dataHead{border-top:1px solid var(--line);padding-top:18px}
 #options .dataHead+.fields{margin:13px 0 20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#options .dataHead+.fields small{grid-column:2/-1;align-self:center;color:var(--muted);font-size:.8rem}
 @media(max-width:670px){#options .dataHead+.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:610px){#compare svg,#saved svg,#passes svg,#explore svg{display:none}}

@@ -142,7 +142,7 @@ async function suggestPlaces(submit = false) {
       $('#search').value = ''
       render()
       planner.choose(place)
-      toast(place.name + ' is marked for Passes')
+      toast('Passes set for ' + title)
     }
     box.append(button)
   }
