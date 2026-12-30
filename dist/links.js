@@ -6,7 +6,7 @@ export const home = 'https://orbit-atlas-eo.pages.dev'
 export const version = '1.0', released = '2026-12-31'
 
 const long = date => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-export const edition = `Version ${version}, ${long(released)}`
+export const edition = `Version ${version}, ${long(released + 'T00:00:00')}`
 export const citation = (today = new Date()) =>
   `Polle, A. (${released.slice(0, 4)}). Orbit Atlas (version ${version}) [Web application]. Accessed ${long(today)}, ${home}`
 export const bibtex = (today = new Date()) => `@misc{orbitatlas,

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { byKey } from '../dist/catalog.js'
 import { products } from '../dist/missions.js'
-import { bibtex, citation, readLink, released, viewLink } from '../dist/links.js'
+import { bibtex, citation, edition, readLink, released, viewLink } from '../dist/links.js'
 
 const page = 'https://example.org/'
 const read = link => readLink(new URL(link).hash)
@@ -33,6 +33,8 @@ test('unknown or broken links are ignored safely', () => {
 
 test('the citation names the author, version, year and date of use', () => {
   const day = new Date(2027, 1, 3)
+  const releaseDate = new Date(released).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+  assert.ok(edition.endsWith(releaseDate))
   assert.match(citation(day), /^Polle, A\. \(\d{4}\)\. Orbit Atlas \(version [\d.]+\) \[Web application\]\. Accessed 3 February 2027, https:/)
   assert.ok(citation(day).includes('(' + released.slice(0, 4) + ')'))
   assert.match(bibtex(day), /accessed 3 February 2027/)
