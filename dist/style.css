@@ -130,12 +130,12 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #viewArea{position:absolute;z-index:2;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:22px;border:1px solid var(--border);background:#0b1421ef;box-shadow:0 4px 16px #0003;white-space:nowrap}
 #viewArea button{height:36px;padding:0 14px;font-size:.82rem;gap:7px;color:var(--muted);border-radius:21px}
 #viewArea button[aria-pressed=true]{color:#91f3d8}
+#viewArea #past[aria-pressed=true]{color:#ffd08a}
 #viewArea button:hover{color:white}
 #viewArea .icon{width:17px;height:17px}
 #cone:before{content:"";height:16px;border-left:1px solid var(--border);margin:0 6px 0 -14px}
 #controls,#about{position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:2}
 #controls{padding:4px;gap:2px;border-radius:13px;background:#0d1623ed}
-#viewArea #past[aria-pressed=true]{color:#ffd08a}
 #controls button{width:40px;height:37px;color:#d7e1f1;border-radius:8px}
 #controls em{height:19px;border-left:1px solid var(--border);margin:0 4px}
 #about{bottom:13px;color:#8d9db1;font-size:.78rem;gap:6px;white-space:nowrap}

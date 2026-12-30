@@ -115,6 +115,36 @@ const records = {
     format: 'CSV, Shapefile, JSON', opens: table, account: 'Email', arrives: 'Archive only', since: 'January 2012 to November 2026',
     files: [['Request archive', firms + 'download/']]
   },
+  landsat_7: {
+    kind: 'Image', gives: 'Images with 30 m pixels in visible and infrared light, corrected for haze. The download below is one band.',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'None for single bands', size: '60 MB per band', since: 'June 1999 to January 2024',
+    files: [['Open EarthExplorer', 'https://earthexplorer.usgs.gov/']], newest: ['landsat', 'red', 'Red band', 'landsat-7']
+  },
+  envisat: {
+    kind: 'Map', gives: 'Maps of ocean color, chlorophyll and particles suspended in the water.',
+    format: 'NetCDF', opens: python, account: 'Free', size: '200 MB', since: 'April 2002 to April 2012',
+    files: [['Search Earthdata', search('MERIS_L2_FRS_OC')]], newest: ['nasa', 'MERIS_L2_FRS_OC']
+  },
+  alos: {
+    kind: 'Image', gives: 'Radar images that keep the phase of the signal, which you need to measure ground movement between two dates.',
+    format: 'CEOS in a ZIP file', opens: python, account: 'Free', size: '0.4–1.3 GB', since: 'March 2006 to April 2011',
+    files: [['Open archive', 'https://search.asf.alaska.edu/#/?dataset=ALOS']], newest: ['nasa', 'ALOS_PSR_L1.1', /\.zip$/]
+  },
+  calipso: {
+    kind: 'Points', gives: 'Profiles from the ground up to about 30 km that show layers of smoke, dust and thin cloud.',
+    format: 'HDF4', opens: python, account: 'Free', size: '150 MB', since: 'June 2006 to June 2023',
+    files: [['Search Earthdata', search('CAL_LID_L2_05kmAPro-Standard-V4-51')]], newest: ['nasa', 'CAL_LID_L2_05kmAPro-Standard-V4-51', undefined, true]
+  },
+  trmm: {
+    kind: 'Map', gives: 'Vertical profiles of rain along the path of the radar.',
+    format: 'HDF5', opens: python, account: 'Free', size: '620 MB per orbit', since: 'December 1997 to April 2015',
+    files: [['Search Earthdata', search('GPM_2APR')]], newest: ['nasa', 'GPM_2APR']
+  },
+  icesat: {
+    kind: 'Points', gives: 'Surface heights about every 170 m along the laser tracks.',
+    format: 'HDF5', opens: python, account: 'Free', size: '3 MB', since: 'February 2003 to October 2009',
+    files: [['Search Earthdata', search('GLAH06')]], newest: ['nasa', 'GLAH06', undefined, true]
+  },
   nisar: {
     kind: 'Image', gives: 'Radar images with the effect of hills already corrected. Each file covers an area of about 240 by 240 km.',
     format: 'HDF5', opens: python, account: 'Free', hours: 48, arrives: 'About 2 days', size: 'Up to 6 GB', since: 'September 2025',
@@ -162,6 +192,9 @@ export const access = {
   sentinel_2a: like('sentinel_2c', { since: 'July 2015', newest: ['sentinel2', 'sentinel-2a'] }),
   sentinel_2b: like('sentinel_2c', { since: 'July 2017', newest: ['sentinel2', 'sentinel-2b'] }),
   sentinel_1d: like('sentinel_1c', { since: 'April 2026', newest: ['copernicus', 'SENTINEL-1', 'S1D_IW_SLC'] }),
+  sentinel_1a: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'October 2014 to June 2026', newest: ['copernicus', 'SENTINEL-1', 'S1A_IW_SLC', '2026-06-30'] }),
+  sentinel_1b: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'September 2016 to December 2021', newest: ['copernicus', 'SENTINEL-1', 'S1B_IW_SLC', '2021-12-24'] }),
+  landsat_5: like('landsat_7', { since: 'March 1984 to May 2012', newest: ['landsat', 'red', 'Red band', 'landsat-5'] }),
   sentinel_3a: like('sentinel_3b', { since: 'April 2016', newest: ['copernicus', 'SENTINEL-3', 'S3A_OL_2_WFR'] }),
   landsat_8: like('landsat_9', { since: 'March 2013', newest: ['landsat', 'red', 'Red band', 'landsat-8'] }),
   'landsat_8:LC08 Level-2 ST': like('landsat_9:LC09 Level-2 ST', { since: 'March 2013', newest: ['landsat', 'lwir11', 'Temperature', 'landsat-8'] })
@@ -197,20 +230,29 @@ const stac = (url, collection, platform, p) => json(url + '/search', {
   query: { platform: { eq: platform } }, sortby: [{ field: 'properties.datetime', direction: 'desc' }]
 }).then(d => d.features)
 
-async function catalogue(collection, name, p) {
-  const since = new Date(Date.now() - 40 * 864e5).toISOString()
+// The archive answers slowly without a start date. A retired satellite may
+// have crossed a place less often in its last weeks, so look back further.
+async function catalogue(collection, name, p, end) {
+  const since = new Date(end ? Date.parse(end) - 120 * 864e5 : Date.now() - 40 * 864e5).toISOString()
   const filter = `Collection/Name eq '${collection}' and startswith(Name,'${name}') and ContentDate/Start gt ${since} and OData.CSC.Intersects(area=geography'SRID=4326;POINT(${p.lon} ${p.lat})')`
   const query = new URLSearchParams({ $filter: filter, $orderby: 'ContentDate/Start desc', $top: 3, $expand: 'Assets' })
   return (await json('https://catalogue.dataspace.copernicus.eu/odata/v1/Products?' + query)).value
 }
 
+// A laser track is a thin line, so accept files that pass within about 50 km.
+function around(p) {
+  const wide = Math.min(180, 0.45 / Math.max(0.05, Math.cos(p.lat * Math.PI / 180)))
+  return [Math.max(-180, p.lon - wide), Math.max(-90, p.lat - 0.45), Math.min(180, p.lon + wide), Math.min(90, p.lat + 0.45)]
+    .map(v => v.toFixed(2)).join()
+}
+
 // Each source returns up to three files that cover the place, newest first.
 const sources = {
-  async nasa(p, name, wanted = /\.(nc4?|h5|hdf5?)$/i) {
-    const query = new URLSearchParams({ short_name: name, point: p.lon + ',' + p.lat, sort_key: '-start_date', page_size: 3 })
+  async nasa(p, name, wanted = /\.(nc4?|h5|hdf5?)$/i, narrow = false) {
+    const query = new URLSearchParams({ short_name: name, ...(narrow ? { bounding_box: around(p) } : { point: p.lon + ',' + p.lat }), sort_key: '-start_date', page_size: 3 })
     const { feed } = await json('https://cmr.earthdata.nasa.gov/search/granules.json?' + query)
     return feed.entry.map(g => {
-      const links = (g.links || []).filter(l => !l.inherited && archiveUrl(l.href, 'nasa.gov'))
+      const links = (g.links || []).filter(l => !l.inherited && (archiveUrl(l.href, 'nasa.gov') || archiveUrl(l.href, 'asf.alaska.edu')))
       const previews = links.filter(l => /browse#$/.test(l.rel) && /\.(png|jpe?g)(\?|$)/.test(l.href) && !/protected/.test(l.href))
       return {
         time: g.time_start, size: g.granule_size && megabytes(Number(g.granule_size)),
@@ -233,11 +275,8 @@ const sources = {
         ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'], ['max_size', '256']])
     }))
   },
-  // The laser track is a thin line, so accept files that pass within about 50 km.
   async earthcare(p, type) {
-    const wide = Math.min(180, 0.45 / Math.max(0.05, Math.cos(p.lat * Math.PI / 180)))
-    const box = [Math.max(-180, p.lon - wide), Math.max(-90, p.lat - 0.45), Math.min(180, p.lon + wide), Math.min(90, p.lat + 0.45)]
-    const query = new URLSearchParams({ productType: type, limit: 3, bbox: box.map(v => v.toFixed(2)).join() })
+    const query = new URLSearchParams({ productType: type, limit: 3, bbox: around(p) })
     const { features } = await json('https://catalog.maap.eo.esa.int/catalogue/collections/EarthCAREL2Validated_MAAP/items?' + query)
     return features.map(f => {
       const file = f.assets.enclosure_h5
@@ -245,8 +284,8 @@ const sources = {
         link: archiveUrl(file?.href, 'maap.eo.esa.int'), preview: archiveUrl(f.assets.thumbnail?.href, 'maap.eo.esa.int') }
     })
   },
-  async copernicus(p, collection, name) {
-    return (await catalogue(collection, name, p)).map(f => ({
+  async copernicus(p, collection, name, end) {
+    return (await catalogue(collection, name, p, end)).map(f => ({
       time: f.ContentDate.Start, size: megabytes(f.ContentLength / 1e6), name: f.Name, page: copernicus(p),
       preview: archiveUrl(f.Assets?.find(a => a.Type === 'QUICKLOOK')?.DownloadLink, 'dataspace.copernicus.eu')
     }))

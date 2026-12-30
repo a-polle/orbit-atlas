@@ -27,6 +27,13 @@ The satellite cards use published illustrations. The Sentinel-1, Sentinel-2, Sen
 | s6.jpg | NASA, [Sentinel-6 Michael Freilich](https://images.nasa.gov/details/PIA24105), the twin of Sentinel-6B |
 | iss.jpg | NASA, [International Space Station](https://images.nasa.gov/details/iss066e081311), photograph taken in November 2021 |
 | tempo.jpg | NASA, [TEMPO on Intelsat 40e](https://science.nasa.gov/mission/tempo/) |
+| ls5.jpg | NASA, [Landsat 5](https://science.nasa.gov/mission/landsat-5/) ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/missions/landsat/2023/09/Landsat5.jpg)) |
+| ls7.jpg | NASA, [Landsat 7](https://science.nasa.gov/mission/landsat-7/) ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a010000/a011100/a011172/landsat7_scanning_1280.jpg)) |
+| envisat.jpg | ESA, [Envisat](https://earth.esa.int/eogateway/missions/envisat) |
+| alos.jpg | JAXA, [ALOS](https://global.jaxa.jp/projects/sat/alos/) ([image](https://global.jaxa.jp/projects/sat/alos/images/alos_main_001.jpg)) |
+| calipso.jpg | NASA, [CALIPSO](https://science.nasa.gov/mission/calipso/), with CloudSat behind it ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/missions/calipso/calipso_cloudsat-640x360.jpg)) |
+| trmm.jpg | NASA, [TRMM](https://science.nasa.gov/mission/trmm/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/trmm-in-space-large-jpg.webp)) |
+| icesat1.jpg | NASA / Ball Aerospace, [ICESat](https://commons.wikimedia.org/wiki/File:Icesat.jpg), public domain |
 | earthcare.jpg | ESA, [EarthCARE](https://earth.esa.int/eogateway/missions/earthcare) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |

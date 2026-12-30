@@ -10,7 +10,7 @@ const find = id => missions.find(m => m.id === id)
 
 test('active platforms have recent elements and plausible positions', () => {
   for (const m of missions) {
-    if (m.ended) {
+    if (m.reentered) {
       assert.equal(locate(m,when),null)
       assert.equal(epoch(m),null)
       continue
@@ -18,7 +18,8 @@ test('active platforms have recent elements and plausible positions', () => {
     assert.equal(freshness(m,when),'fresh',m.id)
     const p = locate(m,when)
     assert.ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, m.id)
-    assert.ok(Math.abs(p.altitude - m.altitude) < 90, m.id)
+    // Operators lower a retired satellite, so it can fly well below its old orbit.
+    assert.ok(Math.abs(p.altitude - m.altitude) < (m.ended ? 150 : 90), m.id)
     const [,,,mid] = trajectory(m,when,6)
     assert.deepEqual(mid,p)
   }

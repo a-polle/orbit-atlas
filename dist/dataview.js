@@ -10,24 +10,24 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
   function open(m) {
     const a = access[productKey(m)], place = planner.place()
     const facts = [['File format', a.format], ['Software', a.opens.join(', ')], ['Account', a.accountNote || accountText[a.account]],
-      ['Typical delay', a.arrives], ['Typical file size', a.size], [a.format?.startsWith('CSV') ? 'Archive' : 'Data since', a.since]].filter(([, value]) => value)
+      ['Typical delay', a.arrives], ['Typical file size', a.size], [m.ended || a.format?.startsWith('CSV') ? 'Archive' : 'Data since', a.since]].filter(([, value]) => value)
     show(m.name + ' data', `<div class="content dataview">
       <p class="gives">${a.gives}</p>
       <div class="actions">${a.files.map(([text, address], i) => [text, typeof address === 'function' ? address(place) : address, i]).map(([text, url, i]) => outside(url, text, /\.csv$/.test(url) ? 'download' : 'database', i ? 'outline' : 'primary')).join('')}
         ${a.map ? outside(a.map(place), 'View on map', 'map') : ''}</div>
       <dl class="facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
-      ${a.newest ? `<section class="newest"><h3>${place ? 'Recent files for ' + escape(place.name) : 'Find files by location'}</h3><div id="newest">
+      ${a.newest ? `<section class="newest"><h3>${place ? (m.ended ? 'Last files for ' : 'Recent files for ') + escape(place.name) : 'Find files by location'}</h3><div id="newest">
         ${place ? `<button class="outline" id="find">${icon('search')}Find files</button><p class="fine">The archive receives your coordinates rounded to 0.01° (about 1 km).</p>` :
           `<button class="outline" id="choose">${icon('map-pin')}Choose a place</button>`}</div></section>` : ''}
       <details><summary>Sensor details and sources</summary>${details(m)}
         <p class="fine">File sizes and delivery times are estimates based on provider documentation and files checked on 30 December 2026.</p></details>
     </div>`)
     const find = modal.querySelector('#find'), choose = modal.querySelector('#choose')
-    if (find) find.onclick = () => list(a, place)
+    if (find) find.onclick = () => list(m, a, place)
     if (choose) choose.onclick = () => planner.open(() => open(m))
   }
 
-  async function list(a, place) {
+  async function list(m, a, place) {
     const box = modal.querySelector('#newest')
     box.innerHTML = '<p>Searching the archive…</p>'
     let files
@@ -35,8 +35,8 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
     catch { files = null }
     if (!box.isConnected) return
     if (!files?.length) {
-      box.innerHTML = `<p>${files ? 'No recent files cover this location.' : 'We couldn’t reach the archive. Try again or open the archive directly.'}</p><button class="outline">Try again</button>`
-      box.querySelector('button').onclick = () => list(a, place)
+      box.innerHTML = `<p>${files ? (m.ended ? 'No files cover this location.' : 'No recent files cover this location.') : 'We couldn’t reach the archive. Try again or open the archive directly.'}</p><button class="outline">Try again</button>`
+      box.querySelector('button').onclick = () => list(m, a, place)
       return
     }
     const action = f => f.link ? outside(f.link, 'Download', 'download') :
@@ -46,7 +46,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
       ${f.preview ? `<img src="${escape(f.preview)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="nopreview">${icon('database')}</span>`}
       <div><b>${when(f.time)}</b><span>${[f.size, f.cloud != null && Math.round(f.cloud) + '% cloud cover'].filter(Boolean).join(', ')}</span>
         ${f.name ? `<code>${escape(f.name)}</code>` : ''}</div>${action(f)}</li>`).join('')}</ul>
-      ${a.account === 'Free' ? `<p class="fine">${a.newest[0] === 'nasa' ? 'Sign in with a free NASA Earthdata account to download.' : a.newest[0] === 'earthcare' ? 'These tracks pass within about 50 km. Sign in with a free ESA account to download.' : 'Paste the file name into the map’s search box. You’ll need a free Copernicus account to download it.'}</p>` : ''}`
+      ${a.account === 'Free' ? `<p class="fine">${a.newest[0] === 'nasa' ? (a.newest[3] ? 'These tracks pass within about 50 km. ' : '') + 'Sign in with a free NASA Earthdata account to download.' : a.newest[0] === 'earthcare' ? 'These tracks pass within about 50 km. Sign in with a free ESA account to download.' : 'Paste the file name into the map’s search box. You’ll need a free Copernicus account to download it.'}</p>` : ''}`
     for (const image of box.querySelectorAll('img')) image.onerror = () => { image.outerHTML = `<span class="nopreview">${icon('database')}</span>` }
     for (const b of box.querySelectorAll('[data-sign]')) b.onclick = async () => {
       b.disabled = true

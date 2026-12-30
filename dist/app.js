@@ -1,4 +1,4 @@
-import { missions, products, date, age, status, orbit, sunset, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
+import { missions, products, date, age, status, orbit, sunset, today, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
 import { symbolFor, measureName, select, matchingMeasure, byKey, color, label, sisters, rowName } from './catalog.js'
 import { filterDialog, categories } from './filters.js'
 import { initGlobe, projectPlace } from './globe.js'
@@ -79,7 +79,7 @@ function counters() {
 // Prefer a satellite already visible over Europe or Africa when the page opens.
 const initial = select().list.find(m => {
   const p = locate(m)
-  return p && !m.geo && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
+  return p && !m.geo && !m.ended && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
 }) || missions[0]
 function render(keepScroll = false) {
   const scroll = keepScroll ? $('#list').scrollTop : 0
@@ -103,7 +103,9 @@ function render(keepScroll = false) {
     if ((key === 'saved') === savedOnly) b.setAttribute('aria-current','page')
     else b.removeAttribute('aria-current')
   }
-  $('#list').innerHTML = list.map(m => `
+  const retired = list.find(m => m.ended)
+  $('#list').innerHTML = list.map(m => `${m === retired ? `
+    <h2 class="legacy">Legacy missions<span>Archive only</span></h2>` : ''}
     <div class="row" data-id="${m.id}">
       <button class="mission" aria-label="Pin ${rowName(groups.get(rowKey(m)))}">
         <span class="thumb">${image(m)}</span>
@@ -175,6 +177,7 @@ function update() {
       <div class="dates">
         <div>Launched<b>${date(m.launch)}</b></div>
         <div>${m.ended ? 'Observations ended' : 'Expected end'}<b>${sunset(m)}</b></div>
+        ${m.ended ? `<div>Spacecraft today<b>${today(m)}</b></div>` : ''}
         ${planner.next(m)}
       </div>
       <div class="actions">
@@ -244,7 +247,7 @@ function orbitInfo() {
     : `The bright line marks the estimated scan now. The shaded strip shows where ${m.sensor} could look from ${minutes} minutes ago to ${minutes} minutes ahead. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>
-    ${point ? `<p>${area} The cone illustrates the viewing direction. Actual observations depend on pointing, lighting and schedules.</p>` : ''}
+    ${point && !m.ended ? `<p>${area} The cone illustrates the viewing direction. Actual observations depend on pointing, lighting and schedules.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. In a check from 27 to 30 December 2026, they were within 1.5 km of ESA’s precise orbits for Sentinel-1. The Space Station can be off by several kilometers, because air drag and engine burns change its path. The time comes from the clock of your device. The lighting and clouds are for illustration.</p>
     <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
@@ -287,18 +290,18 @@ function guide() {
     <h3>Follow an orbit</h3>
     <p>Drag the globe or use the arrow keys to turn it. Select the crosshair to follow a satellite. Drag to stop following it.</p>
     <p>Use the buttons above Earth to show or hide the sensor’s coverage and viewing cone. Select the coordinates below Earth to see how the atlas estimates both. Positions update every second.</p>
+    <p><b>Past 24 h</b> draws where the satellite flew over the ground. Hour marks are in UTC. Retired satellites are at the end of the list under <b>Legacy missions</b>.</p>
     <h3>Find observations</h3>
     <p>In <b>Passes</b>, search for a city or pick a point on the globe. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
     <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
+    <h3>Who runs this</h3>
+    <p>Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University. It is not an official service of the space agencies.</p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
-    <p><b>Past 24 h</b> draws where the satellite flew over the ground. Hour marks are in UTC. Retired satellites are at the end of the list under <b>Legacy missions</b>.</p>
   </div>`)
 }
 function clear() {
   $('#search').value = ''
-    <h3>Who runs this</h3>
-    <p>Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University. It is not an official service of the space agencies.</p>
   filters = {}
   modal.close()
   render()

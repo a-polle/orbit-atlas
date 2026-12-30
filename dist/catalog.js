@@ -105,7 +105,7 @@ const sorts = {
   name: (a,b) => a.name.localeCompare(b.name)
 }
 
-// Sister satellites share one row. Keep every qualifying product available
+// Sister satellites share one row, and retired ones come last. Keep every qualifying product available
 // so the user can change sensors without losing the search or comparison.
 export function select(filters = {}, query = '', saved = null, preferences = new Map()) {
   const matching = products.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
@@ -121,6 +121,7 @@ export function select(filters = {}, query = '', saved = null, preferences = new
   const list = [...groups.values()].map(group =>
     group.find(m => productKey(m) === preferences.get(rowKey(m))) || group[0])
   if (sorts[filters.sort]) list.sort(sorts[filters.sort])
+  list.sort((a,b) => Boolean(a.ended) - Boolean(b.ended))
   return {list, groups, count:new Set(matching.map(m => m.id)).size}
 }
 

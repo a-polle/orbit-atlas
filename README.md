@@ -28,7 +28,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Reading the results
 
-The catalog covers 28 satellites and 35 data products as of 30 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the day the instrument stopped operating.
+The catalog covers 27 active and 10 retired satellites with 44 data products as of 30 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Seven of them still circle Earth, so the globe shows where they are.
 
 A satellite can repeat its orbit without observing every location along the way. For example, Sentinel-1C only collects radar images in scheduled areas. Resolution and frequency filters use the larger pixel dimension and the longer interval when a range is given. Delivery times come from provider estimates or the median delay for recent files sampled on 30 December 2026.
 
@@ -36,7 +36,9 @@ A satellite can repeat its orbit without observing every location along the way.
 
 The globe uses the browser clock and [CelesTrak orbit records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) to estimate positions once a second with the SGP4 orbit model. The card shows estimated altitude when available and nominal altitude otherwise. An age warning appears after 72 hours. Predictions stop 14 days from the orbit record’s reference time.
 
-The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Lighting and clouds are illustrative. Suomi NPP has an archive entry only.
+The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Lighting and clouds are illustrative. **Past 24 h** draws the path over the ground during the past day, with full hours in UTC.
+
+From 27 to 30 December 2026, the estimates for Sentinel-1C and 1D were within 1.5 km of ESA’s [precise orbits](https://registry.opendata.aws/s1-orbits/), and typically within 1 km. A screen pixel covers about 15 km. `test/precise.mjs` repeats the check on twelve positions. The Space Station differed from NASA’s own forecast by up to 7 km during the first 20 hours after its orbit record.
 
 A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days. If it finds no suitable pass, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
 

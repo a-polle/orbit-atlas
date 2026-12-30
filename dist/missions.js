@@ -25,6 +25,7 @@ const sister = (base, changes) => ({ ...base, ...changes })
 // Launch, nominal altitude and the lower bound on the expected end year come
 // from the linked OSCAR entries, except for Sentinel-2A, where Copernicus has
 // announced the last day. Strip offsets are approximate km to the right of travel.
+const recent = moreMissions()
 export const missions = [
   {
     ...viirs, norad: 54234, id: 'noaa_21', family: 'NOAA-20/21', name: 'NOAA-21', alias: 'JPSS-2', image: 'jpss2.png',
@@ -134,7 +135,7 @@ export const missions = [
     reference: 'https://science.nasa.gov/earth/earth-observatory/aqua-satellite-eyes-punjab-fires/',
     source: laads + 'MYD14'
   },
-  ...moreMissions(),
+  ...recent,
   {
     ...viirs, id: 'snpp', name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.jpg',
     agencies: {
@@ -142,11 +143,12 @@ export const missions = [
       NASA: nasa('suomi-npp')
     },
     artSource: nasa('suomi-npp'),
-    credit: 'NASA', launch: '2011-10-28', ended: '2026-11-01',
+    credit: 'NASA', launch: '2011-10-28', ended: '2026-11-01', reentered: '2026-12-12',
     product: 'VNP14IMG', data: firms + 'download/',
     note: 'WMO lists 1 November 2026 as the last day of instrument operation. The FIRMS archive includes detections through 2 November. For later observations, NOAA-21 also carries VIIRS.',
     source: laads + 'VNP14IMG', reference: 'https://science.nasa.gov/mission/suomi-npp/'
-  }
+  },
+  ...legacyMissions(...['sentinel_1c','landsat_9'].map(id => recent.find(m => m.id === id)))
 ]
 
 export function date(value) {
@@ -162,6 +164,7 @@ export function age(m) {
 }
 export const sunset = m => m.ended ? date(m.ended) : m.through + ' or later'
 export const status = m => m.ended ? 'Archive' : 'Active'
+export const today = m => m.reentered ? 'Burned up ' + date(m.reentered) : 'Still in orbit'
 export const orbit = m => m.geo ? 'Geostationary' : m.inclined ? 'Inclined LEO' : 'Sun-synchronous'
 export const altitude = m => m.altitude.toLocaleString('en-US') + ' km'
 export const wmo = m => 'https://space.oscar.wmo.int/satellites/view/' + (m.wmo || m.id)
@@ -403,6 +406,98 @@ function moreMissions() {
       product:'TEMPO_NO2_L3_NRT', provider:'NASA Earthdata', data:earthdata+'TEMPO_NO2_L3_NRT',
       source:'https://tempo.si.edu/instrument.html', reference:nasa('tempo'),
       note:'TEMPO scans North America every hour in daylight, so you can follow pollution from the morning rush to the evening. It travels on the communications satellite Intelsat 40e. The pixel size applies to the center of the scan.'
+    }
+  ]
+}
+
+// Retired satellites with a free archive. The end date is the last day with
+// data in that archive. Re-entry dates come from the CelesTrak catalog.
+function legacyMissions(sentinel1, landsat) {
+  const old = { through:undefined, swathNote:undefined, swathSource:undefined }
+  return [
+    sister(sentinel1, {
+      ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A InSAR interferometry subsidence',
+      launch:'2014-04-03', ended:'2026-06-29',
+      note:'Sentinel-1A recorded more than twelve years of radar images with the same geometry. That makes it a good choice for slow ground movement and for forests before and after a change.'
+    }),
+    sister(sentinel1, {
+      ...old, id:'sentinel_1b', family:'Sentinel-1A/B', norad:41456, name:'Sentinel-1B', alias:'S1B InSAR interferometry subsidence',
+      launch:'2016-04-25', ended:'2021-12-23',
+      note:'Sentinel-1B stopped sending images after a power failure on 23 December 2021. Until then it flew six days apart from Sentinel-1A, so pairs of the two show ground movement over six days.'
+    }),
+    sister(landsat, {
+      ...old, id:'landsat_7', family:'Landsat 5/7', norad:25682, name:'Landsat 7', alias:'L7 Landsat-7 NDVI NBR',
+      agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-7', NASA: nasa('landsat-7') },
+      image:'ls7.jpg', launch:'1999-04-15', ended:'2024-01-19', artSource: nasa('landsat-7'), reference: nasa('landsat-7'),
+      sensor:'ETM+', instrument:'Enhanced Thematic Mapper Plus', product:'LE07 Level-2 SR',
+      note:'A mirror that corrected the scan lines failed on 31 May 2003. Images after that date have striped gaps that cover about 22% of each scene.'
+    }),
+    sister(landsat, {
+      ...old, id:'landsat_5', family:'Landsat 5/7', norad:14780, name:'Landsat 5', alias:'L5 Landsat-5 NDVI NBR',
+      agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-5', NASA: nasa('landsat-5') },
+      image:'ls5.jpg', launch:'1984-03-01', ended:'2012-05-05', artSource: nasa('landsat-5'), reference: nasa('landsat-5'),
+      sensor:'TM', instrument:'Thematic Mapper', product:'LT05 Level-2 SR',
+      note:'Landsat 5 worked for more than 28 years. Compare its images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Regular imaging stopped in November 2011.'
+    }),
+    {
+      id:'envisat', norad:27386, name:'Envisat', alias:'Environmental Satellite MERIS algae phytoplankton turbidity chlorophyll',
+      agencies: { ESA: 'https://earth.esa.int/eogateway/missions/envisat' },
+      image:'envisat.jpg', credit:'ESA', launch:'2002-03-01', ended:'2012-04-08', altitude:774,
+      artSource: 'https://earth.esa.int/eogateway/missions/envisat',
+      sensor:'MERIS', instrument:'Medium Resolution Imaging Spectrometer', tech:'Optical',
+      measures:['ocean','quality'], swath:1150, sunlit:true, pixel:'300 m', km:0.3,
+      interval:72, frequency:'3 days', cycle:'Global coverage', coverage:'Global waters',
+      product:'MERIS_L2_FRS_OC', provider:'NASA Earthdata', data:earthdata+'MERIS_L2_FRS_OC',
+      source:'https://earth.esa.int/eogateway/instruments/meris', reference:'https://earth.esa.int/eogateway/missions/envisat',
+      note:'MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight tonnes it is one of the largest pieces of debris in orbit.'
+    },
+    {
+      id:'alos', norad:28931, name:'ALOS', alias:'Daichi PALSAR InSAR interferometry L-band subsidence',
+      agencies: { JAXA: 'https://global.jaxa.jp/projects/sat/alos/' },
+      image:'alos.jpg', credit:'JAXA', launch:'2006-01-24', ended:'2011-04-22', altitude:692,
+      artSource: 'https://global.jaxa.jp/projects/sat/alos/',
+      sensor:'PALSAR', instrument:'Phased Array type L-band Synthetic Aperture Radar', tech:'Radar',
+      measures:['deformation','forest','flood','land'], swath:70, sunlit:false, pixel:'10 m', km:0.01,
+      interval:1104, frequency:'46 days', cycle:'Track repeat', coverage:'Selected regions',
+      product:'PALSAR Level 1.1', provider:'Alaska Satellite Facility', data:'https://search.asf.alaska.edu/#/?dataset=ALOS',
+      source:'https://asf.alaska.edu/datasets/daac/alos-palsar/', reference:'https://global.jaxa.jp/projects/sat/alos/',
+      note:'The long radar waves of PALSAR pass through leaves, so they can show ground movement even under forests. Its archive covers the 2008 Wenchuan and the 2011 Tohoku earthquakes. The values shown apply to its fine mode.'
+    },
+    {
+      id:'calipso', norad:29108, name:'CALIPSO', alias:'Cloud-Aerosol Lidar and Infrared Pathfinder profile',
+      agencies: { NASA: nasa('calipso'), CNES: 'https://cnes.fr/en/projects/calipso' },
+      image:'calipso.jpg', credit:'NASA, with CloudSat behind it', launch:'2006-04-28', ended:'2023-06-30', altitude:689,
+      artSource: nasa('calipso'),
+      sensor:'CALIOP', instrument:'Cloud-Aerosol Lidar with Orthogonal Polarization', tech:'Lidar',
+      measures:['aerosol','cloud'], swath:20, nadir:true, sunlit:false, pixel:'5 km', km:5,
+      interval:384, frequency:'16 days', cycle:'Track repeat', coverage:'Global tracks',
+      product:'CAL_LID_L2_05kmAPro', provider:'NASA Earthdata', data:earthdata+'CAL_LID_L2_05kmAPro-Standard-V4-51',
+      source:'https://www.eoportal.org/satellite-missions/calipso', reference:nasa('calipso'),
+      note:'CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthCARE now carries a similar laser. The 5 km length applies along the track, and the repeat to the orbit before 2018.'
+    },
+    {
+      id:'trmm', name:'TRMM', alias:'Tropical Rainfall Measuring Mission typhoon hurricane',
+      agencies: { NASA: nasa('trmm'), JAXA: 'https://global.jaxa.jp/projects/sat/trmm/' },
+      image:'trmm.jpg', credit:'NASA', launch:'1997-11-27', ended:'2015-04-01', reentered:'2015-06-16', altitude:402, inclined:true,
+      artSource: nasa('trmm'),
+      sensor:'PR', instrument:'Precipitation Radar', tech:'Radar',
+      measures:['rain','storm'], swath:247, sunlit:false, pixel:'5 km', km:5,
+      interval:null, frequency:'Variable', cycle:'Track sampling', coverage:'36° S to 36° N',
+      product:'GPM_2APR', provider:'NASA Earthdata', data:earthdata+'GPM_2APR',
+      source:'https://gpm.nasa.gov/missions/trmm', reference:'https://gpm.nasa.gov/missions/trmm',
+      note:'TRMM carried the first rain radar in space and covered the tropics and subtropics. GPM Core continues the record. The swath and pixel size apply after the orbit was raised in August 2001.'
+    },
+    {
+      id:'icesat', name:'ICESat', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
+      agencies: { NASA: nasa('icesat') },
+      image:'icesat1.jpg', credit:'NASA / Ball Aerospace', launch:'2003-01-13', ended:'2009-10-11', reentered:'2010-08-30', altitude:600, inclined:true,
+      artSource: 'https://commons.wikimedia.org/wiki/File:Icesat.jpg',
+      sensor:'GLAS', instrument:'Geoscience Laser Altimeter System', tech:'Lidar',
+      measures:['ice','height'], swath:20, nadir:true, sunlit:false, pixel:'65 m', km:0.065,
+      interval:null, frequency:'Variable', cycle:'Campaigns of about a month', coverage:'Global tracks',
+      product:'GLAH06', provider:'NSIDC', data:'https://nsidc.org/data/glah06/versions/34',
+      source:'https://nsidc.org/data/glah06/versions/34', reference:nasa('icesat'),
+      note:'Subtract these heights from those of ICESat-2 to see how much a glacier or ice sheet has thinned since 2003. Each laser spot is about 65 m wide, and the spots are about 170 m apart.'
     }
   ]
 }

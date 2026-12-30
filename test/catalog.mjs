@@ -33,7 +33,12 @@ test('every product has an identifier, use cases, artwork and source links', () 
 
 test('archived mission age stops at the instrument end date', () => {
   const archive = missions.filter(m => status(m) === 'Archive')
-  assert.deepEqual(archive.map(m => m.id), ['snpp'])
+  assert.equal(archive[0].id, 'snpp')
+  for (const m of archive) {
+    assert.ok(m.ended > m.launch && (!m.reentered || m.reentered > m.ended), m.id)
+    // A satellite still in orbit needs a catalog number for its position.
+    assert.equal(Boolean(m.norad), !m.reentered, m.id)
+  }
   assert.equal(age(archive[0]), '15 yr 0 mo')
   assert.equal(age({launch: '2024-04-25', ended: '2025-04-24'}), '0 yr 11 mo')
 })
@@ -42,14 +47,21 @@ test('combine topics and sensor characteristics on the same product', () => {
   const ids = f => select(f).list.map(m => m.id)
   assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p'])
   assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19'])
-  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar'])
-  assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_9','nisar','sentinel_2c'])
+  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar','sentinel_1a','alos'])
+  assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_7','landsat_9','nisar','sentinel_2c'])
   assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])
   assert.equal(select({measures:['heat']}).list[0].sensor,'TIRS-2')
   assert.equal(select({measures:['air']}).list[0].km,5.5)
   assert.equal(select({},'noaa night lights').list[0].product,'VJ246A1_NRT')
   assert.equal(select({},'S5P no₂').list[0].product,'L2__NO2___')
   assert.equal(select({sort:'fine'}).list[0].km,0.01)
+})
+
+test('retired satellites follow the active ones in every order', () => {
+  for (const sort of [undefined,'recent','old','fine','name']) {
+    const ended = select({sort}).list.map(m => Boolean(m.ended))
+    assert.ok(ended.indexOf(true) > 0 && !ended.slice(ended.indexOf(true)).includes(false), sort)
+  }
 })
 
 test('sister satellites share a row and keep their own records', () => {

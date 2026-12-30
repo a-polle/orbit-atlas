@@ -203,7 +203,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     let selected, selectedPoint
     for (const m of missions) {
       const node = nodes.get(m.id)
-      const point = (m === active || orbitMode) && locate(m,now)
+      const point = (m === active || (orbitMode && !m.ended)) && locate(m,now)
       if (!point) { node.hidden = true; continue }
       const q = screen(point.lat,point.lon,point.altitude)
       if (m === active) {
@@ -254,8 +254,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const health = freshness(active, now)
     const time = epoch(active)
     const coords = selectedPoint ? coordinates(selectedPoint) : ''
-    const title = !active ? 'No matching orbit' : active.ended ? 'Archive only' :
-      !selectedPoint ? 'Orbit unavailable' : health === 'aging' ? 'Older estimate' : 'Live estimate'
+    const title = !active ? 'No matching orbit' : active.reentered ? 'No longer in orbit' :
+      !selectedPoint ? 'Orbit unavailable' : active.ended ? 'Retired, still in orbit' : health === 'aging' ? 'Older estimate' : 'Live estimate'
     readout.dataset.health = selectedPoint ? health : 'off'
     readout.querySelector('b').textContent = title
     readout.querySelector('span').textContent = coords
@@ -285,7 +285,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const inView = pos.visible && pos.depth > 0.55 && pos.x > 30 && pos.x < frame.w - 35 && pos.y < frame.h - 110 && pos.y > 65
     let target = p, offset = 0
     if (!center) {
-      if (inView && (!enabled(cone) || (active.geo && pos.depth < 0.94))) return
+      if (inView && (active.ended || !enabled(cone) || (active.geo && pos.depth < 0.94))) return
       offset = (active.geo ? 36 : 13) / Math.max(1,zoom)
       if (!active.geo) {
         // Look along the track so the scan and the spacecraft appear apart.
