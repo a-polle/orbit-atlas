@@ -290,6 +290,7 @@ function guide() {
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
     <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
+    <p><b>Past 24 h</b> draws where the satellite flew over the ground. Hour marks are in UTC. Retired satellites are at the end of the list under <b>Legacy missions</b>.</p>
   </div>`)
 }
 function clear() {

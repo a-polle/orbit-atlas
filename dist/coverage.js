@@ -15,6 +15,50 @@ export function groundTrack(m, now, locate) {
   return rows
 }
 
+// Where the satellite passed over the ground, one point per minute. The hour
+// marks fall on full hours UTC.
+export const pathHours = 24
+export function pastPath(m, now, locate) {
+  const end = Math.floor(now / 60000) * 60000, points = []
+  for (let i = pathHours * 60; i >= 0; i--) {
+    const point = locate(m, new Date(end - i * 60000))
+    if (point) points.push({ lat: point.lat, lon: point.lon, time: end - i * 60000 })
+  }
+  return points
+}
+
+function drawPast(ctx, frame, points, here, now) {
+  const seen = points.map(p => ({ ...frame.screen(p.lat,p.lon), time: p.time }))
+  seen.push({ ...here, time: +now })
+  // The path fades with age. A gap opens where it goes behind Earth.
+  const steps = 12, span = pathHours * 3600000 / steps
+  for (let step = 0; step < steps; step++) {
+    const path = new Path2D(), from = now - pathHours * 3600000 + step * span
+    let pen = false
+    for (const p of seen) {
+      if (p.time < from - 60000 || p.time > from + span) continue
+      if (p.depth >= 0) pen ? path.lineTo(p.x,p.y) : path.moveTo(p.x,p.y)
+      pen = p.depth >= 0
+    }
+    stroke(ctx,path,`rgba(255,196,107,${(0.16 + 0.7 * (step / (steps - 1)) ** 2).toFixed(2)})`,step === steps - 1 ? 1.7 : 1.1)
+  }
+  // Label the last few hours, where the marks are still easy to follow.
+  ctx.font = '600 11px Inter, sans-serif'
+  ctx.textBaseline = 'middle'
+  for (const p of seen) {
+    if (p.time % 3600000 || p.time < now - 6 * 3600000 || p.depth < 0.15) continue
+    ctx.beginPath()
+    ctx.arc(p.x,p.y,2.6,0,7)
+    ctx.fillStyle = '#ffd08a'
+    ctx.fill()
+    const text = new Date(p.time).toISOString().slice(11,16)
+    ctx.lineWidth = 3
+    ctx.strokeStyle = '#06101dd9'
+    ctx.strokeText(text,p.x+7,p.y)
+    ctx.fillText(text,p.x+7,p.y)
+  }
+}
+
 function line(points) {
   const path = new Path2D()
   for (const p of points) path.lineTo(p.x,p.y)
@@ -171,14 +215,20 @@ function drawSwath(ctx, frame, track, apex, area, rays) {
 }
 
 export function coverageLayer(locate) {
-  let cache
-  return (ctx, frame, m, now, point, apex, area, rays) => {
-    if (!area && !rays) return
+  let cache, past
+  return (ctx, frame, m, now, point, apex, area, rays, path) => {
+    if (!area && !rays && !path) return
     ctx.save()
     ctx.lineCap = 'round'
     ctx.shadowBlur = 0
-    if (m.geo) drawDisk(ctx,frame,point,apex,area,rays,m.area)
-    else {
+    if (path) {
+      const minute = Math.floor(now / 60000)
+      if (past?.mission !== m || past.minute !== minute) past = {mission:m, minute, points:pastPath(m,now,locate)}
+      drawPast(ctx,frame,past.points,frame.screen(point.lat,point.lon),now)
+    }
+    const scan = area || rays
+    if (scan && m.geo) drawDisk(ctx,frame,point,apex,area,rays,m.area)
+    else if (scan) {
       if (cache?.mission !== m || Math.abs(now - cache.time) >= 1000) {
         cache = {mission:m, time:now, track:groundTrack(m,now,locate)}
       }

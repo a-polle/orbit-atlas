@@ -1,7 +1,7 @@
 import { locate, trajectory, freshness, epoch, refreshOrbits } from './orbits.js'
 import { color } from './catalog.js'
 import { initEarth } from './earth-gl.js'
-import { coverageLayer, minutes } from './coverage.js'
+import { coverageLayer, minutes, pathHours } from './coverage.js'
 import { swath } from './missions.js'
 
 let project = () => null
@@ -116,9 +116,11 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const viewArea = document.querySelector('#viewArea')
   const footprint = document.querySelector('#footprint')
   const cone = document.querySelector('#cone')
+  const past = document.querySelector('#past')
+  past.title = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC`
   const coverage = coverageLayer(locate)
   const enabled = button => button.getAttribute('aria-pressed') === 'true'
-  for (const button of [footprint,cone]) {
+  for (const button of [footprint,cone,past]) {
     button.onclick = () => {
       button.setAttribute('aria-pressed',!enabled(button))
       tracks()
@@ -228,9 +230,11 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
       }
     }
     viewArea.hidden = !selectedPoint
+    footprint.hidden = cone.hidden = Boolean(active?.ended)
+    past.hidden = Boolean(active?.geo)
     if (selectedPoint) {
       drawLine(ctx,active,frame,now)
-      coverage(ctx,frame,active,now,selectedPoint,selected,enabled(footprint),enabled(cone))
+      coverage(ctx,frame,active,now,selectedPoint,selected,!active.ended && enabled(footprint),!active.ended && enabled(cone),!active.geo && enabled(past))
       const ground = screen(selectedPoint.lat,selectedPoint.lon)
       if (ground.visible && selected.visible) {
         ctx.shadowBlur = 0

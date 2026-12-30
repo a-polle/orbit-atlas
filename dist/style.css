@@ -130,6 +130,7 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #cone:before{content:"";height:16px;border-left:1px solid var(--border);margin:0 6px 0 -14px}
 #controls,#about{position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:2}
 #controls{padding:4px;gap:2px;border-radius:13px;background:#0d1623ed}
+#viewArea #past[aria-pressed=true]{color:#ffd08a}
 #controls button{width:40px;height:37px;color:#d7e1f1;border-radius:8px}
 #controls em{height:19px;border-left:1px solid var(--border);margin:0 4px}
 #about{bottom:13px;color:#8d9db1;font-size:.78rem;gap:6px;white-space:nowrap}

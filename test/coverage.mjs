@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { missions, products } from '../dist/missions.js'
 import { diskAngle, distance, fullDiskLimit, scanAt, strips, viewZenith } from '../dist/passes.js'
-import { diskRim, groundTrack, minutes } from '../dist/coverage.js'
+import { diskRim, groundTrack, minutes, pastPath, pathHours } from '../dist/coverage.js'
 import { epoch, locate } from '../dist/orbits.js'
 import seed from '../dist/elements.json' with {type:'json'}
 
@@ -67,4 +67,21 @@ test('an archive or expired orbit produces no coverage', () => {
   const m = find('noaa_21')
   assert.deepEqual(groundTrack(find('snpp'),when,locate),[])
   assert.deepEqual(groundTrack(m,new Date(+epoch(m) + 15*86400000),locate),[])
+})
+
+test('the past path follows the satellite back one day over the turning Earth', () => {
+  const m = find('sentinel_1c'), path = pastPath(m,when,locate)
+  assert.equal(path.length,pathHours*60+1)
+  assert.ok(+when - path.at(-1).time < 60000 && path.at(-1).time <= +when)
+  for (const [i,p] of path.entries()) {
+    const here = locate(m,new Date(p.time))
+    close(here.lat,p.lat)
+    // 7.5 km a second is close to 400 km a minute on the ground.
+    if (i) assert.ok(Math.abs(distance(path[i-1],p) - 400) < 25)
+  }
+  // Earth turns below the orbit, so each lap crosses the equator farther west.
+  const north = path.filter((p,i) => i && path[i-1].lat < 0 && p.lat >= 0)
+  assert.ok(north.length >= 14)
+  const shift = ((north[1].lon - north[0].lon) % 360 + 540) % 360 - 180
+  assert.ok(Math.abs(shift + 24.7) < 0.6, shift)
 })
