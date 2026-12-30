@@ -9,6 +9,7 @@ import { epoch, locate, freshness } from './orbits.js'
 import { gpLink } from './orbit-data.js'
 import { minutes } from './coverage.js'
 import { fullDiskLimit } from './passes.js'
+import { viewLink, readLink, citation, bibtex, edition } from './links.js'
 
 const $ = selector => document.querySelector(selector)
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./lib/icons.svg#' + name + '"/></svg>'
@@ -69,7 +70,10 @@ function pin(m) {
 function layer() {
   if (!history.state?.layer) history.pushState({layer:true},'')
 }
+let address = location.hash
 addEventListener('popstate',e => {
+  // Another link in the same tab is handled below.
+  if (location.hash !== address) return
   if (e.state?.layer) return
   if (modal.open) modal.close()
   else if (document.body.classList.contains('picking')) planner.cancel()
@@ -204,7 +208,7 @@ function update() {
       <button class="square closeMobile" data-action="closeDetail" aria-label="Close preview">${icon('x')}</button>
     </div>
     <div class="body">
-      <div class="between"><h2>${m.name}</h2>${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</div>
+      <div class="between"><h2>${m.name}</h2><span class="tools">${button('Copy link to ' + m.name,'link','link-2')}${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</span></div>
       <p class="agency">${agencies(m)}</p>
       ${family(m)}
       <div class="payload"><span>${icon('radio')}${m.sensor}</span>${chip(m)}</div>
@@ -256,7 +260,18 @@ const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates at WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
   <p class="fine">${m.photo ? 'Photograph' : 'Illustration'}${m.pictured ? ' of ' + m.pictured : ''} by ${link(m.artSource,m.credit)}</p>`
-const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo})
+const page = location.origin + location.pathname
+async function copy(text, from) {
+  try { await navigator.clipboard.writeText(text) }
+  catch { return prompt('Copy this text',text) }
+  if (!modal.open) return toast('Link copied')
+  const name = from.textContent
+  from.textContent = 'Copied'
+  from.disabled = true
+  setTimeout(() => { from.textContent = name; from.disabled = false },1500)
+}
+const shareLink = (from, place, product) => copy(viewLink(page,{place,product,passes:true,search:query(),filters}),from)
+const planner = initPlanner({shareLink,locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo})
 const data = initData({icon,show,modal,planner,productKey,details})
 
 function mark() {
@@ -338,12 +353,50 @@ function guide() {
     <h3>Passes and data</h3>
     <p>Search for a country and choose <b>Go to</b>. Pass predictions apply to the pin. To move it, enter a city or coordinates in <b>Passes</b>. Clouds and schedules can leave gaps in observations.</p>
     <p>Open <b>Get data</b> for downloads. When you search for files or open a map at your pin, the provider receives coordinates rounded to 0.01°.</p>
+    <p><b>Copy link</b> in <b>Passes</b> opens the same place, filters and satellite for someone else, with passes from the day they open it. The link button on a satellite card shares only the satellite.</p>
     <p>Your browser saves bookmarks, comparisons and your last place. Select × beside the place in <b>Passes</b> to clear it.</p>
     <h3>Who runs this</h3>
     <p>Maintained by Alexander Polle (University of Bremen and Hokkaido University). Orbit Atlas is independent of the space agencies.</p>
+    <p>${edition}. <button class="textlink" data-action="cite">How to cite</button></p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}. Icons from ${link('./lib/lucide.txt','Lucide')}, typeface ${link('./fonts/inter.txt','Inter')}.</p>
   </div>`)
 }
+function cite() {
+  show('How to cite',`<div class="content cite">
+    <p>If you use Orbit Atlas in a paper, report or class, you can cite it like this:</p>
+    <blockquote></blockquote>
+    <div class="actions"><button class="primary" id="citeText">Copy citation</button><button class="outline" id="citeBib">Copy BibTeX</button></div>
+    <p class="fine">Orbits and pass times change with every orbit update, so keep the date you used them. Satellite data have their own citation, usually given on the product page of the provider.</p>
+  </div>`)
+  $('.cite blockquote').textContent = citation()
+  $('#citeText').onclick = e => copy(citation(),e.target)
+  $('#citeBib').onclick = e => copy(bibtex(),e.target)
+}
+// Open the view that a link describes.
+function follow() {
+  address = location.hash
+  const view = readLink(address)
+  if (!view) return
+  modal.close()
+  if (document.body.classList.contains('expanded')) expand()
+  savedOnly = false
+  filters = view.filters
+  $('#search').value = view.search
+  const m = view.product
+  if (m) {
+    prefs.set(rowKey(m),productKey(m))
+    active = m
+    pinned = !(mobile.matches && view.passes)
+  }
+  render()
+  if (view.place) planner.choose(view.place,false)
+  if (m) document.querySelector('.row.selected')?.scrollIntoView({block:'center'})
+  panel.classList.toggle('sheet',mobile.matches && pinned)
+  if (mobile.matches && pinned) layer()
+  if (view.passes) planner.open(null,m && !m.geo && !m.ended && !m.monthly ? m.id : '')
+  if (view.unknown) toast('The satellite in this link is not in the catalog.')
+}
+addEventListener('hashchange',follow)
 function clear() {
   $('#search').value = ''
   filters = {}
@@ -390,6 +443,8 @@ document.addEventListener('click',e => {
   if (action === 'pin' || action === 'closeDetail') pin(active)
   if (action === 'data') data(active)
   if (action === 'save') toggle(saved,active.id)
+  if (action === 'link') copy(viewLink(page,{product:active}),e.target)
+  if (action === 'cite') cite()
   if (action === 'compare') {
     toggle(compared,productKey(active))
     toast(active.name + (compared.has(productKey(active)) ? ' added to Compare' : ' removed from Compare'))
@@ -408,3 +463,4 @@ document.addEventListener('keydown',e => {
   }
 })
 render()
+follow()

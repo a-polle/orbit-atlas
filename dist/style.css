@@ -76,6 +76,9 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .legacy span{font-size:.8125rem;font-weight:400;color:var(--muted)}
 #maker{flex-shrink:0;margin:0;padding:10px 18px 12px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.45;color:var(--muted)}
 #maker b{font-weight:600;color:#cfdae8}
+.textlink{display:inline;padding:0;border:0;background:none;color:var(--bright);font:inherit;cursor:pointer}
+.textlink:hover{text-decoration:underline}
+.cite blockquote{margin:0 0 16px;padding:12px 14px;border-left:2px solid var(--bright);border-radius:0 8px 8px 0;background:#141f2d;color:#e2eaf4;font-size:.92rem;line-height:1.55;user-select:all}
 .rowtext b{font-size:.985rem;font-weight:600;letter-spacing:-.02em}
 .rowtext span{font-size:.85rem;color:var(--muted)}
 .rowtext i{font-style:normal;color:#c2d1e3;margin-right:5px}
@@ -99,6 +102,7 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .body{padding:7px 20px 21px}
 .body h2{font-size:1.68rem}
 .body .save{margin-right:-6px}
+.tools{display:flex;flex-shrink:0}
 .agency{color:var(--muted);font-size:.91rem;margin-top:2px}
 .agency a{gap:4px;color:#9edcf1;min-height:26px;margin:-3px 0}
 .agency a:hover{color:white}

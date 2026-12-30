@@ -25,6 +25,8 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 - Select **Compare** on two satellite cards to see coverage, resolution and observation frequency side by side. Bookmarks and comparisons stay in your browser.
 - Type a country name in **Explore** and select **Go to** to turn the globe and mark a point on land. Pass predictions apply to that pin. For a specific location, choose a city or enter coordinates.
 - Open **Passes** and search for a city, region or country, enter coordinates or pick a point on the globe. Times start in your time zone. The browser remembers a switch to UTC. Export the predicted passes as a CSV file or add them to a calendar.
+- **Copy link** in **Passes** opens the same place, filters and satellite for someone else. Passes are counted from the day the link is opened. The link button on a satellite card shares the satellite and product. The view stands after the `#` in the address, so the web server does not receive the place. A place from a link does not replace the one saved in the browser.
+- **How to cite** below the list and in the guide gives a citation and a BibTeX entry.
 - Use **Get data** to check file formats, typical delivery times and download options. **Find files** searches for recent observations near your location.
 
 ## Reading the results
@@ -73,7 +75,12 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | Other sensors on each satellite, shown in the sensor details | `dist/aboard.js` |
 | Pass calculations, timeline and city search | `dist/passes.js`, `dist/planner.js`, `dist/places.json` |
 | File formats, archive queries and downloads | `dist/access.js` and `dist/dataview.js` |
+| Shared links, version and citation | `dist/links.js` |
 | Maps, spacecraft artwork, fonts and libraries | `dist/art/`, `dist/fonts/` and `dist/lib/`. See [credits and licenses](CREDITS.md). |
+
+## Versions
+
+The version and release date are at the top of `dist/links.js` and appear in the citation. Raise the version and set the date with each public release that changes features or results. Orbit updates keep the version.
 
 ## Checking changes
 

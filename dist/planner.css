@@ -48,7 +48,8 @@
 }
 #tip{position:absolute;z-index:4;pointer-events:none;background:#0a1626;border:1px solid #64dbff88;border-radius:9px;padding:8px 11px;font-size:.8rem;line-height:1.45;color:#c7d5e5;white-space:nowrap;box-shadow:0 5px 20px #0008}
 #tip b{display:block;color:white;font-weight:600}
-.passhead{gap:10px;flex-wrap:wrap}
+.passhead>div{flex-wrap:wrap}
+.passhead{gap:10px;flex-wrap:wrap;scroll-margin-top:84px}
 .passhead .outline{min-height:35px}
 .planner .table{margin-top:12px;max-height:38vh}
 .planner td,.planner th{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -64,6 +65,9 @@ button:disabled{opacity:.45;cursor:default}
   .line>span{font-size:.75rem}
   .line em{font-size:.7rem;padding:0 4px}
   .placeform .outline{flex:1;white-space:nowrap}
+  .passhead>div{width:100%}
+  .passhead label,.passhead label span{flex:1 0 100%}
+  .passhead .outline{flex:1}
   .planner .search{flex:1 0 100%}
   .line em span{display:none}
 }

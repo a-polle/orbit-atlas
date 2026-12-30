@@ -20,8 +20,8 @@ function storedZone() {
   try { return localStorage.getItem(zoneMemory) === 'utc' ? 'utc' : 'local' } catch { return 'local' }
 }
 
-export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, turn = () => {}, initialPlace = stored() }) {
-  let place = initialPlace, after = null, zone = storedZone(), only = '', picking = false, names, cache = new Map()
+export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, shareLink, turn = () => {}, initialPlace = stored() }) {
+  let place = initialPlace, borrowed = false, jump = false, after = null, zone = storedZone(), only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
     date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
@@ -189,7 +189,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       <div class="key"><span><i class="tick"></i>Pass</span>${excluded.length ? `<span><i class="tick unfit"></i>${light}</span>` : ''}<span><i class="day"></i>Day</span></div>
       <div class="between passhead"><h3>Passes</h3><div>
         <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m, name }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
-        <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button></div></div>
+        <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button><button class="outline" id="link" title="Copy a link to this place and selection">Copy link</button></div></div>
       ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th></tr></thead><tbody>
         ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
         </tbody></table></div>` : !all.length && listed().some(m => m.monthly)
@@ -202,7 +202,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       place = null
       only = ''
       cache.clear()
-      try { localStorage.removeItem(memory) } catch { notify('Browser storage unavailable') }
+      if (!borrowed) try { localStorage.removeItem(memory) } catch { notify('Browser storage unavailable') }
       refresh()
       results()
       modal.querySelector('.placeform input').focus()
@@ -215,7 +215,10 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     box.querySelector('#only').onchange = e => { only = e.target.value; results(); box.querySelector('#only').focus() }
     box.querySelector('#csv').onclick = () => save(file('.csv'), 'text/csv', csv(list))
     box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
+    box.querySelector('#link').onclick = e => shareLink(e.target, place, all.find(({ m }) => m.id === only)?.m)
     hover(box.querySelector('.timeline'), all, start, end)
+    if (jump) box.querySelector('.passhead').scrollIntoView()
+    jump = false
   }
 
   // Snap to the nearest pass so narrow marks are easy to select.
@@ -241,10 +244,12 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     }
   }
 
-  function choose(p) {
+  // A place that came with a link is not remembered, so it never replaces the user's own.
+  function choose(p, keep = true) {
     cache.clear()
+    borrowed = !keep
     place = { name: p.name || position(p), lat: p.lat, lon: p.lon }
-    try { localStorage.setItem(memory, JSON.stringify(place)) }
+    if (keep) try { localStorage.setItem(memory, JSON.stringify(place)) }
     catch { notify('Your browser can’t save this place. Reloading will clear it.') }
     refresh()
     turn(place)
@@ -303,9 +308,11 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     else results()
   }
 
-  function open(done = null) {
+  // With a satellite from a link, start at its passes.
+  function open(done = null, satellite) {
     cancel()
     after = done
+    if (satellite !== undefined) { only = satellite; jump = Boolean(satellite) }
     show('Satellite passes', `<div class="content planner">
       <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City, region or coordinates" aria-label="City, country, region or coordinates" autocomplete="off"></label>
         <button type="button" class="outline" id="here">${icon('crosshair')}My location</button>
