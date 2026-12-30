@@ -28,7 +28,7 @@ const sister = (base, changes) => ({ ...base, ...changes })
 const recent = moreMissions()
 export const missions = [
   {
-    ...viirs, norad: 54234, id: 'noaa_21', family: 'NOAA-20/21', name: 'NOAA-21', alias: 'JPSS-2', image: 'jpss2.png',
+    ...viirs, norad: 54234, id: 'noaa_21', family: 'NOAA-20/21', name: 'NOAA-21', alias: 'JPSS-2', image: 'jpss2.webp',
     agencies: { NOAA: 'https://www.nesdis.noaa.gov/news/noaa-21-operational', NASA: nasa('jpss') },
     artSource: 'https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png',
     credit: 'NOAA / NESDIS', launch: '2022-11-10', through: 2029,
@@ -37,7 +37,7 @@ export const missions = [
     reference: 'https://www.nesdis.noaa.gov/news/noaa-21-operational'
   },
   {
-    ...viirs, norad: 43013, id: 'noaa_20', family: 'NOAA-20/21', name: 'NOAA-20', alias: 'JPSS-1', image: 'jpss2.png',
+    ...viirs, norad: 43013, id: 'noaa_20', family: 'NOAA-20/21', name: 'NOAA-20', alias: 'JPSS-1', image: 'jpss2.webp',
     agencies: { NOAA: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/joint-polar-satellite-system', NASA: nasa('jpss') },
     artSource: 'https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png',
     credit: 'NOAA / NESDIS', pictured:'NOAA-21 (JPSS-2)', launch: '2017-11-18', through: 2031,
@@ -70,7 +70,7 @@ export const missions = [
     id: 'oco_2', name: 'OCO-2', alias: 'Orbiting Carbon Observatory',
     agencies: { NASA: nasa('oco-2'), JPL: 'https://ocov2.jpl.nasa.gov/mission/quick-facts/' },
     sensor: 'OCO-2', instrument: 'Three high-resolution grating spectrometers',
-    image: 'oco2b.jpg', credit: 'NASA / JPL-Caltech', launch: '2014-07-02', through: 2030,
+    image: 'oco2b.webp', credit: 'NASA / JPL-Caltech', launch: '2014-07-02', through: 2030,
     artSource: 'https://ocov2.jpl.nasa.gov/media/images/artists-rendering-shows-NASA-Orbi.2e16d0ba.fill-1200x630.jpg',
     altitude: 705, pixel: '1.29 × 2.25 km', km: 2.25, interval: 384, frequency: '16 days',
     cycle: 'Track repeat', coverage: 'Global tracks',
@@ -125,7 +125,7 @@ export const missions = [
     id: 'aqua', name: 'Aqua', alias: 'EOS PM-1',
     agencies: { NASA: nasa('aqua') },
     sensor: 'MODIS', instrument: 'Moderate Resolution Imaging Spectroradiometer',
-    image: 'aqua.jpg', credit: 'NASA', launch: '2002-05-04', through: 2027, altitude: 705,
+    image: 'aqua.webp', credit: 'NASA', launch: '2002-05-04', through: 2027, altitude: 705,
     artSource: nasa('aqua'),
     pixel: '1 km', km: 1, interval: 48, frequency: '1–2 days', cycle: 'Global coverage',
     coverage: 'Global',
@@ -137,7 +137,7 @@ export const missions = [
   },
   ...recent,
   {
-    ...viirs, id: 'snpp', norad:37849, name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.jpg',
+    ...viirs, id: 'snpp', norad:37849, name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.webp',
     agencies: {
       NOAA: 'https://www.nesdis.noaa.gov/news/noaa-deorbit-the-suomi-npp-satellite-after-more-15-years-service',
       NASA: nasa('suomi-npp')
@@ -174,7 +174,7 @@ function moreMissions() {
     {
       id:'sentinel_2c', family:'Sentinel-2A/B/C', norad:60989, name:'Sentinel-2C', alias:'S2C NDVI crop health',
       agencies: { ESA: esaFacts('sentinel-2'), Copernicus: wiki + 's2-mission' },
-      image:'s2.jpg', credit:'ESA / Copernicus', launch:'2024-09-04', through:2034, altitude:786,
+      image:'s2.webp', credit:'ESA / Copernicus', launch:'2024-09-04', through:2034, altitude:786,
       artSource: copernicus + 'sentinel-2',
       sensor:'MSI', instrument:'Multispectral Instrument', tech:'Optical',
       measures:['crops','forest','land','water','burn','snow'], sunlit:true, swath:290,
@@ -186,7 +186,7 @@ function moreMissions() {
     {
       id:'sentinel_1c', family:'Sentinel-1C/D', norad:62261, name:'Sentinel-1C', alias:'S1C InSAR interferometry subsidence',
       agencies: { ESA: esaFacts('sentinel-1'), Copernicus: wiki + 's1-mission' },
-      image:'s1.jpg', credit:'ESA / Copernicus', launch:'2024-12-05', through:2034, altitude:693,
+      image:'s1.webp', credit:'ESA / Copernicus', launch:'2024-12-05', through:2034, altitude:693,
       artSource: copernicus + 'sentinel-1',
       sensor:'C-SAR', instrument:'C-band synthetic aperture radar', tech:'Radar',
       measures:['flood','deformation','seaIce','forest','land','water'], swath:250, strips:[[344,617]], sunlit:false,
@@ -213,7 +213,7 @@ function moreMissions() {
     {
       id:'gpm_core_observatory', norad:39574, name:'GPM Core', alias:'Global Precipitation Measurement rain snow storm',
       agencies: { NASA: nasa('gpm'), JAXA: 'https://global.jaxa.jp/projects/sat/gpm/index.html' },
-      image:'gpm.jpg', credit:'NASA', launch:'2014-02-27', through:2029, altitude:442, inclined:true,
+      image:'gpm.webp', credit:'NASA', launch:'2014-02-27', through:2029, altitude:442, inclined:true,
       artSource: nasa('gpm'),
       sensor:'DPR', instrument:'Dual-frequency Precipitation Radar', tech:'Radar',
       measures:['rain','storm'], swath:277.9, sunlit:false, pixel:'5.48 km', km:5.48,
@@ -226,7 +226,7 @@ function moreMissions() {
     {
       id:'smap', norad:40376, name:'SMAP', alias:'Soil Moisture Active Passive drought irrigation',
       agencies: { NASA: nasa('smap') },
-      image:'smap.jpg', credit:'NASA / JPL-Caltech', launch:'2015-01-31', through:2029, altitude:685,
+      image:'smap.webp', credit:'NASA / JPL-Caltech', launch:'2015-01-31', through:2029, altitude:685,
       artSource: nasa('smap'),
       sensor:'L-band', instrument:'L-band microwave radiometer', tech:'Microwave',
       measures:['soil','drought'], swath:1000, sunlit:false, pixel:'36 km', km:36,
@@ -239,7 +239,7 @@ function moreMissions() {
     {
       id:'sentinel_3b', family:'Sentinel-3A/B', norad:43437, name:'Sentinel-3B', alias:'S3B algae phytoplankton turbidity',
       agencies: { ESA: esaFacts('sentinel-3'), EUMETSAT: 'https://www.eumetsat.int/sentinel-3' },
-      image:'s3.jpg', credit:'ESA / Copernicus', launch:'2018-04-25', through:2028, altitude:814.5,
+      image:'s3.webp', credit:'ESA / Copernicus', launch:'2018-04-25', through:2028, altitude:814.5,
       artSource: copernicus + 'sentinel-3',
       sensor:'OLCI', instrument:'Ocean and Land Colour Instrument', tech:'Optical',
       measures:['ocean','quality'], swath:1270, strips:[[-327,947]], sunlit:true,
@@ -251,8 +251,8 @@ function moreMissions() {
     },
     {
       id:'swot', norad:54754, name:'SWOT', alias:'Surface Water and Ocean Topography rivers lakes',
-      agencies: { NASA: 'https://swot.jpl.nasa.gov/mission/overview/', CNES: 'https://cnes.fr/en/projects/swot' },
-      image:'swot.jpg', credit:'NASA / JPL-Caltech', launch:'2022-12-16', through:2029, altitude:891, inclined:true,
+      agencies: { NASA: 'https://science.nasa.gov/mission/swot/', CNES: 'https://cnes.fr/en/projects/swot' },
+      image:'swot.webp', credit:'NASA / JPL-Caltech', launch:'2022-12-16', through:2029, altitude:891, inclined:true,
       artSource: 'https://www.jpl.nasa.gov/images/pia25621-swot-above-earth-illustration/',
       sensor:'KaRIn', instrument:'Ka-band Radar Interferometer', tech:'Radar',
       measures:['level','water','flood'], swath:120, strips:[[-60,-10],[10,60]], sunlit:false,
@@ -266,7 +266,7 @@ function moreMissions() {
     {
       id:'icesat_2', norad:43613, name:'ICESat-2', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
       agencies: { NASA: nasa('icesat-2') },
-      image:'icesat.jpg', credit:'NASA', launch:'2018-09-15', through:2029, altitude:475, inclined:true,
+      image:'icesat.webp', credit:'NASA', launch:'2018-09-15', through:2029, altitude:475, inclined:true,
       artSource: nasa('icesat-2'),
       sensor:'ATLAS', instrument:'Advanced Topographic Laser Altimeter System', tech:'Lidar',
       measures:['ice','height'], swath:6.6, sunlit:false,
@@ -281,7 +281,7 @@ function moreMissions() {
     {
       id:'pace', norad:58928, name:'PACE', alias:'Plankton Aerosol Cloud ocean Ecosystem algae bloom phytoplankton',
       agencies: { NASA: nasa('pace') },
-      image:'pace.jpg', credit:'NASA', launch:'2024-02-08', through:2027, altitude:676,
+      image:'pace.webp', credit:'NASA', launch:'2024-02-08', through:2027, altitude:676,
       artSource: nasa('pace'),
       sensor:'OCI', instrument:'Ocean Color Instrument', tech:'Spectrometer',
       measures:['ocean','quality'], swath:2663, sunlit:true, pixel:'1.2 km', km:1.2,
@@ -326,7 +326,7 @@ function moreMissions() {
     {
       id:'nisar', norad:65053, name:'NISAR', alias:'NASA-ISRO Synthetic Aperture Radar L-band biomass InSAR',
       agencies: { NASA: nasa('nisar'), ISRO: 'https://www.isro.gov.in/Mission_GSLVF16_NISAR_Home.html' },
-      image:'nisar.jpg', credit:'NASA / JPL-Caltech', launch:'2025-07-30', through:2028, altitude:747,
+      image:'nisar.webp', credit:'NASA / JPL-Caltech', launch:'2025-07-30', through:2028, altitude:747,
       artSource: nasa('nisar'),
       sensor:'L-SAR', instrument:'L-band synthetic aperture radar', tech:'Radar',
       measures:['forest','crops','flood','land'], swath:240, strips:[[-688,-440]], sunlit:false,
@@ -341,14 +341,14 @@ function moreMissions() {
     sister(landsat, {
       id:'landsat_8', norad:39084, name:'Landsat 8', alias:'L8 Landsat-8 NDVI NBR',
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-8', NASA: nasa('landsat-8') },
-      image:'ls8.jpg', launch:'2013-02-11', through:2026, artSource: nasa('landsat-8'),
+      image:'ls8.webp', launch:'2013-02-11', through:2026, artSource: nasa('landsat-8'),
       sensor:'OLI', instrument:'Operational Land Imager', product:'LC08 Level-2 SR',
       note:'Landsat 8 and Landsat 9 follow the same tracks eight days apart. Its record starts in 2013, which helps when you compare a place over many years.'
     }),
     {
       id:'iss', wmo:'iss_emit', norad:25544, name:'Space Station', alias:'ISS International Space Station plume leak',
       agencies: { NASA: nasa('emit'), JPL: 'https://earth.jpl.nasa.gov/emit/' },
-      image:'iss.jpg', photo:true, credit:'NASA', launch:'2022-07-15', through:2029, altitude:424, inclined:true,
+      image:'iss.webp', photo:true, credit:'NASA', launch:'2022-07-15', through:2029, altitude:424, inclined:true,
       artSource: 'https://images.nasa.gov/details/iss066e081311',
       sensor:'EMIT', instrument:'Earth Surface Mineral Dust Source Investigation', tech:'Spectrometer',
       measures:['methane'], swath:80, strips:[[-32,48]], sunlit:true,
@@ -370,7 +370,7 @@ function moreMissions() {
     {
       id:'sentinel_6b', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves',
       agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
-      image:'s6.jpg', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
+      image:'s6.webp', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
       artSource: 'https://images.nasa.gov/details/PIA24105',
       sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
       measures:['sea'], swath:20, nadir:true, sunlit:false,
@@ -385,7 +385,7 @@ function moreMissions() {
     {
       id:'earthcare', norad:59908, name:'EarthCARE', alias:'Earth Cloud Aerosol and Radiation Explorer Hakuryu lidar profile',
       agencies: { ESA: 'https://earth.esa.int/eogateway/missions/earthcare', JAXA: 'https://global.jaxa.jp/projects/sat/earthcare/' },
-      image:'earthcare.jpg', credit:'ESA', launch:'2024-05-28', through:2034, altitude:394,
+      image:'earthcare.webp', credit:'ESA', launch:'2024-05-28', through:2034, altitude:394,
       artSource: 'https://earth.esa.int/eogateway/missions/earthcare',
       sensor:'ATLID', instrument:'Atmospheric Lidar', tech:'Lidar',
       measures:['aerosol','cloud'], swath:20, nadir:true, sunlit:false,
@@ -435,7 +435,7 @@ function legacyMissions(sentinel1, landsat) {
     sister(landsat, {
       ...old, id:'landsat_5', family:'Landsat 5/7', norad:14780, name:'Landsat 5', alias:'L5 Landsat-5 NDVI NBR',
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-5', NASA: nasa('landsat-5') },
-      image:'ls5.jpg', launch:'1984-03-01', ended:'2012-05-05', artSource: nasa('landsat-5'), reference: nasa('landsat-5'),
+      image:'ls5.webp', launch:'1984-03-01', ended:'2012-05-05', artSource: nasa('landsat-5'), reference: nasa('landsat-5'),
       sensor:'TM', instrument:'Thematic Mapper', product:'LT05 Level-2 SR',
       note:'Landsat 5 worked for more than 28 years. Compare its images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Regular imaging stopped in November 2011.'
     }),
@@ -490,7 +490,7 @@ function legacyMissions(sentinel1, landsat) {
     {
       id:'icesat', norad:27642, name:'ICESat', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
       agencies: { NASA: nasa('icesat') },
-      image:'icesat1.jpg', credit:'NASA / Ball Aerospace', launch:'2003-01-13', ended:'2009-10-11', reentered:'2010-08-30', altitude:600, inclined:true,
+      image:'icesat1.webp', credit:'NASA / Ball Aerospace', launch:'2003-01-13', ended:'2009-10-11', reentered:'2010-08-30', altitude:600, inclined:true,
       artSource: 'https://commons.wikimedia.org/wiki/File:Icesat.jpg',
       sensor:'GLAS', instrument:'Geoscience Laser Altimeter System', tech:'Lidar',
       measures:['ice','height'], swath:20, nadir:true, sunlit:false, pixel:'65 m', km:0.065,
