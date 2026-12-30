@@ -79,7 +79,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         const day = (0.29 + 0.73 * Math.sqrt(Math.max(0, light))) * dusk
         const haze = (1 - z) ** 3 * (0.24 + 0.76 * dusk)
         const rim = (1 - z) ** 10 * (0.45 + 0.55 * dusk)
-        const cloud = saturate((clouds[p + 3] - 12) * 0.0051)
+        const cloud = saturate((clouds[p] - 12) * 0.0051)
         const lights = Math.max(0, night[p] - 23) * (1 - dusk) * 1.48
         const sea = land[p + 2] > land[p] * 1.3
         const b = (sea ? 30 : 4) + land[p + 2] * (sea ? 0.89 : 0.95)
@@ -312,8 +312,13 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   new ResizeObserver(resize).observe(stage)
   const sky = document.querySelector('#sky')
   new ResizeObserver(() => stars(sky)).observe(sky)
-  Promise.all(['earth.jpg','clouds.png','night.jpg'].map(texture)).then(maps => {
-    [land, clouds, night] = maps
+  // Show the land as soon as it arrives, then add clouds and city lights.
+  const empty = new Uint8Array(width * height * 4)
+  clouds = night = empty
+  texture('clouds.webp').then(map => { clouds = map; schedule() }, () => {})
+  texture('night.webp').then(map => { night = map; schedule() }, () => {})
+  texture('earth.webp').then(map => {
+    land = map
     schedule()
   }).catch(() => panel.classList.add('fallback'))
 

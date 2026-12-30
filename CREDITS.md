@@ -22,9 +22,9 @@ The spacecraft views are mission artwork. Each link identifies the source of the
 | swot.jpg | NASA JPL, [SWOT above Earth](https://images-assets.nasa.gov/image/PIA25621/PIA25621~medium.jpg) |
 | icesat.jpg | NASA, [ICESat-2](https://science.nasa.gov/mission/icesat-2/) |
 | pace.jpg | NASA, [PACE](https://science.nasa.gov/mission/pace/) |
-| earth.jpg | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
-| clouds.png | [three-globe cloud layer](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
-| night.jpg | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
+| earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
+| clouds.webp | [three-globe cloud layer](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
+| night.webp | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
 
 [Inter](dist/fonts/inter.txt), [Lucide](dist/lib/lucide.txt) and [Satellite.js 6.0.2](dist/lib/satellite.txt) are distributed with their license notices. Orbital elements come from [CelesTrak](https://celestrak.org/NORAD/elements/). See its [usage policy](https://celestrak.org/usage-policy.php) before changing the refresh interval.
 
