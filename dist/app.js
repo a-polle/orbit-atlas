@@ -14,6 +14,7 @@ const button = (label, action, symbol, on = false) =>
   `<button class="square ${action}" title="${label}" aria-label="${label}" aria-pressed="${on}" data-action="${action}">${icon(symbol)}</button>`
 const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.name} spacecraft illustration, ${m.credit}">`
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}${icon('external-link')}</a>`
+const agencies = m => Object.entries(m.agencies).map(([name,url]) => link(url,name)).join(' / ')
 const metric = (symbol, name, value) => `<div class="metric">${icon(symbol)}<div><small>${name}</small><strong>${value}</strong></div></div>`
 const mobile = matchMedia('(max-width: 930px)')
 const modal = $('#modal')
@@ -152,7 +153,7 @@ function update() {
     </div>
     <div class="body">
       <div class="between"><h2>${m.name}</h2>${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</div>
-      <p class="agency">${m.agency}</p>
+      <p class="agency">${agencies(m)}</p>
       <div class="payload"><span>${icon('radio')}${m.sensor}</span>${chip(m)}</div>
       <div class="metrics">
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
@@ -194,7 +195,7 @@ const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
-  <p class="fine">Spacecraft illustration © ${m.credit}.</p>`
+  <p class="fine">Spacecraft illustration · ${link(m.artSource,m.credit)}</p>`
 const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,refresh:()=>{ update(); mark() },notify:toast})
 const data = initData({icon,show,modal,planner,productKey,details})
 
@@ -237,7 +238,7 @@ function comparison() {
     ['Uses',m=>m.measures.map(measureName).join(', ')],['Sensor',m=>m.sensor],['Type',m=>m.tech],
     ['Frequency',m=>m.frequency],['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Swath width',swath],
     ['Coverage',m=>m.coverage],['Lighting',lighting],['Orbit',orbit],['Nominal altitude',altitude],
-    ['Agency',m=>m.agency],['Launched',m=>date(m.launch)],['Mission duration',age],['Status',status],['Mission end¹',sunset],
+    ['Agency',agencies],['Launched',m=>date(m.launch)],['Mission duration',age],['Status',status],['Mission end¹',sunset],
     ['Product',m=>link(m.data,m.product)],['Sources',m=>link(wmo(m),'Mission') + ' ' + link(m.source,'Sensor')]
   ]
   const table = `<div class="table"><table>

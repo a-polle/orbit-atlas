@@ -83,6 +83,9 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .body h2{font-size:1.68rem}
 .body .save{margin-right:-6px}
 .agency{color:var(--muted);font-size:.91rem;margin-top:2px}
+.agency a{gap:4px;color:#9edcf1;min-height:26px;margin:-3px 0}
+.agency a:hover{color:white}
+.agency a .icon{width:13px;height:13px}
 .payload{gap:5px;margin:18px 0;flex-wrap:wrap}
 .payload span{display:inline-flex;align-items:center;font-size:.88rem;gap:7px;font-weight:560}
 .payload span:first-child svg{color:#a2b5ca}

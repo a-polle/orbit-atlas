@@ -1,30 +1,36 @@
 # Image credits
 
-The table lists the sources for the spacecraft illustrations and Earth maps in `dist/art/`.
+The satellite cards use published illustrations. The Sentinel-1, Sentinel-2, Sentinel-3 and Himawari illustrations show the spacecraft family. The globe uses maps converted to WebP. Its lighting and clouds are illustrative.
 
 | File | Source |
 | --- | --- |
 | jpss2.png | NOAA NESDIS, [JPSS-2](https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png) |
-| s5b.webp | ESA, [Sentinel-5P operations](https://www.esa.int/articles/about-us/directorates/operations/sentinel-5p-operations) |
+| s5b.webp | ESA, [Sentinel-5P operations](https://www.esa.int/articles/about-us/directorates/operations/sentinel-5p-operations) ([image](https://media.esa.int/legacy/web/images/esa_multimedia/images/2017/06/sentinel-5p/17040705-1-eng-GB/201383/image-thumb__201383__fit_large/Sentinel-5P.695133d1.webp)) |
 | oco2b.jpg | NASA JPL, [OCO-2](https://ocov2.jpl.nasa.gov/media/images/artists-rendering-shows-NASA-Orbi.2e16d0ba.fill-1200x630.jpg) |
 | goes19.png | NOAA NESDIS, [GOES-U](https://www.nesdis.noaa.gov/s3/2026-09/GOES-U-spacecraft-rendering-with-night-sky.png) |
-| gosat2.jpg | JAXA, [GOSAT-2](https://global.jaxa.jp/projects/sat/gosat2/) |
-| aqua.jpg | NASA, [Aqua](https://science.nasa.gov/mission/aqua/) |
-| suomi.jpg | NASA, [Suomi NPP](https://science.nasa.gov/mission/suomi-npp/) |
+| gosat2.jpg | JAXA, [GOSAT-2](https://global.jaxa.jp/projects/sat/gosat2/) ([image](https://global.jaxa.jp/projects/sat/gosat2/images/gosat2_main_001.jpg)) |
+| aqua.jpg | NASA, [Aqua](https://science.nasa.gov/mission/aqua/) ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/missions/aqua/aqua_mission_banner.jpg?w=1280)) |
+| suomi.jpg | NASA, [Suomi NPP](https://science.nasa.gov/mission/suomi-npp/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/img-press-140106-suomi-npp-jpg.webp)) |
 | goes19.webp | NOAA NESDIS, [GOES-U compact view](https://www.nesdis.noaa.gov/s3/styles/600x400/s3/2026-09/GOES-U-spacecraft-rendering-with-night-sky.png.webp) |
-| s1.jpg | ESA / Copernicus, [Sentinel-1 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-1) |
-| s2.jpg | ESA / Copernicus, [Sentinel-2 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2) |
-| s3.jpg | ESA / Copernicus, [Sentinel-3 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-3) |
-| ls9.jpg | NASA, [Landsat 9](https://science.nasa.gov/mission/landsat-9/) |
-| gpm.jpg | NASA, [GPM](https://science.nasa.gov/mission/gpm/) |
-| himawari.jpg | Mitsubishi Electric, [Himawari-8 and 9](https://www.mitsubishielectric.com/bu/space/satellite/observation/himawari_8_9.html) |
-| smap.jpg | NASA, [SMAP](https://science.nasa.gov/mission/smap/) |
-| swot.jpg | NASA JPL, [SWOT above Earth](https://images-assets.nasa.gov/image/PIA25621/PIA25621~medium.jpg) |
-| icesat.jpg | NASA, [ICESat-2](https://science.nasa.gov/mission/icesat-2/) |
-| pace.jpg | NASA, [PACE](https://science.nasa.gov/mission/pace/) |
+| s1.jpg | ESA / Copernicus, [Sentinel-1 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-1) ([image](https://dataspace.copernicus.eu/sites/default/files/styles/opengraph/public/media/images/2023-03/sentinel-1.jpg?itok=00lYyWx4)) |
+| s2.jpg | ESA / Copernicus, [Sentinel-2 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2) ([image](https://dataspace.copernicus.eu/sites/default/files/styles/opengraph/public/media/images/2023-03/sentinel-2.jpg?itok=V6k97eQF)) |
+| s3.jpg | ESA / Copernicus, [Sentinel-3 family](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-3) ([image](https://dataspace.copernicus.eu/sites/default/files/styles/opengraph/public/media/images/2023-03/sentinel-3.jpg?h=3925372a&itok=6Qez492v)) |
+| ls9.jpg | NASA, [Landsat 9](https://science.nasa.gov/mission/landsat-9/) ([image](https://assets.science.nasa.gov/dynamicimage/assets/science/missions/landsat/2021/12/landsat9_gulf_670_print_1.jpg?w=920)) |
+| gpm.jpg | NASA, [GPM](https://science.nasa.gov/mission/gpm/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/gpm-space-default-jpg.webp)) |
+| himawari.jpg | Mitsubishi Electric, [Himawari-8 and 9](https://www.mitsubishielectric.com/bu/space/satellite/observation/himawari_8_9.html) ([image](https://www.mitsubishielectric.com/bu/space/satellite/observation/images/himawari_8_9.jpg)) |
+| smap.jpg | NASA, [SMAP](https://science.nasa.gov/mission/smap/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/smap-data-orbit-jpg.webp)) |
+| swot.jpg | NASA JPL, [SWOT above Earth](https://www.jpl.nasa.gov/images/pia25621-swot-above-earth-illustration/) ([image](https://images-assets.nasa.gov/image/PIA25621/PIA25621~medium.jpg)) |
+| icesat.jpg | NASA, [ICESat-2](https://science.nasa.gov/mission/icesat-2/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/icesat2-hqprint-print.jpg?w=860)) |
+| pace.jpg | NASA, [PACE](https://science.nasa.gov/mission/pace/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/pace-spacecraft-beauty2-jpg.webp)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | [three-globe cloud layer](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
 | night.webp | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
+
+## Observation previews
+
+**Find files** shows archive thumbnails when available. They come from [NASA CMR](https://cmr.earthdata.nasa.gov/search/), [Copernicus Data Space](https://dataspace.copernicus.eu/) and [Earth Search](https://earth-search.aws.element84.com/v1) for Sentinel-2. [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) combines the red, green and blue bands for Landsat 9 previews and adjusts their color and contrast.
+
+## Other sources
 
 [Inter](dist/fonts/inter.txt), [Lucide](dist/lib/lucide.txt) and [Satellite.js 6.0.2](dist/lib/satellite.txt) are distributed with their license notices. Orbital elements come from [CelesTrak](https://celestrak.org/NORAD/elements/). See its [usage policy](https://celestrak.org/usage-policy.php) before changing the refresh interval.
 

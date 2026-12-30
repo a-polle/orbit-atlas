@@ -1,11 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
 import { fields, measures, select } from '../dist/catalog.js'
 
+test('agency names lead to mission pages and remain searchable', () => {
+  const [himawari] = select({agency:'JMA'},'JMA').list
+  assert.equal(himawari.agencies.JMA, 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html')
+  assert.equal(select({agency:'NIES'},'JAXA').list[0].id, 'gosat_2')
+})
+
 test('every product has an identifier, use cases, artwork and source links', () => {
+  const credits = readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8').split('\n')
   assert.equal(new Set(missions.map(m => m.id)).size, missions.length)
   assert.equal(new Set(products.map(productKey)).size, products.length)
   for (const m of products) {
@@ -13,7 +20,9 @@ test('every product has an identifier, use cases, artwork and source links', () 
     assert.equal(typeof m.sunlit,'boolean')
     if (!m.geo) assert.ok(m.swath > 0)
     assert.ok(statSync(new URL('../dist/art/' + m.image, import.meta.url)).size > 1000)
-    for (const url of [wmo(m), m.source, m.reference, m.data]) {
+    assert.ok(Object.keys(m.agencies).length)
+    assert.ok(credits.some(row => row.startsWith('| ' + m.image + ' |') && row.includes(m.artSource)))
+    for (const url of [wmo(m), m.source, m.reference, m.data, m.artSource, ...Object.values(m.agencies)]) {
       assert.equal(new URL(url).protocol, 'https:')
     }
     assert.ok((m.interval > 0 || m.frequency === 'Variable') && m.km > 0 && m.altitude > 0)

@@ -64,7 +64,7 @@ export const fields = [
   ['interval','Observation cycle',[[1,'Within 1 hour'],[12,'Within 12 hours'],[24,'Daily or faster'],[72,'Within 3 days'],[168,'Within 7 days'],[384,'Within 16 days']], (m,v) => m.interval != null && m.interval <= Number(v)],
   ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => m.swath != null && m.swath >= Number(v)],
   ['coverage','Coverage',group(products.map(m=>m.coverage)), (m,v) => m.coverage === v],
-  ['agency','Agency',group(missions.flatMap(m=>m.agency.split(' / '))), (m,v) => m.agency.split(' / ').includes(v)],
+  ['agency','Agency',group(missions.flatMap(m=>Object.keys(m.agencies))), (m,v) => Object.hasOwn(m.agencies,v)],
   ['orbit','Orbit',group(missions.map(orbit)), (m,v) => orbit(m) === v],
   ['status','Availability',[['Active','Active'],['Archive','Archive only']], (m,v) => status(m) === v],
   ['launch','Launch date',[[2005,'By 2005'],[2015,'By 2015'],[2020,'By 2020'],[2022,'By 2022'],[2024,'By 2024']], (m,v) => Number(m.launch.slice(0,4)) <= Number(v)],
@@ -75,7 +75,7 @@ export const fields = [
 const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_]/g,' ')
 const words = key => [topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const index = new Map(products.map(m => [
-  m, normalize([m.name, m.alias, m.agency, m.sensor, m.instrument, m.product, m.tech, m.coverage,
+  m, normalize([m.name, m.alias, ...Object.keys(m.agencies), m.sensor, m.instrument, m.product, m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
 ]))
 
