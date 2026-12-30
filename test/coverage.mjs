@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { missions, products } from '../dist/missions.js'
-import { diskAngle, distance, fullDiskLimit, scanAt, strips, viewZenith } from '../dist/passes.js'
-import { diskRim, groundTrack, minutes, pastPath, pathHours } from '../dist/coverage.js'
+import { diskAngle, distance, fullDiskLimit, scanAt, strips, sunElevation, viewZenith } from '../dist/passes.js'
+import { diskRim, groundTrack, minutes, pastPath, pastSwath, pathHours } from '../dist/coverage.js'
 import { epoch, locate } from '../dist/orbits.js'
 import seed from '../dist/elements.json' with {type:'json'}
 
@@ -95,4 +95,21 @@ test('the past path follows the satellite back one day over the turning Earth', 
   assert.ok(north.length >= 14)
   const shift = ((north[1].lon - north[0].lon) % 360 + 540) % 360 - 180
   assert.ok(Math.abs(shift + 24.7) < 0.6, shift)
+})
+
+test('the past swath keeps its width and leaves out the wrong light', () => {
+  const rows = m => pastSwath(m,pastPath(m,when,locate),locate)
+  for (const m of products.filter(m => !m.ended && !m.geo && !m.monthly)) {
+    const all = rows(m), lit = all.filter(row => row.scans.length)
+    assert.equal(all.length,pathHours*60+1)
+    if (!m.sunlit && !m.nightOnly) assert.equal(lit.length,all.length)
+    else assert.ok(lit.length > all.length * 0.25 && lit.length < all.length * 0.75, m.name)
+    for (const {time,scans} of lit) {
+      const p = locate(m,new Date(time)), sun = sunElevation(p,new Date(time))
+      if (m.sunlit) assert.ok(sun > 0)
+      if (m.nightOnly) assert.ok(sun <= 0)
+      const [a,b] = strips(m,p.altitude)[0]
+      close(distance(scans[0][0],scans[0].at(-1)),b-a)
+    }
+  }
 })

@@ -128,7 +128,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const footprint = document.querySelector('#footprint')
   const cone = document.querySelector('#cone')
   const past = document.querySelector('#past')
-  past.title = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC`
+  past.title = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC. Turn on the swath to shade what the sensor could see`
   const coverage = coverageLayer(locate)
   const enabled = button => button.getAttribute('aria-pressed') === 'true'
   for (const button of [footprint,cone,past]) {

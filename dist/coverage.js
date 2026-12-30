@@ -1,4 +1,4 @@
-import { diskAngle, distance, fullDiskLimit, scanAt, viewZenith } from './passes.js'
+import { diskAngle, distance, fullDiskLimit, scanAt, sunElevation, viewZenith, wrongLight } from './passes.js'
 
 // Each row is a cross-track scan at a different time on the rotating Earth.
 export const minutes = 3
@@ -25,6 +25,59 @@ export function pastPath(m, now, locate) {
     if (point) points.push({ lat: point.lat, lon: point.lon, time: end - i * 60000 })
   }
   return points
+}
+
+// The scans along that path. Leave out the parts where the light is wrong for
+// the sensor. A point every 500 km is enough to follow the curve of Earth.
+export function pastSwath(m, points, locate) {
+  return points.map(p => {
+    const date = new Date(p.time), here = locate(m,date), next = locate(m,new Date(p.time + 1000))
+    if (!here || !next || wrongLight(m,sunElevation(here,date))) return { time: p.time, scans: [] }
+    return { time: p.time, scans: scanAt(m,here,next).map(scan => scan.filter((_,i) => i % 4 === 0 || i === scan.length - 1)) }
+  })
+}
+
+// Wide swaths are drawn to scale. Narrow ones get a minimum width, because
+// 10 km is less than a pixel on the globe.
+const thinnest = 6
+function drawPastSwath(ctx, frame, rows, now) {
+  // Very wide swaths overlap all over the globe, so each one is fainter.
+  const first = rows.find(row => row.scans.length)?.scans[0]
+  if (!first) return
+  const shade = distance(first[0],first.at(-1)) > 900 ? 0.09 : 0.24
+  const steps = 12, span = pathHours * 3600000 / steps, start = now - pathHours * 3600000
+  const bands = Array.from({length:steps}, () => ({ wide: new Path2D(), thin: new Path2D() }))
+  const seen = rows.map(row => ({ time: row.time, scans: row.scans.map(scan => ({
+    points: scan.map(p => frame.screen(p.lat,p.lon)).filter(p => p.depth >= 0),
+    thin: distance(scan[0],scan.at(-1)) / 6371 * frame.radius < thinnest
+  })) }))
+  for (let j = 1; j < seen.length; j++) {
+    const before = seen[j-1], row = seen[j]
+    if (row.time - before.time > 60000) continue
+    const band = bands[Math.min(steps - 1,Math.max(0,Math.floor((row.time - start) / span)))]
+    for (const [i,{points,thin}] of row.scans.entries()) {
+      const last = before.scans[i]?.points
+      if (!last?.length || !points.length) continue
+      if (thin) {
+        const from = last[last.length >> 1], to = points[points.length >> 1]
+        band.thin.moveTo(from.x,from.y)
+        band.thin.lineTo(to.x,to.y)
+      } else {
+        const strip = line([...last,...points.toReversed()])
+        strip.closePath()
+        band.wide.addPath(strip)
+      }
+    }
+  }
+  ctx.save()
+  ctx.lineCap = 'butt'
+  for (const [step,{wide,thin}] of bands.entries()) {
+    const color = alpha => `rgba(255,196,107,${(alpha * (0.3 + 0.7 * (step / (steps - 1)) ** 2)).toFixed(3)})`
+    ctx.fillStyle = color(shade)
+    ctx.fill(wide)
+    stroke(ctx,thin,color(0.38),thinnest)
+  }
+  ctx.restore()
 }
 
 function drawPast(ctx, frame, points, here, now) {
@@ -224,6 +277,7 @@ export function coverageLayer(locate) {
     if (path) {
       const minute = Math.floor(now / 60000)
       if (past?.mission !== m || past.minute !== minute) past = {mission:m, minute, points:pastPath(m,now,locate)}
+      if (area) drawPastSwath(ctx,frame,past.rows ??= pastSwath(m,past.points,locate),now)
       drawPast(ctx,frame,past.points,frame.screen(point.lat,point.lon),now)
     }
     const scan = area || rays

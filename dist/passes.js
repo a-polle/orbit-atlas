@@ -80,6 +80,9 @@ export function scanAt(m, here, next) {
   })
 }
 
+// Some sensors need daylight and night light images need darkness.
+export const wrongLight = (m, sun) => m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0
+
 const gap = (offset, m, altitude) => Math.min(...strips(m, altitude).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
 const reach = m => Math.max(...strips(m).flat().map(Math.abs))
 
@@ -130,7 +133,7 @@ export function passes(m, place, locate, { from = new Date(), days = 3, step = 2
         const pass = {
           time: new Date(moment), km, side: offset > 0 ? 'right' : 'left', sun,
           zenith: viewZenith(km, here.altitude), missed: gap(offset, m, here.altitude),
-          unfit: m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0, low: Boolean(m.sunlit) && sun > 0 && sun < lowSun
+          unfit: wrongLight(m, sun), low: Boolean(m.sunlit) && sun > 0 && sun < lowSun
         }
         if (!pass.missed) found.push(pass)
         else if (!pass.unfit && (!miss || pass.missed < miss.missed)) miss = pass
