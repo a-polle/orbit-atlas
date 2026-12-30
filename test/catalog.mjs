@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
+import { aboard } from '../dist/aboard.js'
 import { countries, fields, measures, select, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
@@ -102,4 +103,14 @@ test('each filter choice has at least one matching product', () => {
   for (const [key,,choices] of fields) {
     for (const [value] of choices) assert.ok(select({[key]:String(value)}).list.length, key+' '+value)
   }
+})
+
+test('other sensors belong to a listed satellite and have no product of their own', () => {
+  for (const [id,sensors] of Object.entries(aboard)) {
+    const own = products.filter(m => m.id === id).map(m => m.sensor)
+    assert.ok(own.length && sensors.length, id)
+    const names = sensors.flatMap(text => text.split(' (')[0].split(/, | and /))
+    for (const name of names) assert.ok(!own.includes(name), id + ' ' + name)
+  }
+  assert.deepEqual(select({},'AMSU-A').list, [])
 })
