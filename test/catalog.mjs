@@ -90,6 +90,8 @@ test('the instrument and its products stay together when switching satellites', 
   assert.deepEqual(one('ISS',{measures:['methane']}), ['EMITL2BCH4ENH'])
   assert.deepEqual(one('GEMS',{country:'South Korea',measures:['aerosol']}), ['GEMS L2 AOD'])
   assert.deepEqual(one('Tanager 2',{km:'0.03',measures:['carbon','methane'],all:true}), ['L3B plume images'])
+  assert.deepEqual(one('Terra',{}), ['MOD14'])
+  assert.ok(one('terrain',{}).includes('GEDI02_A'))
 })
 
 test('retired satellites follow the active ones in every order', () => {

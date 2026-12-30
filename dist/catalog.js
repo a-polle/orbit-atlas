@@ -95,9 +95,10 @@ const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
 const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
+const names = new Set(missions.map(m => normalize(m.name)))
 const index = new Map(products.map(m => [
   m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
-    m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
+    m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' ')) + ' '
 ]))
 
 export function matchingMeasure(m, filters, query) {
@@ -112,7 +113,9 @@ export function matches(m, f, query) {
   if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
     : !keys.some(key => m.measures.includes(key)))) return false
   const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
-  return split(text).every(term => index.get(m).includes(' ' + term))
+  // A complete mission name should not match longer words such as "terrain" for Terra.
+  const match = names.has(text) ? index.get(m).includes(' ' + text + ' ') : split(text).every(term => index.get(m).includes(' ' + term))
+  return match
     && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 
