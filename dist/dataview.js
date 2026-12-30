@@ -20,7 +20,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
         ${place ? `<button class="outline" id="find">${icon('search')}Find files</button><p class="fine">The archive receives your coordinates rounded to 0.01° (about 1 km).</p>` :
           `<button class="outline" id="choose">${icon('map-pin')}Choose a place</button>`}</div></section>` : ''}
       <details><summary>Sensor details and sources</summary>${details(m)}
-        <p class="fine">File sizes and delays are estimates from the providers’ documentation and from files checked on 30 December 2026.</p></details>
+        <p class="fine">File sizes and delays are estimates based on provider guides and files checked on 30 December 2026.</p></details>
     </div>`)
     const find = modal.querySelector('#find'), choose = modal.querySelector('#choose')
     if (find) find.onclick = () => list(m, a, place)
@@ -35,7 +35,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
     catch { files = null }
     if (!box.isConnected) return
     if (!files?.length) {
-      box.innerHTML = `<p>${files ? (m.ended ? 'No matching files found here. Try the full archive.' : 'No recent files cover this place.') : 'The archive did not answer. Try again or open it directly.'}</p><button class="outline">Try again</button>`
+      box.innerHTML = `<p>${files ? (m.ended ? 'No matching files found here. Try the full archive.' : 'No recent files cover this place.') : 'The search failed. Try again or open the archive directly.'}</p><button class="outline">Try again</button>`
       box.querySelector('button').onclick = () => list(m, a, place)
       return
     }

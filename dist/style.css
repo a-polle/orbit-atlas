@@ -160,6 +160,7 @@ dialog::backdrop{background:#000812ad;backdrop-filter:blur(8px)}
 .content p,.empty p{margin:6px 0 18px;color:#bdc9d9;line-height:1.55}
 .content p:first-child{margin-top:0}
 .content .fine{font-size:.82rem;color:var(--muted);margin:18px 0 0}
+.content .fine+h3{margin-top:18px}
 dl{display:grid;gap:11px}
 dd{text-align:right}
 a{display:inline-flex;align-items:center;gap:6px;color:var(--bright);text-decoration:none}

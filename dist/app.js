@@ -267,13 +267,13 @@ function orbitInfo() {
     !point ? 'The orbit record is missing or older than 14 days, so the globe shows no position.' :
     m.ended ? 'This satellite is retired but still circles Earth. The marker shows its estimated position.' :
     'The marker shows the estimated position, and the dotted line points to the ground directly below.'
-  const area = m.area ? `The green outline is the area ${m.sensor} scans by day, as far as the satellite is at least ${90 - fullDiskLimit}° above the horizon. Passes uses the same limit.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
-    : `The bright line is the scan now. The shaded strip is what ${m.sensor} can see from ${minutes} minutes ago to ${minutes} minutes ahead. ${m.swathNote || ''}`
+  const area = m.area ? `The green outline estimates ${m.sensor}’s daytime coverage. Both the map and Passes require the satellite to be at least ${90 - fullDiskLimit}° above the horizon.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
+    : `The bright line marks the estimated scan now. The shaded strip shows possible coverage by ${m.sensor} over the last ${minutes} minutes and the next ${minutes}. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position is less certain.':''}</p>
-    ${point && !m.ended ? `<p>${area} The cone only shows the viewing direction. Pointing, daylight and schedules decide what is really recorded.</p>` : ''}
+    ${point && !m.ended ? `<p>${area} The cone shows the viewing direction. What the sensor records depends on its aim, lighting and schedule.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    ${point ? `<p class="fine">${m.geo?'This satellite is drawn closer to Earth than it is, to fit the screen. ':'The gold line is the path of the past 24 hours, calculated from the current orbit record. '}Positions come from CelesTrak data, the SGP4 model and your device’s clock. Air drag and maneuvers can change an orbit between updates.</p>` : ''}
+    ${point ? `<p class="fine">${m.geo?'The globe draws this satellite closer to Earth to fit the screen. ':'The gold line shows the estimated ground track over the past 24 hours. '}Positions use CelesTrak data, the SGP4 model and your device’s clock. Drag and maneuvers can change an orbit between updates.</p>` : ''}
     <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${m.reentered?link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + m.norad,'Re-entry · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
@@ -292,7 +292,7 @@ function comparison() {
   const table = `<div class="table"><table>
     <thead><tr><th>Satellite</th>${picks.map(m=>`<th><button aria-label="Remove ${m.name} ${label(m)}" data-pick="${productKey(m)}">${icon('x')}</button>${image(m)}${m.name}</th>`).join('')}</tr></thead>
     <tbody>${specs.map(([name,val])=>`<tr><th>${name}</th>${picks.map(m=>`<td>${val(m)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div><p class="fine">¹ Active missions: earliest expected end according to WMO. Retired missions: end of observations.</p>`
+    </table></div><p class="fine">¹ Active missions show the earliest expected end year from WMO or, for Sentinel-2A, Copernicus. Retired missions show when observations ended.</p>`
   show('Compare satellites',`<div class="content">
     <label class="addPick"><select aria-label="Add product" id="addPick" ${options?'':'disabled'}>
       <option value="">${options?'Add a satellite or data product':'All products added'}</option>${options}</select>${icon('chevron-down')}</label>
@@ -309,19 +309,19 @@ function comparison() {
 function guide() {
   show('Using Orbit Atlas',`<div class="content">
     <h3>Find a satellite</h3>
-    <p>Search by name, or open <b>Filters</b> and choose what you want to measure. For floods on cloudy days, choose <b>Floods</b> and the sensor type <b>Radar</b>.</p>
-    <p>Click or tap a satellite to pin it, and again to unpin it. On a keyboard, use Tab and Enter. The arrow beside a sensor switches to its other products.</p>
+    <p>Search by name or choose what to measure in <b>Filters</b>. To map floods through clouds, choose <b>Floods</b> and set the sensor type to <b>Radar</b>.</p>
+    <p>Hover or press Tab to preview a satellite. Click, tap or press Enter to pin or unpin it. The arrow beside a sensor switches products.</p>
     <h3>Follow an orbit</h3>
     <p>Drag the globe or use the arrow keys to turn it. The crosshair follows a satellite until you drag again.</p>
-    <p>The buttons above Earth show the sensor’s coverage, its viewing cone and the path of the <b>past 24 h</b>. The gold path fades with age and has the hours in UTC. Retired satellites are under <b>Legacy missions</b>.</p>
-    <p>Positions update every second. Click the coordinates below Earth to see how they are estimated.</p>
-    <p class="fine">Compared with ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} of Sentinel-1C and 1D from 27–30 December 2026, 31,015 positions were off by 0.48 km (median) and at most 1.48 km. Other satellites and dates can differ more.</p>
+    <p>Use the buttons above Earth to show coverage and the viewing cone. <b>Past 24 h</b> traces the estimated path in gold. Older sections fade. Times are in UTC. Retired satellites appear under <b>Legacy missions</b>.</p>
+    <p>Positions update every second. Select the coordinates below Earth to see how the estimates work.</p>
+    <p class="fine">For 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026, the median difference from ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} was 0.48 km. The largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Passes and data</h3>
-    <p>Type a country into the search and choose <b>Go to</b> to mark a point near its middle. For an exact place, enter a city or coordinates in <b>Passes</b>. Clouds and schedules mean that not every pass brings an image.</p>
-    <p><b>Get data</b> has the downloads. If you search for files or open a map for your place, the provider receives its coordinates, rounded to 0.01° (about 1 km).</p>
-    <p>Bookmarks, comparisons and your last place stay in your browser. The × beside the place in <b>Passes</b> deletes it.</p>
+    <p>Search for a country and choose <b>Go to</b>. Pass predictions apply to the pin. To move it, enter a city or coordinates in <b>Passes</b>. Clouds and schedules can leave gaps in observations.</p>
+    <p>Open <b>Get data</b> for downloads. When you search for files or open a map at your pin, the provider receives coordinates rounded to 0.01°.</p>
+    <p>Your browser saves bookmarks, comparisons and your last place. Select × beside the place in <b>Passes</b> to clear it.</p>
     <h3>Who runs this</h3>
-    <p>Alexander Polle, University of Bremen and Hokkaido University. Orbit Atlas is independent of the space agencies.</p>
+    <p>Maintained by Alexander Polle (University of Bremen and Hokkaido University). Orbit Atlas is independent of the space agencies.</p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
   </div>`)
 }

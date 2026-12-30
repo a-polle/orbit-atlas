@@ -53,7 +53,7 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
       <h3 class="dataHead">Data and country</h3>${inputs(mainFilters, '<small>Filters by where the mission’s agencies are based.</small>')}
       <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
         ${inputs(sensorFields)}
-        <p class="fine">Where a value is a range, the filter uses the longer time and the larger pixel. A repeat pass does not always bring an image. End years are estimates.</p>
+        <p class="fine">Filters use the longest interval and the larger pixel dimension. A repeat pass may yield no image. End years for active missions are estimates.</p>
       </details>
     </div>
     <footer class="between"><button type="button" id="resetFilters">Reset filters</button>
