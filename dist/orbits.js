@@ -4,7 +4,7 @@ import seed from './elements.json' with { type: 'json' }
 
 const objects = new Map()
 let current = seed
-function install(batch) {
+export function install(batch) {
   for (const record of batch.records) {
     if (!validRecord(record)) continue
     objects.set(record.NORAD_CAT_ID, {

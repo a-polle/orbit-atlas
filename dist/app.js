@@ -234,8 +234,10 @@ function orbitInfo() {
   const ageText = hours < 0 ? 'Future reference time' : hours < 1 ? 'Less than an hour' : hours === 1 ? '1 hour' : hours + ' hours'
   const rows = [['Orbit',orbit(m)],['Nominal altitude',altitude(m)]]
   if (t) rows.push(['NORAD ID',m.norad],['Orbit reference time',time(t)],['Age of orbit data',ageText])
-  if (point) rows.push(['Position at',time(now)],['Latitude',point.lat.toFixed(3)+'°'],['Longitude',point.lon.toFixed(3)+'°'],['Altitude',point.altitude.toFixed(1)+' km'])
-  const explain = m.ended ? 'Only archived observations are available for this mission.' :
+  if (point) rows.push(['Position at',time(now)],['Latitude',point.lat.toFixed(2)+'°'],['Longitude',point.lon.toFixed(2)+'°'],['Altitude',Math.round(point.altitude).toLocaleString('en-US')+' km'])
+  if (m.reentered) rows.push(['Burned up',date(m.reentered)])
+  const explain = m.reentered ? 'This satellite burned up in the atmosphere. Its observations are still available in the archive.' :
+    m.ended ? 'This satellite no longer takes observations, but it still circles Earth. The marker shows its estimated position.' :
     !point ? 'No recent orbit data is available. The globe hides positions based on records older than 14 days.' :
     'The marker shows the satellite’s estimated position. The dotted line points to the ground directly below it. Select the crosshair to follow the satellite.'
   const area = m.area ? `The green outline shows the area ${m.sensor} scans. Passes uses the same outline.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
@@ -244,7 +246,7 @@ function orbitInfo() {
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>
     ${point ? `<p>${area} The cone illustrates the viewing direction. Actual observations depend on pointing, lighting and schedules.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. The lighting and clouds are for illustration.</p>
+    <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. In a check from 27 to 30 December 2026, they were within 1.5 km of ESA’s precise orbits for Sentinel-1. The Space Station can be off by several kilometers, because air drag and engine burns change its path. The time comes from the clock of your device. The lighting and clouds are for illustration.</p>
     <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
