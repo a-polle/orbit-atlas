@@ -178,8 +178,9 @@ function family(m) {
       `<button data-sister="${productKey(x)}" aria-label="${x.name}" title="${x.name}" aria-pressed="${x === m}">${x.name.split(/[- ]/).at(-1)}</button>`).join('')}</div>`
 }
 
+const productChoices = m => groups.get(rowKey(m)).filter(x => x.id === m.id)
 function chip(m) {
-  const key = measure(m), choices = groups.get(rowKey(m)).filter(x => x.id === m.id)
+  const key = measure(m), choices = productChoices(m)
   const options = choices.length < 2 ? '' : icon('chevron-down') +
     `<select id="product" aria-label="Data product">${choices.map(x =>
       `<option value="${productKey(x)}" ${x === m ? 'selected' : ''}>${x.sensor}: ${label(x)}</option>`).join('')}</select>`
@@ -193,9 +194,13 @@ function moreSensors(m) {
 }
 function sensors(m) {
   const others = otherSensors(m), row = (name, text) => `<div><dt>${name}</dt><dd>${text}</dd></div>`
+  const available = others.filter(s => s.own).flatMap(s => s.names)
+  const unlisted = others.filter(s => !s.own).flatMap(s => s.names)
+  const visible = productChoices(m).map(x => x.sensor)
+  const hint = available.every(name => visible.includes(name)) ? 'use the menu beside the sensor' : 'clear the search and filters first'
   show('Sensors on ' + m.name,`<div class="content">
     <dl>${row(m.sensor,m.instrument)}${others.map(s => row(joined(s.names),s.text[0].toUpperCase() + s.text.slice(1))).join('')}</dl>
-    <p>The card shows ${m.sensor}.${others.some(s => s.own) ? ` To see ${joined(others.filter(s => s.own).flatMap(s => s.names))}, use the menu beside the sensor.` : ''}${others.some(s => !s.own) ? ` Orbit Atlas has no data page for ${joined(others.filter(s => !s.own).flatMap(s => s.names))}.` : ''}</p>
+    <p>The card shows ${m.sensor}.${available.length ? ` To see ${joined(available)}, ${hint}.` : ''}${unlisted.length ? ` Orbit Atlas has no data page for ${joined(unlisted)}.` : ''}</p>
     <div class="sources">${link(wmo(m),'All instruments at WMO OSCAR')}</div>
   </div>`)
 }
