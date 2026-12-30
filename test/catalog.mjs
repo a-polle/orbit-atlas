@@ -37,6 +37,7 @@ test('every product has an identifier, use cases, artwork and source links', () 
     if (!m.geo && !m.monthly) assert.ok(m.swath > 0)
     assert.ok(statSync(new URL('../dist/art/' + m.image, import.meta.url)).size > 1000)
     assert.ok(Object.keys(m.agencies).length)
+    if (m.data.includes('/copernicus-sentinel-missions/')) assert.match(m.data, /\/sentinel-\d/)
     assert.ok(credits.some(row => row.startsWith('| ' + m.image + ' |') && row.includes(m.artSource)))
     for (const url of [wmo(m), m.source, m.reference, m.data, m.artSource, ...Object.values(m.agencies)]) {
       assert.equal(new URL(url).protocol, 'https:')

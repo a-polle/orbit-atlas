@@ -234,12 +234,12 @@ const records = {
   gosat_gw: {
     kind: 'Map', gives: 'The share of the sea surface covered by ice, along each half orbit.',
     format: 'NetCDF', opens: python, account: 'Free', since: 'August 2025',
-    files: [['Open G-Portal', 'https://www.gportal.jaxa.jp/?lang=en']]
+    files: [['Sea ice data', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
   },
   'gosat_gw:GOSAT-GW_AMSR3_L2_SMC': {
     kind: 'Map', gives: 'Soil moisture near the surface in percent, along each half orbit.',
     format: 'NetCDF', opens: python, account: 'Free', since: 'August 2025',
-    files: [['Open G-Portal', 'https://www.gportal.jaxa.jp/?lang=en']]
+    files: [['Soil moisture data', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
   },
   tempo: {
     kind: 'Map', gives: 'Hourly maps of nitrogen dioxide in the lower atmosphere from Mexico to southern Canada.',

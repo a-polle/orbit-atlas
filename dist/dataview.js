@@ -42,11 +42,15 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
     const action = f => f.link ? outside(f.link, 'Download', 'download') :
       f.sign ? `<button class="outline go" data-sign="${escape(f.sign)}">${icon('download')}${a.newest[2]}</button>` :
       f.page ? outside(f.page, 'Open map', 'map') : ''
+    const [archive, collection] = a.newest
+    const signIn = archive === 'nasa' ? (a.newest[3] ? 'The search covers about 50 km around your pin. ' : '') + 'Sign in with a free NASA Earthdata account to download.'
+      : archive === 'maap' ? (collection === 'BiomassLevel1b' ? 'Check that the image covers your pin. ' : 'The search covers about 50 km around your pin. ') + 'Sign in with a free ESA account to download.'
+      : 'Paste the file name into the map’s search box. Downloads need a free Copernicus account.'
     box.innerHTML = `<ul>${files.map(f => `<li>
       ${f.preview ? `<img src="${escape(f.preview)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="nopreview">${icon('database')}</span>`}
       <div><b>${when(f.time)}</b><span>${[f.size, f.cloud != null && Math.round(f.cloud) + '% cloud cover'].filter(Boolean).join(', ')}</span>
         ${f.name ? `<code>${escape(f.name)}</code>` : ''}</div>${action(f)}</li>`).join('')}</ul>
-      ${a.account === 'Free' ? `<p class="fine">${a.newest[0] === 'nasa' ? (a.newest[3] ? 'These tracks pass within about 50 km. ' : '') + 'Sign in with a free NASA Earthdata account to download.' : a.newest[0] === 'earthcare' ? 'These tracks pass within about 50 km. Sign in with a free ESA account to download.' : 'Paste the file name into the map’s search box. Downloads need a free Copernicus account.'}</p>` : ''}`
+      ${a.account === 'Free' ? `<p class="fine">${signIn}</p>` : ''}`
     for (const image of box.querySelectorAll('img')) image.onerror = () => { image.outerHTML = `<span class="nopreview">${icon('database')}</span>` }
     for (const b of box.querySelectorAll('[data-sign]')) b.onclick = async () => {
       b.disabled = true

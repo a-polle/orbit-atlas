@@ -221,7 +221,7 @@ function moreMissions() {
       sensor:'MSI', instrument:'Multispectral Instrument', tech:'Optical',
       measures:['crops','forest','land','water','burn','snow'], sunlit:true, swath:290,
       pixel:'10 m', km:0.01, interval:240, frequency:'10 days', cycle:'Track repeat', coverage:'Global land',
-      product:'MSI Level-2A', provider:'Copernicus Data Space', data:copernicus+'2',
+      product:'MSI Level-2A', provider:'Copernicus Data Space', data:copernicus+'sentinel-2',
       source:wiki+'s2-products', reference:wiki+'s2-mission',
       note:'The red and near-infrared bands help show changes in crops and forest cover. Four bands have 10 m pixels. The rest use 20 or 60 m pixels. The 10-day repeat is for Sentinel-2C alone.'
     },
@@ -234,7 +234,7 @@ function moreMissions() {
       measures:['flood','seaIce','forest','land','water'], swath:250, strips:[[344,617]], sunlit:false,
       swathNote:'The radar looks to the right of its path and takes images only where a scan is scheduled.',
       pixel:'20 × 22 m', km:0.022, interval:288, frequency:'12 days', cycle:'Track repeat', coverage:'Selected regions',
-      product:'IW GRDH', provider:'Copernicus Data Space', data:copernicus+'1',
+      product:'IW GRDH', provider:'Copernicus Data Space', data:copernicus+'sentinel-1',
       source:wiki+'s1-products', reference:wiki+'s1-mission',
       note:'Radar can map floods even under cloud cover, because calm water looks dark in the image. The pixels are 10 m apart, but details smaller than about 20 m blur together.'
     },
@@ -287,7 +287,7 @@ function moreMissions() {
       measures:['ocean','quality'], swath:1270, strips:[[-327,947]], sunlit:true,
       swathNote:'The camera tilts away from the Sun to cut glare, so it sees farther on one side of the track.',
       pixel:'300 m', km:0.3, interval:91.2, frequency:'< 3.8 days', cycle:'Equatorial revisit', coverage:'Global waters',
-      product:'OL_2_WFR', provider:'Copernicus Data Space', data:copernicus+'3',
+      product:'OL_2_WFR', provider:'Copernicus Data Space', data:copernicus+'sentinel-3',
       source:wiki+'olci-products', reference:wiki+'s3-mission',
       note:'Water color helps estimate chlorophyll and suspended particles near the coast and offshore. The revisit time applies to Sentinel-3B alone at the equator and excludes views affected by sun glare. Clouds can block the view.'
     },
