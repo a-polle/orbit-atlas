@@ -1,6 +1,5 @@
-// What a user gets from each product and how to download it. Keys follow
-// productKey() in missions.js. Delivery times are rounded medians of the newest
-// files in each archive on 30 December 2026, except where a provider states one.
+// Keys match productKey() in missions.js. Unless the provider publishes a
+// delivery time, use the median delay for files sampled on 30 December 2026.
 const firms = 'https://firms.modaps.eosdis.nasa.gov/'
 const fires = firms + 'data/active_fire/'
 const search = name => 'https://search.earthdata.nasa.gov/search?q=' + name
@@ -8,102 +7,102 @@ const at = (p, digits = 2) => p.lat.toFixed(digits) + '&lng=' + p.lon.toFixed(di
 const copernicus = p => 'https://browser.dataspace.copernicus.eu/' + (p ? '?zoom=9&lat=' + at(p) : '')
 const fireMap = p => firms + 'map/' + (p ? `#d:24hrs;@${p.lon.toFixed(2)},${p.lat.toFixed(2)},8.0z` : '')
 
-const python = ['Python or similar']
+const python = ['Python']
 const gis = ['Map software', ...python]
 const table = ['Spreadsheet', ...gis]
 
 export const access = {
   noaa_21: {
-    kind: 'Points', gives: 'A table of fire points with position, time, brightness and fire power.',
+    kind: 'Points', gives: 'Each row gives the location, time, brightness and radiative power of a fire detection.',
     format: 'CSV, Shapefile, KML', opens: table, account: 'None', hours: 3, arrives: 'Within 3 hours', size: '5 MB per day, worldwide',
-    since: 'Last 7 days here. Older points through the FIRMS archive', map: fireMap,
+    since: 'Past 7 days. Earlier records are available from FIRMS.', map: fireMap,
     files: [['Last 24 hours', fires + 'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv'], ['Last 7 days', fires + 'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_7d.csv']]
   },
   'noaa_21:VJ246A1_NRT': {
-    kind: 'Map', gives: 'A nightly map of light from cities, roads and fishing fleets.',
-    format: 'HDF5', opens: python, account: 'Free', hours: 24, arrives: 'About 5 hours after the day ends', size: '50 MB per tile', since: 'July 2026',
-    files: [['Search files', search('VJ246A1_NRT')]], newest: ['nasa', 'VJ246A1_NRT']
+    kind: 'Map', gives: 'Nightly maps show lights from cities, roads and fishing fleets.',
+    format: 'HDF5', opens: python, account: 'Free', hours: 24, arrives: 'About 5 hours after midnight UTC', size: '50 MB per tile', since: 'July 2026',
+    files: [['Search Earthdata', search('VJ246A1_NRT')]], newest: ['nasa', 'VJ246A1_NRT']
   },
   sentinel_5p: {
-    kind: 'Map', gives: 'Methane in the air column for every pixel, with a quality value.',
-    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour. Final version after 2 days', size: '4 to 6 MB, final version 60 MB', since: 'November 2018',
-    files: [['Search files', search('S5P_L2__CH4____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__CH4____HiR_NRT']
+    kind: 'Map', gives: 'Each pixel shows the average methane concentration in the column of air above it, along with a quality score.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: '1 hour for early data, 2 days for final data', size: '4–6 MB early, 60 MB final', since: 'November 2018',
+    files: [['Search Earthdata', search('S5P_L2__CH4____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__CH4____HiR_NRT']
   },
   'sentinel_5p:L2__NO2___': {
-    kind: 'Map', gives: 'Nitrogen dioxide in the lower air for every pixel, with a quality value.',
+    kind: 'Map', gives: 'Each pixel shows how much nitrogen dioxide is in the lower atmosphere above it, along with a quality score.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour', size: '70 MB', since: 'June 2018',
-    files: [['Search files', search('S5P_L2__NO2____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__NO2____HiR_NRT']
+    files: [['Search Earthdata', search('S5P_L2__NO2____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__NO2____HiR_NRT']
   },
   oco_2: {
-    kind: 'Points', gives: 'Carbon dioxide values along the track, corrected and quality checked. Each file holds one day worldwide.',
+    kind: 'Points', gives: 'Each daily file contains corrected, quality-checked carbon dioxide measurements along the satellite’s tracks worldwide.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 1128, arrives: 'About 7 weeks', size: '60 MB per day', since: 'September 2014',
-    files: [['Search files', search('OCO2_L2_Lite_FP')]]
+    files: [['Search Earthdata', search('OCO2_L2_Lite_FP')]]
   },
   goes_19: {
-    kind: 'Map', gives: 'A fire map of the Americas every 10 minutes, with fire power and temperature.',
+    kind: 'Map', gives: 'Fire locations, temperatures and radiative power across the Americas, updated every 10 minutes.',
     format: 'NetCDF', opens: python, account: 'None', hours: 1, arrives: 'Within minutes', size: '2 MB', since: '2024',
     files: [['Open archive', 'https://noaa-goes19.s3.amazonaws.com/index.html#ABI-L2-FDCF/']], map: fireMap
   },
   gosat_2: {
-    kind: 'Points', gives: 'Carbon dioxide and methane values for single spots.',
+    kind: 'Points', gives: 'Methane and carbon dioxide measurements for individual spots about 9.7 km across.',
     format: 'HDF5', opens: python, account: 'Free',
     files: [['Open product archive', 'https://prdct.gosat-2.nies.go.jp/']]
   },
   aqua: {
-    kind: 'Points', gives: 'A table of fire points with position, time, brightness and fire power. Rows marked A come from Aqua, rows marked T from Terra.',
+    kind: 'Points', gives: 'Each row lists the time, location, brightness and radiative power of a fire detection. In the satellite column, A means Aqua and T means Terra.',
     format: 'CSV, Shapefile, KML', opens: table, account: 'None', hours: 3, arrives: 'Within 3 hours', size: '1 MB per day, worldwide',
-    since: 'Last 7 days here. Older points through the FIRMS archive', map: fireMap,
+    since: 'Past 7 days. Earlier records are available from FIRMS.', map: fireMap,
     files: [['Last 24 hours', fires + 'modis-c6.1/csv/MODIS_C6_1_Global_24h.csv'], ['Last 7 days', fires + 'modis-c6.1/csv/MODIS_C6_1_Global_7d.csv']]
   },
   sentinel_2c: {
-    kind: 'Image', gives: 'A 10 m true color image made from three of the 12 visible and infrared bands.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for the files below', hours: 4, arrives: 'About 4 hours', size: '160 MB per picture', since: 'October 2024',
+    kind: 'Image', gives: 'True-color images with 10 m pixels, made from three of the 12 visible and infrared bands.',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'None for direct downloads', hours: 4, arrives: 'About 4 hours', size: '160 MB per image', since: 'October 2024',
     files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2']
   },
   sentinel_1c: {
-    kind: 'Image', gives: 'Radar images that show the ground through clouds and at night. This version keeps the phase for measuring ground motion.',
+    kind: 'Image', gives: 'Radar images of the ground, even at night or through clouds. The files retain the phase of the radar signal so you can measure ground movement.',
     format: 'SAFE with GeoTIFF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours', size: '8 GB', since: 'January 2025',
     files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-1', 'S1C_IW_SLC']
   },
   landsat_9: {
-    kind: 'Image', gives: 'Surface reflectance in 7 color and infrared bands. Each band is one file.',
+    kind: 'Image', gives: 'Surface reflectance in seven visible and infrared bands, each in a separate file. The download below is for the red band.',
     format: 'GeoTIFF', opens: gis, account: 'None', hours: 72, arrives: 'Within a few days', size: '100 MB per band', since: 'October 2021',
-    files: [['Search files', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'red', 'Red band']
+    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'red', 'Red band']
   },
   'landsat_9:LC09 Level-2 ST': {
-    kind: 'Map', gives: 'Surface temperature for every pixel.',
+    kind: 'Map', gives: 'A map of how hot the ground surface was when Landsat passed over.',
     format: 'GeoTIFF', opens: gis, account: 'None', hours: 72, arrives: 'Within a few days', size: '85 MB', since: 'October 2021',
-    files: [['Search files', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'lwir11', 'Temperature']
+    files: [['Open Landsat archive', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2']], newest: ['landsat', 'lwir11', 'Temperature']
   },
   gpm_core_observatory: {
-    kind: 'Map', gives: 'Rain and snowfall in three dimensions along the radar swath.',
+    kind: 'Map', gives: 'Vertical profiles of rain and snow along the path of the radar.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 24, arrives: 'About 1 day', size: '360 MB per orbit', since: 'March 2014',
-    files: [['Search files', search('GPM_2ADPR')]], newest: ['nasa', 'GPM_2ADPR']
+    files: [['Search Earthdata', search('GPM_2ADPR')]], newest: ['nasa', 'GPM_2ADPR']
   },
   smap: {
-    kind: 'Map', gives: 'Water content of the top soil layer.',
+    kind: 'Map', gives: 'Maps of moisture in the top layer of soil, with one value per 36 km grid cell.',
     format: 'HDF5', opens: python, account: 'Free', hours: 12, arrives: 'About 11 hours', size: '2 MB', since: 'March 2015',
-    files: [['Search files', search('SPL2SMP')]], newest: ['nasa', 'SPL2SMP']
+    files: [['Search Earthdata', search('SPL2SMP')]], newest: ['nasa', 'SPL2SMP']
   },
   sentinel_3b: {
-    kind: 'Map', gives: 'Ocean color, chlorophyll and suspended matter for every pixel.',
-    format: 'SAFE with NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours. Final version later', size: '300 MB', since: 'May 2018',
+    kind: 'Map', gives: 'Maps of ocean color, chlorophyll and particles suspended in the water.',
+    format: 'SAFE with NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours for the first release', size: '300 MB', since: 'May 2018',
     files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-3', 'S3B_OL_2_WFR']
   },
   swot: {
-    kind: 'Map', gives: 'Water height and water extent for rivers, lakes and coasts.',
+    kind: 'Map', gives: 'Maps of water levels and the area covered by water along rivers, lakes and coasts.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 120, arrives: 'About 5 days', size: '70 MB', since: 'December 2022',
-    files: [['Search files', search('SWOT_L2_HR_Raster_100m_D')]], newest: ['nasa', 'SWOT_L2_HR_Raster_100m_D']
+    files: [['Search Earthdata', search('SWOT_L2_HR_Raster_100m_D')]], newest: ['nasa', 'SWOT_L2_HR_Raster_100m_D']
   },
   icesat_2: {
-    kind: 'Points', gives: 'Surface heights every 20 m along the laser tracks.',
-    format: 'HDF5', opens: python, account: 'Free', hours: 1145, arrives: 'About 7 weeks', size: '60 to 90 MB', since: 'October 2018',
-    files: [['Search files', search('ATL06')]], newest: ['nasa', 'ATL06']
+    kind: 'Points', gives: 'Ice surface heights every 20 m along the laser tracks.',
+    format: 'HDF5', opens: python, account: 'Free', hours: 1145, arrives: 'About 7 weeks', size: '60–90 MB', since: 'October 2018',
+    files: [['Search Earthdata', search('ATL06')]], newest: ['nasa', 'ATL06']
   },
   pace: {
-    kind: 'Map', gives: 'Chlorophyll and related ocean values for every pixel.',
-    format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours. Final version after 3 weeks', size: '10 MB', since: 'March 2024',
-    files: [['Search files', search('PACE_OCI_L2_BGC')]], newest: ['nasa', 'PACE_OCI_L2_BGC_NRT']
+    kind: 'Map', gives: 'Chlorophyll estimates and other measurements of ocean biology derived from water color.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: '2 hours for early data, 3 weeks for final data', size: '10 MB', since: 'March 2024',
+    files: [['Search Earthdata', search('PACE_OCI_L2_BGC')]], newest: ['nasa', 'PACE_OCI_L2_BGC_NRT']
   },
   himawari_9: {
     kind: 'Image', gives: 'Infrared images of Asia, Australia and the western Pacific every 10 minutes.',
@@ -112,7 +111,7 @@ export const access = {
     map: () => 'https://www.jma.go.jp/bosai/map.html#contents=himawari&lang=en'
   },
   snpp: {
-    kind: 'Points', gives: 'A table of past fire points with position, time, brightness and fire power.',
+    kind: 'Points', gives: 'Historical records of where and when VIIRS detected fires, including brightness and radiative power.',
     format: 'CSV, Shapefile, JSON', opens: table, account: 'Email', arrives: 'Archive only', since: 'January 2012 to November 2026',
     files: [['Request archive', firms + 'download/']]
   }
@@ -121,12 +120,11 @@ export const access = {
 export const accountText = { None: 'Not needed', Free: 'Free account', Email: 'Email code or free account' }
 
 const values = key => [...new Set(Object.values(access).flatMap(a => a[key]))].filter(Boolean)
-// Same shape as the filter list in catalog.js: key, title, choices, test.
 export const dataFields = key => {
   const test = check => (m, value) => Boolean(access[key(m)]) && check(access[key(m)], value)
   return [
-    ['kind', 'You get', [['Image', 'Images'], ['Map', 'Maps of values'], ['Points', 'Points with values']], test((a, v) => a.kind === v)],
-    ['opens', 'Opens in', values('opens').map(v => [v, v]), test((a, v) => a.opens.includes(v))],
+    ['kind', 'Data type', [['Image', 'Images'], ['Map', 'Maps'], ['Points', 'Point data']], test((a, v) => a.kind === v)],
+    ['opens', 'Software', values('opens').map(v => [v, v]), test((a, v) => a.opens.includes(v))],
     ['account', 'Account', [['None', 'No account needed']], test((a, v) => a.account === v)],
     ['hours', 'Typical delay', [[1, 'Within 1 hour'], [3, 'Within 3 hours'], [24, 'Within 1 day'], [168, 'Within 1 week']], test((a, v) => a.hours <= Number(v))]
   ]
@@ -194,12 +192,12 @@ const sources = {
 
 export async function newest(record, place) {
   const [source, ...options] = record.newest
-  // Two decimals are about 1 km. The archives do not need the exact position.
+  // Round coordinates before sending them to an external archive.
   const files = await sources[source]({ lat: Number(place.lat.toFixed(2)), lon: Number(place.lon.toFixed(2)) }, ...options)
   return files.filter(f => f.link || f.sign || f.page)
 }
 
-// Landsat links are signed for a short time when the user asks for the file.
+// Sign Landsat links on demand because they expire.
 export async function signed(url) {
   const result = archiveUrl((await json(url)).href, 'blob.core.windows.net')
   if (!result) throw new Error('No Landsat download available')

@@ -8,8 +8,8 @@ export const projectPlace = (lat, lon) => project(lat, lon)
 const coord = (value, pos, neg) => Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos)
 const coordinates = point => coord(point.lat, 'N', 'S') + '  ' + coord(point.lon, 'E', 'W')
 
-// Orthographic globe. The graphics chip draws it where possible. Otherwise the
-// processor inverse-projects the visible hemisphere, on a smaller canvas in drags.
+// Both renderers use an orthographic projection. The 2D fallback reduces
+// resolution during drags to keep the globe responsive.
 const tau = Math.PI * 2
 const rad = Math.PI / 180
 const width = 4096, height = width / 2
@@ -198,8 +198,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         drawLine(ctx,m,frame,now)
         lines++
       }
-      // Satellite positions are never moved apart to fake a separation.
-      // In a close formation favor the selected satellite for pointer input.
+      // Give the selected marker priority when two satellites overlap.
       node.hidden = !q.visible
       if (node.hidden) continue
       visible.push([node,q,m])

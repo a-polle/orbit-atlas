@@ -1,8 +1,7 @@
 import { missions, products, productKey, orbit, status, lighting } from './missions.js'
 import { dataFields } from './access.js'
 
-// Short names appear on the globe and cards. Each search also checks the
-// science terms and the ways people describe the project in plain language.
+// Labels appear on the map and cards. Search also matches common synonyms.
 export const topics = {
   gas:     ['GHG', 'cloud', '#6ee3bc'],
   fire:    ['Fire', 'flame', '#ff9d66'],

@@ -43,17 +43,17 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
         </select>${icon('chevron-down')}</span></label>`).join('')}</div>`
   show('Filters', `<form id="options">
     <div class="filterBody">
-      <div class="between"><h3>What do you want to monitor?</h3>
+      <div class="between"><h3>What do you want to measure?</h3>
         <label class="match"><input type="checkbox" name="all" ${filters.all?'checked':''}>Match all</label></div>
       <div class="measures">${keys.map(key => {
         const [title,,tone] = topics[topic(key)]
         return `<label style="--tone:${tone}" title="${title}"><input type="checkbox" name="measure" value="${key}" ${selected.includes(key)?'checked':''}>
           <span>${icon(symbolFor(key))}${measureName(key)}</span></label>`
       }).join('')}</div>
-      <h3 class="dataHead">What data do you need?</h3>${inputs(dataFilters)}
+      <h3 class="dataHead">Data and downloads</h3>${inputs(dataFilters)}
       <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
         ${inputs(sensorFields)}
-        <p class="fine">Cycles include track repeats and use the longer interval in a range. Resolution uses the larger pixel dimension. End years are estimates.</p>
+        <p class="fine">For ranges, filters use the longer interval and the larger pixel dimension. A repeat pass may follow the same path without collecting an image. Mission end years are estimates.</p>
       </details>
     </div>
     <footer class="between"><button type="button" id="resetFilters">Reset filters</button>

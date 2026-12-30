@@ -1,3 +1,5 @@
+.dates .nextPass span{overflow-wrap:anywhere}
+.dates .nextPass b{text-align:right;flex-shrink:0}
 .planner .search{margin:0;flex:1 1 220px}
 .planner .search input{height:38px}
 .placeform{position:relative;display:flex;flex-wrap:wrap;gap:8px}

@@ -37,7 +37,7 @@ function toggle(set, id) {
   else set.add(id)
   const key = set === saved ? 'saved' : 'compare'
   try { localStorage.setItem('atlas.' + key, JSON.stringify([...set])) }
-  catch { toast('Storage unavailable. Changes last until reload.') }
+  catch { toast('Your browser can’t save changes. They’ll last until you reload.') }
   if (savedOnly && set === saved) render()
   else update()
 }
@@ -73,7 +73,7 @@ function counters() {
   }
 }
 
-// Start with a mission in view, keeping the original Europe/Africa framing.
+// Prefer a satellite already visible over Europe or Africa when the page opens.
 const initial = missions.find(m => {
   const p = locate(m)
   return p && !m.geo && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
@@ -158,11 +158,11 @@ function update() {
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
         ${metric('scan','Resolution',m.pixel)}
         ${metric('orbit',point ? 'Est. altitude' : 'Nominal alt.',point ? '<span id="liveHeight"></span>' : altitude(m))}
-        ${metric('clock-3',m.ended ? 'To data end' : 'Time in orbit',age(m))}
+        ${metric('clock-3',m.ended ? 'Mission length' : 'Time in orbit',age(m))}
       </div>
       <div class="dates">
         <div>Launched<b>${date(m.launch)}</b></div>
-        <div>${m.ended ? 'Sensor ended' : 'Est. end of life'}<b>${sunset(m)}</b></div>
+        <div>${m.ended ? 'Observations ended' : 'Expected end'}<b>${sunset(m)}</b></div>
         ${planner.next(m)}
       </div>
       <div class="actions">
@@ -188,11 +188,10 @@ function show(title, content, wide = false) {
   modal.scrollTop = 0
 }
 
-// The part of the data window that describes the sensor and its sources.
-const details = m => `<p>${m.instrument}. ${m.note} ${m.swathNote || ''}</p>
-  <dl>${[['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
-    ['Swath',swath(m)],['Lighting',lighting(m)],['Observation',m.frequency + ' · ' + m.cycle],
-    ['Orbit',orbit(m)],['Launch',date(m.launch)],[m.ended?'Sensor ended':'Estimated end',sunset(m)]]
+const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
+  <dl>${[['Instrument',m.instrument],['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
+    ['Swath width',swath(m)],['Lighting',lighting(m)],['Frequency',m.frequency + ' · ' + m.cycle],
+    ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
   <p class="fine">Spacecraft illustration © ${m.credit}.</p>`
@@ -215,17 +214,17 @@ function orbitInfo() {
   const m = active, t = epoch(m), now = new Date(), point = locate(m,now)
   const time = value => value.toISOString().slice(0,19).replace('T',' ') + ' UTC'
   const hours = t ? Math.round((now-t)/3600000) : null
-  const ageText = hours < 0 ? 'Future epoch' : hours < 1 ? 'Under 1 hour old' : hours + ' hours old'
+  const ageText = hours < 0 ? 'Future reference time' : hours < 1 ? 'Less than an hour' : hours === 1 ? '1 hour' : hours + ' hours'
   const rows = [['Orbit',orbit(m)],['Nominal altitude',altitude(m)]]
-  if (t) rows.push(['Catalog ID',m.norad],['Elements epoch',time(t)],['Age',ageText])
+  if (t) rows.push(['NORAD ID',m.norad],['Orbit reference time',time(t)],['Age of orbit data',ageText])
   if (point) rows.push(['Position at',time(now)],['Latitude',point.lat.toFixed(3)+'°'],['Longitude',point.lon.toFixed(3)+'°'],['Altitude',point.altitude.toFixed(1)+' km'])
-  const explain = m.ended ? 'This archive has no current orbit.' :
-    !point ? 'A recent orbit is unavailable. Positions are hidden after 14 days.' :
-    'The marker shows an SGP4 prediction from published orbital elements. The dotted line points to the ground below the spacecraft. Use the crosshair to follow it.'
+  const explain = m.ended ? 'Only archived observations are available for this mission.' :
+    !point ? 'No recent orbit data is available. The globe hides positions based on records older than 14 days.' :
+    'The marker shows the satellite’s estimated position. The dotted line points to the ground directly below it. Select the crosshair to follow the satellite.'
   show(m.name + ' orbit',`<div class="content">
-    <p>${explain} ${freshness(m)==='aging'?'The elements are over 72 hours old. Position errors may be larger.':''}</p>
+    <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="fine">${m.geo?'Geostationary height is compressed to fit the screen. ':''}The background, lighting and clouds are illustrative. Earth hides distant markers. Use the list to bring a satellite into view.</p>
+    <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. The lighting and clouds are for illustration.</p>
     <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
@@ -236,19 +235,19 @@ function comparison() {
     `<option value="${productKey(m)}">${m.name} · ${label(m)}</option>`).join('')
   const specs = [
     ['Uses',m=>m.measures.map(measureName).join(', ')],['Sensor',m=>m.sensor],['Type',m=>m.tech],
-    ['Frequency',m=>m.frequency],['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Swath',swath],
-    ['Coverage',m=>m.coverage],['Lighting',lighting],['Orbit',orbit],['Nominal alt.',altitude],
-    ['Agency',m=>m.agency],['Launch',m=>date(m.launch)],['From launch',age],['Status',status],['End of life¹',sunset],
+    ['Frequency',m=>m.frequency],['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Swath width',swath],
+    ['Coverage',m=>m.coverage],['Lighting',lighting],['Orbit',orbit],['Nominal altitude',altitude],
+    ['Agency',m=>m.agency],['Launched',m=>date(m.launch)],['Mission duration',age],['Status',status],['Mission end¹',sunset],
     ['Product',m=>link(m.data,m.product)],['Sources',m=>link(wmo(m),'Mission') + ' ' + link(m.source,'Sensor')]
   ]
   const table = `<div class="table"><table>
     <thead><tr><th>Satellite</th>${picks.map(m=>`<th><button aria-label="Remove ${m.name} ${label(m)}" data-pick="${productKey(m)}">${icon('x')}</button>${image(m)}${m.name}</th>`).join('')}</tr></thead>
     <tbody>${specs.map(([name,val])=>`<tr><th>${name}</th>${picks.map(m=>`<td>${val(m)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div><p class="fine">¹ Active mission years are lower estimates from WMO. Archive dates mark the end of instrument operation.</p>`
+    </table></div><p class="fine">¹ For active missions, WMO gives the earliest expected end year. For archived missions, the date marks the end of observations.</p>`
   show('Compare satellites',`<div class="content">
     <label class="addPick"><select aria-label="Add product" id="addPick" ${options?'':'disabled'}>
       <option value="">${options?'Add a satellite or data product':'All products added'}</option>${options}</select>${icon('chevron-down')}</label>
-    ${picks.length ? table : '<p class="fine">Choose two or more products to compare measurements and coverage.</p>'}</div>`,true)
+    ${picks.length ? table : '<p class="fine">Add two satellites to see their measurements and coverage side by side.</p>'}</div>`,true)
   $('#addPick').onchange = e => {
     if (!e.target.value) return
     toggle(compared,e.target.value)
@@ -260,17 +259,17 @@ function comparison() {
 
 function guide() {
   show('Using Orbit Atlas',`<div class="content">
-    <h3>Explore the globe</h3>
-    <p>Hover or focus a satellite to preview it. Click or tap to pin it, then select it again to release. Drag the globe or use the arrow keys to rotate it.</p>
-    <p>Positions are calculated each second from CelesTrak elements with SGP4. Click the coordinates to check the source time. The crosshair follows the satellite. Drag to release. The orbit button hides other satellites.</p>
-    <p>The globe shows up to five other orbital paths. Earth hides markers on its far side. Geostationary heights are compressed. Earth imagery and lighting are illustrative.</p>
-    <p>Use the project buttons for quick searches. Open Filters to combine measurements, sensor types and mission details. A chevron on a measurement switches between products.</p>
-    <h3>Plan a project</h3>
-    <p>Passes estimates when each listed sensor could see a place. Search for a city, enter coordinates or pick a point on the globe. The browser saves your choice until you clear it with the × beside the place.</p>
-    <p>Get data shows formats, delivery estimates and downloads. Find files and centered map links share coordinates rounded to 0.01° with the provider.</p>
-    <p>Compare adds a satellite to the comparison table. Bookmarks and comparisons stay in this browser.</p>
-    <p>Observation cycles describe typical coverage or track repeats. Clouds, viewing angle and scheduling can reduce usable observations. Estimated end years come from WMO OSCAR and can change.</p>
-    <p class="fine">Mission records checked 30 December 2026. Earth textures from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
+    <h3>Find a satellite</h3>
+    <p>For flood maps on cloudy days, open <b>Filters</b>, choose <b>Floods</b> and set the sensor type to <b>Radar</b>.</p>
+    <p>Hover over a satellite or use Tab to preview it. Click, tap or press Enter to pin or unpin it. The arrow beside a sensor switches products.</p>
+    <h3>Follow an orbit</h3>
+    <p>Drag the globe or use the arrow keys to turn it. Select the crosshair to follow a satellite. Drag to stop following it.</p>
+    <p>Select the coordinates to check the orbit data. Positions update every second. The orbit button hides the other satellites.</p>
+    <h3>Find observations</h3>
+    <p>In <b>Passes</b>, search for a city or pick a point on the globe. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
+    <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
+    <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
+    <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
   </div>`)
 }
 function clear() {

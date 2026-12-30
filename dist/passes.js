@@ -1,6 +1,5 @@
-// Observation chances for one place. The caller supplies locate(mission, date),
-// which returns the point below the satellite as { lat, lon, altitude } in
-// degrees and kilometres. Nothing here touches the page.
+// locate(mission, date) gives the point directly below the satellite.
+// Coordinates are in degrees and distances in kilometers.
 const rad = Math.PI / 180
 const earth = 6371.0088
 const minute = 60000
@@ -17,7 +16,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const length = a => Math.hypot(...a)
 
-// atan2 stays exact for short and very long distances.
+// atan2 avoids loss of precision near 0° and 180°.
 export function distance(a, b) {
   const p = vector(a), q = vector(b)
   return earth * Math.atan2(length(cross(p, q)), dot(p, q))
@@ -73,9 +72,8 @@ function closest(m, place, low, high, locate) {
   return (low + high) / 2
 }
 
-// Every closest approach is one chance. A pass counts when the place lies inside
-// a strip. The nearest miss is kept, because a narrow track can stay away for weeks.
-// The search ends early when the orbit data does, and until says where.
+// Test the sensor footprint at each closest approach. Keep the nearest miss
+// for narrow swaths and stop when the orbit record expires.
 export function passes(m, place, locate, { from = new Date(), days = 3, step = 2 } = {}) {
   const start = Number(from), end = start + days * day, wide = step * minute
   const found = []
@@ -113,7 +111,7 @@ export function passes(m, place, locate, { from = new Date(), days = 3, step = 2
 
 export const usable = pass => !pass.unfit
 
-// A geostationary satellite sees a place always or never.
+// A geostationary satellite has a nearly fixed field of view.
 export function fixedView(m, place, locate, date = new Date()) {
   const here = locate(m, date)
   if (!here) return null

@@ -1,6 +1,4 @@
-// Draws the Earth on the graphics chip. The colors follow the same formula as
-// the processor version in globe.js. Returns null when WebGL 2 is missing or
-// would run in slow software, so that globe.js can use its own version.
+// Keep the shader colors in sync with the 2D renderer in globe.js.
 const vertex = `#version 300 es
 void main() {
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0;
@@ -15,7 +13,7 @@ uniform float size;
 out vec4 color;
 const float pi = 3.141592653589793;
 
-// The map's left and right edges meet, so the step across them is not a jump.
+// Wrap the texture gradient at the date line to avoid a visible seam.
 vec2 step2(vec2 d) { return vec2(d.x - round(d.x), d.y) * 0.7; }
 
 void main() {
@@ -93,12 +91,12 @@ export function initEarth(canvas, redraw) {
     return true
   }
   if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 || softwareRenderer(gl) || !start()) {
-    // A canvas that used WebGL cannot change to 2D, so leave a new one.
+    // A canvas can only have one context type. The 2D renderer needs a fresh one.
     canvas.replaceWith(canvas.cloneNode())
     return null
   }
 
-  // The system can take the graphics chip away, for example after sleep.
+  // Rebuild the shader and textures if the browser restores WebGL after sleep.
   canvas.addEventListener('webglcontextlost', e => e.preventDefault())
   canvas.addEventListener('webglcontextrestored', () => { start(); redraw() })
 
