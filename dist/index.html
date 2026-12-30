@@ -7,6 +7,16 @@
   <title>Orbit Atlas · Satellite explorer</title>
   <meta name="description" content="Compare Earth observation satellites, check when they’ll pass over a location and find data from their instruments.">
   <meta name="author" content="Alexander Polle, University of Bremen and Hokkaido University">
+  <link rel="canonical" href="https://orbit-atlas-eo.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://orbit-atlas-eo.pages.dev/">
+  <meta property="og:title" content="Orbit Atlas">
+  <meta property="og:description" content="See where Earth observation satellites are, when they pass over a place and where to get their data.">
+  <meta property="og:image" content="https://orbit-atlas-eo.pages.dev/art/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Orbit Atlas globe with satellites and their orbits">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./logo.svg">
   <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
@@ -33,7 +43,7 @@
           <h1>Satellites <span class="count" id="total"></span></h1>
           <button id="filter" class="outline"><i data-icon="sliders-horizontal"></i>Filters</button>
         </div>
-        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search satellites or countries" aria-label="Search satellites, sensors or countries"><kbd>/</kbd></label>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Satellite or country" aria-label="Search satellites, sensors or countries"><kbd>/</kbd></label>
         <div id="categories" role="group" aria-label="Project area"></div>
         <div id="applied" hidden></div>
       </div>
