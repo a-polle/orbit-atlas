@@ -15,8 +15,8 @@ test('every product says what the user gets and links to it', () => {
 test('data filters find open and fast products', () => {
   const names = filters => select(filters).list.map(m => m.name).sort()
   assert.deepEqual(names({ account: 'None', opens: 'Map software' }), ['Aqua', 'Landsat 7', 'Landsat 9', 'NOAA-21', 'Sentinel-2C'])
-  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Sentinel-5P'])
-  assert.deepEqual(names({ opens: 'Spreadsheet' }), ['Aqua', 'NOAA-21', 'Suomi NPP'])
+  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Sentinel-5P'])
+  assert.deepEqual(names({ opens: 'Spreadsheet' }), ['Aqua', 'NOAA-21', 'Suomi NPP', 'Terra'])
   assert.deepEqual(names({ account: 'None', measures: ['methane'] }), [])
   for (const [key, , choices] of dataFields(productKey)) for (const [value] of choices) assert.ok(names({ [key]: String(value) }).length, key + ' ' + value)
 })
@@ -32,6 +32,8 @@ test('each sister satellite searches its own files', async t => {
   assert.match(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter'), /S1D_IW_SLC/)
   await newest(access.earthcare, place)
   assert.equal(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('productType'), 'ATL_EBD_2A')
+  await newest(access.biomass, place)
+  assert.match(request.mock.calls.at(-1).arguments[0], /BiomassLevel1b\/items\?limit=3&bbox=/)
 })
 
 test('retired satellites are searched in their last months, narrow tracks by area', async t => {

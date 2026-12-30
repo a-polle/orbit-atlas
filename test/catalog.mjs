@@ -15,7 +15,7 @@ test('the country filter lists a joint mission under each partner', () => {
   const names = country => select({country}).list.map(m => m.name)
   assert.deepEqual(names('India'),['NISAR'])
   assert.deepEqual(names('France').sort(),['CALIPSO','SWOT'])
-  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GPM Core','Himawari-9','TRMM'])
+  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GOSAT-GW','GPM Core','Himawari-9','TRMM'])
   assert.ok(names('Europe').includes('EarthCARE') && !names('Europe').includes('NISAR'))
   assert.equal(select({},'india').list[0].id,'nisar')
   assert.deepEqual(select({},'USA').list, select({country:'United States'}).list)
@@ -60,7 +60,7 @@ test('archived mission age stops at the instrument end date', () => {
 test('combine topics and sensor characteristics on the same product', () => {
   const ids = f => select(f).list.map(m => m.id)
   assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p'])
-  assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19'])
+  assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19','meteosat_12'])
   assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar','sentinel_1a','alos'])
   assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_7','landsat_9','nisar','sentinel_2c'])
   assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])

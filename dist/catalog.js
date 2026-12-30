@@ -27,6 +27,7 @@ export const measures = {
   deformation: ['land', 'Ground motion', 'Deformation', 'deformation landslide earthquake subsidence insar'],
   heat: ['land', 'Surface heat', 'Heat', 'temperature urban heat island lst thermal'],
   lights: ['land', 'Night lights', 'Night lights', 'nighttime nightlight cities outages black marble dnb'],
+  storage: ['water', 'Groundwater and ice mass', 'Water storage', 'groundwater aquifer gravity terrestrial water storage mass depletion'],
   flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
   water: ['water', 'Surface water', 'Water extent', 'lakes reservoirs wetlands river extent'],
   level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
@@ -45,7 +46,7 @@ export const measures = {
 const symbols = {
   air:'wind', aerosol:'cloud', sea:'ruler', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
   soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
-  flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
+  storage:'droplets', flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
   storm:'wind', cloud:'cloud', snow:'snowflake', ice:'mountain-snow', seaIce:'waves', height:'mountain'
 }
 export const symbolFor = key => symbols[key] || topics[topic(key)][1]
@@ -61,7 +62,7 @@ const group = values => [...new Set(values)].sort().map(name => [name, name])
 // and French missions count as European too.
 const homes = {
   'United States': ['NASA','NOAA','USGS','JPL','SAO'],
-  Europe: ['ESA','Copernicus','EUMETSAT','CNES'],
+  Europe: ['ESA','Copernicus','EUMETSAT','CNES','GFZ'],
   Japan: ['JAXA','JMA','NIES','MOE'],
   France: ['CNES'],
   India: ['ISRO']

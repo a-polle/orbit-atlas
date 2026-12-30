@@ -173,7 +173,37 @@ const records = {
   earthcare: {
     kind: 'Points', gives: 'Profiles from the ground up to about 40 km that show layers of smoke, dust and thin cloud.',
     format: 'HDF5', opens: python, account: 'Free', hours: 3, arrives: 'Within a few hours', size: '20–100 MB', since: '2024',
-    files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], newest: ['earthcare', 'ATL_EBD_2A']
+    files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], newest: ['maap', 'EarthCAREL2Validated_MAAP', 'enclosure_h5', 'ATL_EBD_2A']
+  },
+  meteosat_12: {
+    kind: 'Image', gives: 'Images of Europe, Africa and the Atlantic every 10 minutes, in 16 visible and infrared channels.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 15 minutes', size: '800 MB for all channels', since: 'September 2024',
+    files: [['Open EUMETSAT archive', 'https://data.eumetsat.int/product/EO:EUM:DAT:0662']], map: () => 'https://view.eumetsat.int/'
+  },
+  'meteosat_12:LSA-509 MTFRPPIXEL': {
+    kind: 'Points', gives: 'Location, time and radiative power of each fire in Europe, Africa and South America, every 10 minutes.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 20 minutes', size: '2 MB', since: 'January 2025',
+    files: [['Open LSA SAF archive', 'https://datalsasaf.lsasvcs.ipma.pt/PRODUCTS/MTG/MTFRPPixel/NATIVE/']]
+  },
+  grace_fo: {
+    kind: 'Map', gives: 'Monthly maps of how much water and ice each region gained or lost, in centimeters of water.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1440, arrives: 'About 2 months', size: 'One file with all months', since: 'April 2002, starting with the first GRACE mission',
+    files: [['Search Earthdata', search('TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4')]]
+  },
+  biomass: {
+    kind: 'Image', gives: 'Radar images of forests in four polarizations. Each file covers about 60 by 140 km.',
+    format: 'GeoTIFF', opens: gis, account: 'Free', hours: 24, arrives: 'About 1 day', size: '110 MB', since: 'November 2025',
+    files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], newest: ['maap', 'BiomassLevel1b', 'enclosure_tiff']
+  },
+  gosat_gw: {
+    kind: 'Map', gives: 'The share of the sea surface covered by ice, along each half orbit.',
+    format: 'NetCDF', opens: python, account: 'Free', since: 'August 2025',
+    files: [['Open G-Portal', 'https://www.gportal.jaxa.jp/?lang=en']]
+  },
+  'gosat_gw:GOSAT-GW_AMSR3_L2_SMC': {
+    kind: 'Map', gives: 'Soil moisture near the surface in percent, along each half orbit.',
+    format: 'NetCDF', opens: python, account: 'Free', since: 'August 2025',
+    files: [['Open G-Portal', 'https://www.gportal.jaxa.jp/?lang=en']]
   },
   tempo: {
     kind: 'Map', gives: 'Hourly maps of nitrogen dioxide in the lower atmosphere from Mexico to southern Canada.',
@@ -189,6 +219,7 @@ export const access = {
   ...records,
   noaa_20: like('noaa_21', { files: recent('noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global') }),
   'noaa_20:VJ146A1_NRT': like('noaa_21:VJ246A1_NRT', { since: 'Past week. Older nights are in VJ146A1.', files: [['Search Earthdata', search('VJ146A1_NRT')]], newest: ['nasa', 'VJ146A1_NRT'] }),
+  terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', since: 'November 2000 to December 2026' }),
   sentinel_2a: like('sentinel_2c', { since: 'July 2015', newest: ['sentinel2', 'sentinel-2a'] }),
   sentinel_2b: like('sentinel_2c', { since: 'July 2017', newest: ['sentinel2', 'sentinel-2b'] }),
   sentinel_1d: like('sentinel_1c', { since: 'April 2026', newest: ['copernicus', 'SENTINEL-1', 'S1D_IW_SLC'] }),
@@ -275,11 +306,11 @@ const sources = {
         ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'], ['max_size', '256']])
     }))
   },
-  async earthcare(p, type) {
-    const query = new URLSearchParams({ productType: type, limit: 3, bbox: around(p) })
-    const { features } = await json('https://catalog.maap.eo.esa.int/catalogue/collections/EarthCAREL2Validated_MAAP/items?' + query)
+  async maap(p, collection, asset, type) {
+    const query = new URLSearchParams({ ...(type && { productType: type }), limit: 3, bbox: around(p) })
+    const { features } = await json('https://catalog.maap.eo.esa.int/catalogue/collections/' + collection + '/items?' + query)
     return features.map(f => {
-      const file = f.assets.enclosure_h5
+      const file = f.assets[asset]
       return { time: f.properties.datetime, size: file?.['file:size'] && megabytes(file['file:size'] / 1e6),
         link: archiveUrl(file?.href, 'maap.eo.esa.int'), preview: archiveUrl(f.assets.thumbnail?.href, 'maap.eo.esa.int') }
     })

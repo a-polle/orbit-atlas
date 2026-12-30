@@ -26,7 +26,7 @@ test('spacecraft still in orbit have recent elements and plausible positions', (
 })
 
 test('estimated longitudes agree with the WMO geostationary slots', () => {
-  for (const [id,longitude] of [['goes_19',-75.2],['himawari_9',140.7]]) {
+  for (const [id,longitude] of [['goes_19',-75.2],['himawari_9',140.7],['meteosat_12',-0.3]]) {
     const p = locate(find(id),when)
     assert.ok(Math.abs(p.lat)<1 && Math.abs(p.lon-longitude)<1, id)
   }

@@ -70,7 +70,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   }
 
   function next(m) {
-    if (!place || m.ended) return ''
+    if (!place || m.ended || m.monthly) return ''
     const result = together(m), { fixed, passes: list, later, until, light } = result
     if (!fixed && !list) return ''
     const pass = list?.find(usable) || later
@@ -116,7 +116,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   }
 
   function rows() {
-    return listed().filter(m => !m.ended).map(m => ({ m, name: nameOf(m), result: together(m) }))
+    return listed().filter(m => !m.ended && !m.monthly).map(m => ({ m, name: nameOf(m), result: together(m) }))
   }
 
   function table(all) {
