@@ -1,4 +1,4 @@
-import { diskAngle, scanAt } from './passes.js'
+import { diskAngle, distance, fullDiskLimit, scanAt, viewZenith } from './passes.js'
 
 // Each row is a cross-track scan at a different time on the rotating Earth.
 export const minutes = 3
@@ -55,19 +55,20 @@ export function diskRim(depth, angle) {
   return {rim, limb:depth >= s ? 0 : Math.atan2(edge.y,edge.x)}
 }
 
-function drawDisk(ctx, frame, point, apex, area, rays) {
+function drawDisk(ctx, frame, point, apex, area, rays, outline) {
   const disk = diskRim(apex.depth,diskAngle(point.altitude))
   if (!disk) return
   const {radius, w, center} = frame
   const dx = apex.x-w/2, dy = apex.y-center
-  ctx.translate(w/2,center)
-  if (Math.hypot(dx,dy) > 0.1) ctx.rotate(Math.atan2(dy,dx))
-  const rim = disk.rim.map(p => ({x:p.x*radius, y:p.y*radius}))
+  const angle = Math.hypot(dx,dy) > 0.1 ? Math.atan2(dy,dx) : 0
+  const c = radius*Math.cos(angle), s = radius*Math.sin(angle)
+  const rim = disk.rim.map(p => ({x:w/2 + c*p.x - s*p.y, y:center + s*p.x + c*p.y}))
   const arc = line(rim)
+  const cap = new Path2D(arc)
+  if (disk.limb) cap.arc(w/2,center,radius,angle+disk.limb,angle-disk.limb,true)
+  if (outline) return drawArea(ctx,frame,outline,point,apex,area,rays,cap,arc)
   if (area) {
-    const cap = new Path2D(arc)
-    if (disk.limb) cap.arc(0,0,radius,disk.limb,-disk.limb,true)
-    const shade = ctx.createRadialGradient(0,0,0,0,0,radius)
+    const shade = ctx.createRadialGradient(w/2,center,0,w/2,center,radius)
     shade.addColorStop(0,'#37efbd12')
     shade.addColorStop(1,'#37efbd38')
     ctx.fillStyle = shade
@@ -75,33 +76,60 @@ function drawDisk(ctx, frame, point, apex, area, rays) {
   }
   if (rays) {
     const inset = Math.floor(rim.length / 4)
-    cone(ctx,{x:Math.hypot(dx,dy),y:0,inFront:apex.inFront},rim.slice(inset,-inset),true)
+    cone(ctx,apex,rim.slice(inset,-inset),true)
   }
   stroke(ctx,arc,'#7fffe2eb',1.6)
 }
 
-// Fill a fixed scan area. The cone spans its two outermost points as seen
-// from the satellite.
-function drawArea(ctx, frame, outline, apex, area, rays) {
-  const points = outline.flatMap(([a,x],i) => {
-    const [b,y] = outline.at(i-1), steps = 8
-    return Array.from({length:steps}, (_,k) => frame.screen(b + (a-b)*k/steps,x === y ? x : y + (x-y)*k/steps))
-  }).filter(p => p.depth >= 0)
+// Close a partially hidden scan along the curved horizon. Joining the last
+// and first visible vertices directly would draw a line across the globe.
+function drawArea(ctx, frame, outline, point, apex, area, rays, cap, arc) {
+  const {w,center,radius,screen} = frame
+  const boundary = outline.flatMap(([lat,lon],i) => {
+    const [a,b] = outline.at(i-1)
+    const steps = Math.ceil(Math.max(Math.abs(lat-a),Math.abs(lon-b)))
+    return Array.from({length:steps}, (_,k) => {
+      const p = {lat:a+(lat-a)*k/steps,lon:b+(lon-b)*k/steps}
+      return {...screen(p.lat,p.lon), ...p}
+    })
+  })
+  const points = boundary.filter(p => p.depth >= 0)
   if (points.length < 3) return
-  const path = line(points)
+  const path = new Path2D()
+  const angle = p => Math.atan2(p.y-center,p.x-w/2)
+  let prev = points.at(-1)
+  path.moveTo(prev.x,prev.y)
+  for (const [i,p] of boundary.entries()) {
+    if (p.depth < 0) continue
+    if (boundary.at(i-1).depth < 0) {
+      const start = angle(prev), end = angle(p)
+      path.arc(w/2,center,radius,start,end,Math.sin(end-start) < 0)
+    }
+    path.lineTo(p.x,p.y)
+    prev = p
+  }
   path.closePath()
+  // Intersect the scan with the same viewing-angle limit as fixedView.
+  ctx.save()
+  ctx.clip(cap)
   if (area) {
     ctx.fillStyle = '#37efbd30'
     ctx.fill(path)
   }
-  if (rays) {
-    const mid = points.reduce((s,p) => ({x:s.x+p.x/points.length,y:s.y+p.y/points.length}),{x:0,y:0})
-    const aim = Math.atan2(mid.y-apex.y,mid.x-apex.x)
-    const turn = p => Math.atan2(Math.sin(Math.atan2(p.y-apex.y,p.x-apex.x)-aim),Math.cos(Math.atan2(p.y-apex.y,p.x-apex.x)-aim))
-    const order = points.toSorted((p,q) => turn(p)-turn(q))
-    cone(ctx,apex,[order[0],mid,order.at(-1)],true)
-  }
   stroke(ctx,path,'#7fffe2eb',1.6)
+  ctx.restore()
+  ctx.save()
+  ctx.clip(path)
+  stroke(ctx,arc,'#7fffe2eb',1.6)
+  ctx.restore()
+  if (!rays || !apex.inFront) return
+  const rim = points.filter(p => viewZenith(distance(point,p),point.altitude) <= fullDiskLimit)
+  if (rim.length < 2) return
+  const mid = rim.reduce((s,p) => ({x:s.x+p.x/rim.length,y:s.y+p.y/rim.length}),{x:0,y:0})
+  const aim = Math.atan2(mid.y-apex.y,mid.x-apex.x)
+  const turn = p => (Math.atan2(p.y-apex.y,p.x-apex.x) - aim + 3*Math.PI) % (2*Math.PI)
+  rim.sort((p,q) => turn(p)-turn(q))
+  cone(ctx,apex,[rim[0],mid,rim.at(-1)],true)
 }
 
 function drawSwath(ctx, frame, track, apex, area, rays) {
@@ -149,8 +177,7 @@ export function coverageLayer(locate) {
     ctx.save()
     ctx.lineCap = 'round'
     ctx.shadowBlur = 0
-    if (m.area) drawArea(ctx,frame,m.area,apex,area,rays)
-    else if (m.geo) drawDisk(ctx,frame,point,apex,area,rays)
+    if (m.geo) drawDisk(ctx,frame,point,apex,area,rays,m.area)
     else {
       if (cache?.mission !== m || Math.abs(now - cache.time) >= 1000) {
         cache = {mission:m, time:now, track:groundTrack(m,now,locate)}
