@@ -181,7 +181,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       <div class="timeline" aria-hidden="true">
         <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
         <div class="line axis"><span></span><div>${days.map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
-        ${all.map(({ m, name, result }) => `<div class="line" data-row="${m.id}"><span>${name}</span><div>${
+        ${all.map(({ m, name, result }) => `<div class="line" data-row="${m.id}"><span title="${name}">${m.shortName || name}</span><div>${
           result.fixed?.visible ? '<i class="always"></i>' : rowNote(m, result) ? `<em>${rowNote(m, result)}</em>` :
           result.passes.map(p => `<i class="tick ${p.unfit ? 'unfit' : ''}" style="left:${share(p.time)}"></i>`).join('')}</div></div>`).join('')}
         <div id="tip" hidden></div>
