@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { passes, fixedView, distance, viewZenith, sunElevation, parsePlace, usable } from '../dist/passes.js'
 import { json2satrec, propagate, eciToGeodetic, gstime } from '../dist/lib/satellite.js'
 import { readFileSync } from 'node:fs'
+import { initPlanner } from '../dist/planner.js'
+import { products } from '../dist/missions.js'
 
 // Real acquisitions from the public archives, with orbit data of 30 December 2026.
 const { elements, observed } = JSON.parse(readFileSync(new URL('./acquisitions.json', import.meta.url)))
@@ -22,6 +24,19 @@ for (const { mission, place, name, from, days, times, tolerance } of observed) {
     })
   })
 }
+
+test('switching from fire to night lights skips the next daylight pass on the same satellite', t => {
+  const when = new Date('2026-12-26T10:00:00Z')
+  t.mock.timers.enable({ apis: ['Date'], now: +when })
+  const [fire, lights] = products.filter(m => m.id === 'noaa_21')
+  const place = { name: 'Nairobi', lat: -1.29, lon: 36.82 }
+  const planner = initPlanner({ locate, epoch: () => when, initialPlace: place })
+  assert.match(planner.next(fire), /26 Dec, 10:/)
+  assert.match(planner.next(lights), /26 Dec, 23:/)
+  assert.match(planner.next(fire), /26 Dec, 10:/)
+  t.mock.timers.tick(3600000)
+  assert.match(planner.next(fire), /26 Dec, 23:/)
+})
 
 test('a radar that looks to the right skips places on the left', () => {
   const orbit = (m, date) => ({ lat: (date - 1e12) / 60000 * 3.6 - 90, lon: 0, altitude: 700 })

@@ -181,6 +181,7 @@ function update() {
 }
 
 function show(title, content, wide = false) {
+  planner.cancel()
   modal.classList.toggle('wide',wide)
   modal.innerHTML = `<div class="between heading"><h2 id="dialogTitle">${title}</h2><button class="square" aria-label="Close" data-action="dismiss">${icon('x')}</button></div>` + content
   if (!modal.open) modal.showModal()
@@ -265,8 +266,8 @@ function guide() {
     <p>The globe shows up to five other orbital paths. Earth hides markers on its far side. Geostationary heights are compressed. Earth imagery and lighting are illustrative.</p>
     <p>Use the project buttons for quick searches. Open Filters to combine measurements, sensor types and mission details. A chevron on a measurement switches between products.</p>
     <h3>Plan a project</h3>
-    <p>Passes shows when each listed satellite sees a place. Search for a city, enter coordinates or pick a point on the globe. The place stays in this browser.</p>
-    <p>Get data lists the file format, the delivery time and download links. It can also search the archives for the newest files over your place.</p>
+    <p>Passes estimates when each listed sensor could see a place. Search for a city, enter coordinates or pick a point on the globe. The browser saves your choice until you clear it with the × beside the place.</p>
+    <p>Get data shows formats, delivery estimates and downloads. Find files and centered map links share coordinates rounded to 0.01° with the provider.</p>
     <p>Compare adds a satellite to the comparison table. Bookmarks and comparisons stay in this browser.</p>
     <p>Observation cycles describe typical coverage or track repeats. Clouds, viewing angle and scheduling can reduce usable observations. Estimated end years come from WMO OSCAR and can change.</p>
     <p class="fine">Mission records checked 30 December 2026. Earth textures from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>

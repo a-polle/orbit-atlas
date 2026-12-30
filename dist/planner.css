@@ -13,7 +13,10 @@
 .where label,.passhead>div{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
 .where label span,.passhead label span{position:relative;display:flex;align-items:center}
 .where select,.passhead select{padding:7px 29px 7px 9px;font-size:.84rem}
-.where .icon,.passhead .icon{position:absolute;right:8px;width:16px;pointer-events:none}
+.where label .icon,.passhead .icon{position:absolute;right:8px;width:16px;pointer-events:none}
+#forget{width:30px;height:28px;vertical-align:middle;color:var(--muted);border-radius:7px}
+#forget:hover{color:white;background:#ffffff0d}
+#forget svg{width:16px}
 .stale{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0!important;font-size:.86rem;color:#ffd6a8!important}
 .timeline{position:relative;margin-top:16px;--name:116px}
 .shades{position:absolute;top:26px;bottom:0;left:var(--name);right:0;border-radius:6px;overflow:hidden;background:#17273a}
@@ -45,6 +48,7 @@
 button:disabled{opacity:.45;cursor:default}
 .picking #space{cursor:crosshair}
 .picking .marker{pointer-events:none!important}
+.picking #details.sheet{display:none}
 .homemark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;color:#ffe08a;filter:drop-shadow(0 1px 3px #000)}
 .homemark svg{width:26px;height:26px;fill:#3b2f0acc}
 @media(max-width:610px){

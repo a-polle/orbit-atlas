@@ -12,24 +12,26 @@ const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt
 function stored() {
   try {
     const p = JSON.parse(localStorage.getItem(memory))
-    return Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? { name: String(p.name), lat: p.lat, lon: p.lon } : null
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return null
+    return { name: String(p.name).replace(/[\r\n]/g, ' '), lat: p.lat, lon: p.lon }
   } catch { return null }
 }
 
-export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh, notify }) {
-  let place = stored(), after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
+export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh, notify, initialPlace = stored() }) {
+  let place = initialPlace, after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
     date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
   const zoneName = () => zone === 'utc' ? 'UTC' : 'your time'
 
-  // One result per mission, place and quarter of an hour. Narrow instruments
-  // can miss a place for days, so the search then continues to 16 days.
+  // Products on the same satellite can need opposite lighting. Recalculate
+  // when the product or orbit changes, or when a predicted pass has elapsed.
   function chances(m) {
-    const key = [m.id, place.lat, place.lon, Math.floor(Date.now() / hour * 4)].join()
-    if (cache.has(key)) return cache.get(key)
-    if (cache.size > 200) cache.clear()
     const from = new Date()
+    const key = [m.id, m.product, +epoch(m), Math.floor(from / hour * 4)].join()
+    const saved = cache.get(key)
+    if (saved && !(saved.passes?.[0]?.time <= from)) return saved
+    if (cache.size > 100) cache.clear()
     let result
     if (m.ended) result = { ended: true }
     else if (m.geo) result = { fixed: fixedView(m, place, locate, from) }
@@ -139,12 +141,12 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
     const old = all.map(({ m }) => epoch(m)).filter(Boolean).sort((a, b) => a - b)[0]
     const age = old ? (start - old) / day : 0
     box.innerHTML = `
-      <div class="between where"><div><h3>${escape(place.name)}</h3><span>${position(place)}</span></div>
+      <div class="between where"><div><h3>${escape(place.name)}<button id="forget" aria-label="Clear place" title="Clear place">${icon('x')}</button></h3>${place.name === position(place) ? '' : '<span>' + position(place) + '</span>'}</div>
         <label>Times in <span><select id="zone"><option value="utc">UTC</option><option value="local" ${zone === 'local' ? 'selected' : ''}>Your time zone</option></select>${icon('chevron-down')}</span></label></div>
       ${age > 7 ? `<p class="stale">${icon('triangle-alert')}The orbit data is ${Math.floor(age)} days old. Pass times can be off by minutes and narrow views can be wrong.</p>` : ''}
       <div class="timeline" aria-hidden="true">
         <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
-        <div class="line axis"><span></span><div>${days.map(t => `<b style="left:${share(t)}">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
+        <div class="line axis"><span></span><div>${days.map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
         ${all.map(({ m, result }) => `<div class="line" data-row="${m.id}"><span>${m.name}</span><div>${
           result.fixed?.visible ? '<i class="always"></i>' : rowNote(m, result) ? `<em>${rowNote(m, result)}</em>` :
           result.passes.map(p => `<i class="tick ${p.unfit ? 'unfit' : ''}" style="left:${share(p.time)}"></i>`).join('')}</div></div>`).join('')}
@@ -159,8 +161,17 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
         </tbody></table></div>` : '<p>No passes to list for this selection.</p>'}
       ${notes.length ? `<details><summary>Sensors with special pointing</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
       <p class="fine">A pass means the place lies inside the sensor’s view. Clouds, planned pauses and pointing can still prevent an observation. View angle is measured from straight up at the place. A sun below 20° is marked low, because many products leave out such scenes.${old ? ' Oldest orbit data: ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''} Times and view edges get less certain further ahead.</p>`
-    box.querySelector('#zone').onchange = e => { zone = e.target.value; results(); refresh() }
-    box.querySelector('#only').onchange = e => { only = e.target.value; results() }
+    box.querySelector('#forget').onclick = () => {
+      place = null
+      only = ''
+      cache.clear()
+      try { localStorage.removeItem(memory) } catch { notify('Browser storage unavailable') }
+      refresh()
+      results()
+      modal.querySelector('.placeform input').focus()
+    }
+    box.querySelector('#zone').onchange = e => { zone = e.target.value; results(); refresh(); box.querySelector('#zone').focus() }
+    box.querySelector('#only').onchange = e => { only = e.target.value; results(); box.querySelector('#only').focus() }
     box.querySelector('#csv').onclick = () => save(file('.csv'), 'text/csv', csv(list))
     box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
     hover(box.querySelector('.timeline'), all, start, end)
@@ -190,6 +201,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
   }
 
   function choose(p) {
+    cache.clear()
     place = { name: p.name || position(p), lat: p.lat, lon: p.lon }
     try { localStorage.setItem(memory, JSON.stringify(place)) }
     catch { notify('Storage unavailable. The place lasts until reload.') }
@@ -232,6 +244,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
   }
 
   function open(done = null) {
+    cancel()
     after = done
     show('Passes over a place', `<div class="content planner">
       <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City or coordinates" aria-label="City or coordinates" autocomplete="off"></label>
@@ -243,6 +256,10 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
     input.oninput = () => suggest(input, found)
     input.onkeydown = e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); found.querySelector('button')?.focus() }
+    }
+    found.onkeydown = e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); e.target.nextElementSibling?.focus() }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (e.target.previousElementSibling || input).focus() }
     }
     modal.querySelector('.placeform').onsubmit = async e => {
       e.preventDefault()
@@ -257,9 +274,21 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, refresh,
     }
     const here = modal.querySelector('#here')
     here.hidden = !navigator.geolocation || !isSecureContext
-    here.onclick = () => navigator.geolocation.getCurrentPosition(
-      ({ coords }) => { choose({ name: 'My location', lat: coords.latitude, lon: coords.longitude }); finish() },
-      () => notify('Your location is not available. Search for a city instead.'), { timeout: 10000 })
+    here.onclick = () => {
+      const previous = place
+      here.disabled = true
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        here.disabled = false
+        if (!modal.open || !here.isConnected || place !== previous) return
+        choose({ name: 'My location', lat: coords.latitude, lon: coords.longitude })
+        finish()
+      }, () => {
+        here.disabled = false
+        if (!modal.open || !here.isConnected || place !== previous) return
+        found.innerHTML = '<p>Location unavailable. Search for a city or enter coordinates.</p>'
+        found.hidden = false
+      }, { timeout: 10000 })
+    }
     results()
   }
 
