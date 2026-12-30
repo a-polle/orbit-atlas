@@ -89,6 +89,8 @@ test('sister satellites share a row and keep their own records', () => {
   assert.deepEqual(sisters(groups.get('Landsat 8/9').find(m => m.sensor === 'TIRS'),groups.get('Landsat 8/9')).map(m => m.sensor), ['TIRS-2','TIRS'])
   assert.equal(select({},'sentinel-2a').list[0].id, 'sentinel_2a')
   assert.equal(select({},'sentinel-2').list[0].id, 'sentinel_2c')
+  for (const text of ['sentinel 2','sentinel-2','Sentinel2']) assert.equal(select({},text).list.length, 1)
+  assert.equal(select({},'landsat 8').list.length, 1)
   const one = select({},'',new Set(['sentinel_2a']))
   assert.equal(rowName(one.groups.get('Sentinel-2A/B/C')), 'Sentinel-2A')
   const picked = select({},'',null,new Map([['Sentinel-2A/B/C','sentinel_2a']]))

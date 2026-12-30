@@ -16,7 +16,8 @@ h3{font-size:1.05rem;font-weight:600}
 [hidden]{display:none!important}
 #sky{position:absolute;width:100%;height:100%;pointer-events:none;z-index:-3;background:radial-gradient(ellipse at 51% 51%,#102546 0,#081326 34%,transparent 68%),linear-gradient(155deg,#070b14,#03060c 75%)}
 header,.brand,nav,.utils,.between,.actions,.payload,.row,.search,#categories,#controls{display:flex;align-items:center}
-header{height:var(--header);padding:0 var(--gap);gap:clamp(32px,5vw,100px);border-bottom:1px solid var(--line);background:#070b12f7}
+/* Stays above the globe when it is enlarged. */
+header{position:relative;z-index:2;height:var(--header);padding:0 var(--gap);gap:clamp(32px,5vw,100px);border-bottom:1px solid var(--line);background:#070b12f7}
 .brand{font-size:1.32rem;letter-spacing:-.055em;font-weight:670;gap:10px;white-space:nowrap}
 .brand img{width:39px}
 nav{height:100%;gap:clamp(24px,2.5vw,52px)}
@@ -25,7 +26,7 @@ nav [aria-current],.applied,#orbits[aria-pressed=true],button[data-pick][aria-pr
 nav [aria-current]:after{content:"";position:absolute;background:currentColor;bottom:-1px;left:0;right:0;height:2px;box-shadow:0 -3px 15px #56cfff42}
 .utils{margin-left:auto;color:var(--muted);gap:20px}
 time{font-size:.875rem;font-variant-numeric:tabular-nums;letter-spacing:.04em;padding-right:20px;border-right:1px solid var(--border)}
-#help{height:36px;width:28px}
+#help{height:36px;width:36px}
 #help svg{width:21px;height:21px}
 main{position:relative;height:calc(100dvh - var(--header));display:grid;grid-template-columns:var(--left) 1fr var(--right);padding:var(--gap);align-items:center}
 .panel,dialog,#controls,#notice{background:var(--panel);border:1px solid var(--border);box-shadow:0 16px 56px #0004,0 4px 14px #0001;border-radius:18px}
@@ -40,6 +41,7 @@ nav .count{color:var(--bright);background:#163141;min-width:19px;height:19px}
 #filter{font-size:.84rem;color:#cfdae8;min-height:33px;padding:0 10px}
 #filter.applied{color:var(--bright);border-color:currentColor}
 #filter svg,.chip svg,#categories svg{width:16px;height:16px}
+.lead{margin:7px 0 -6px;color:var(--muted);font-size:.8125rem;line-height:1.4}
 .search{border:1px solid var(--border);border-radius:10px;background:#060c15ad;margin:18px 0 13px;gap:10px;padding:0 11px;color:#8495aa}
 .search:focus-within{border-color:var(--bright)}
 .search input{border:none;background:transparent;outline:none;font-size:.875rem;width:100%;min-width:0;height:42px}
@@ -147,7 +149,7 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #controls{padding:4px;gap:2px;border-radius:13px;background:#0d1623ed}
 #controls button{width:40px;height:37px;color:#d7e1f1;border-radius:8px}
 #controls em{height:19px;border-left:1px solid var(--border);margin:0 4px}
-#about{bottom:13px;color:#8d9db1;font-size:.78rem;gap:6px;white-space:nowrap}
+#about{bottom:9px;padding:4px 9px;border-radius:7px;background:#080e18c9;color:#8d9db1;font-size:.78rem;gap:6px;white-space:nowrap}
 #about svg{width:14px;height:14px}
 .expanded #stage{left:0;right:0}
 .expanded .panel{display:none}
@@ -386,7 +388,7 @@ input[type=checkbox]{accent-color:var(--bright)}
 }
 @media(max-width:930px){
   #about{font-size:.75rem;bottom:6px;gap:7px}
-  #categories button{min-height:31px}
+  #categories button{min-height:36px}
 }
 @media(min-width:800px){
   .measures{grid-template-columns:repeat(5, minmax(0,1fr))}
@@ -429,6 +431,7 @@ input[type=checkbox]{accent-color:var(--bright)}
   #stage:has(~#details.sheet .family) #controls button{height:27px}
 }
 @media(max-height:715px) and (max-width:930px){
+  .lead{display:none}
   #categories button{min-height:27px}
   .top{padding:7px 12px}
 }

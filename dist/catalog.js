@@ -3,7 +3,7 @@ import { dataFields } from './access.js'
 
 // Labels appear on the map and cards. Search also matches common synonyms.
 export const topics = {
-  gas:     ['GHG', 'cloud', '#6ee3bc'],
+  gas:     ['CO₂/CH₄', 'cloud', '#6ee3bc'],
   fire:    ['Fire', 'flame', '#ff9d66'],
   land:    ['Land', 'sprout', '#bedf80'],
   water:   ['Water', 'waves', '#79baff'],
@@ -88,14 +88,16 @@ export const fields = [
 ]
 
 const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_]/g,' ')
-const words = key => [topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
+// A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
+const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
+const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const index = new Map(products.map(m => [
-  m, normalize([m.name, m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
+  m, normalize([m.name, m.name.replace(/[- ]/g,''), m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
 ]))
 
 export function matchingMeasure(m, filters, query) {
-  const terms = normalize(query).trim().split(/\s+/)
+  const terms = split(query)
   return m.measures.find(key => filters.measures?.includes(key))
     || m.measures.find(key => terms.some(word => word && normalize(words(key)).includes(word)))
     || m.measures[0]
@@ -106,7 +108,7 @@ export function matches(m, f, query) {
   if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
     : !keys.some(key => m.measures.includes(key)))) return false
   const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
-  return text.split(/\s+/).every(term => index.get(m).includes(term))
+  return split(text).every(term => index.get(m).includes(term))
     && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 

@@ -3,6 +3,7 @@ import { color } from './catalog.js'
 import { initEarth } from './earth-gl.js'
 import { coverageLayer, minutes, pathHours } from './coverage.js'
 import { swath } from './missions.js'
+import { sunPoint } from './passes.js'
 
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
@@ -55,6 +56,13 @@ function stars(canvas) {
   }
 }
 
+// Direction to the Sun as seen on the globe: right, up and toward the viewer.
+export function sunlight(lon, lat, date = new Date()) {
+  const sun = sunPoint(date), dx = (sun.lon - lon) * rad
+  const s = Math.sin(sun.lat * rad), c = Math.cos(sun.lat * rad), sy = Math.sin(lat * rad), cy = Math.cos(lat * rad)
+  return [c * Math.sin(dx), s * cy - c * sy * Math.cos(dx), s * sy + c * cy * Math.cos(dx)]
+}
+
 export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const stage = document.querySelector('#stage')
   const space = document.querySelector('#space')
@@ -72,7 +80,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     if (!maps.land) return
     const limit = gpu ? 2700 : fast ? 420 : 1350
     const n = Math.max(1, Math.round(Math.min(size * Math.max(1.25, devicePixelRatio), limit)))
-    if (gpu) return gpu.draw(lon, lat, n)
+    const sun = sunlight(lon, lat)
+    if (gpu) return gpu.draw(lon, lat, n, sun)
     const { land, clouds, night } = maps
     if (earth.width !== n) earth.width = earth.height = n
     const ctx = earth.getContext('2d')
@@ -88,9 +97,9 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         const u = (Math.floor(offset + Math.atan2(x, z * cy - y * sy) * width / tau)) & (width - 1)
         const v = Math.min(height - 1, Math.floor(height * (0.5 - Math.asin(y * cy + z * sy) / Math.PI)))
         const p = (v * width + u) * 4, k = (j * n + i) * 4
-        const light = -0.84 * x + 0.42 * y + 0.34 * z
-        const dusk = saturate((light + 0.15) * 2.4)
-        const day = (0.29 + 0.73 * Math.sqrt(Math.max(0, light))) * dusk
+        const light = sun[0] * x + sun[1] * y + sun[2] * z
+        const dusk = saturate((light + 0.1) * 5)
+        const day = 0.17 + (0.17 + 0.68 * Math.sqrt(Math.max(0, light))) * dusk
         const haze = (1 - z) ** 3 * (0.24 + 0.76 * dusk)
         const rim = (1 - z) ** 10 * (0.45 + 0.55 * dusk)
         const cloud = saturate((clouds[p] - 12) * 0.0051)
@@ -352,6 +361,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     })
   }
   setInterval(refresh,3600000)
+  // Keep day and night on the globe up to date.
+  setInterval(() => schedule(),60000)
   document.addEventListener('visibilitychange', () => { tick(); refresh() })
   refresh()
 
