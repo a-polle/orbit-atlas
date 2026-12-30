@@ -1,6 +1,8 @@
 import { locate, trajectory, freshness, epoch, refreshOrbits } from './orbits.js'
 import { color } from './catalog.js'
 import { initEarth } from './earth-gl.js'
+import { coverageLayer, minutes } from './coverage.js'
+import { swath } from './missions.js'
 
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
@@ -111,6 +113,17 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
 
   const readout = document.querySelector('#about')
   const fix = document.querySelector('#fix')
+  const viewArea = document.querySelector('#viewArea')
+  const footprint = document.querySelector('#footprint')
+  const cone = document.querySelector('#cone')
+  const coverage = coverageLayer(locate)
+  const enabled = button => button.getAttribute('aria-pressed') === 'true'
+  for (const button of [footprint,cone]) {
+    button.onclick = () => {
+      button.setAttribute('aria-pressed',!enabled(button))
+      tracks()
+    }
+  }
   const samples = new Map()
   let flyId, delay, follow = false, lastFollow = 0
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -205,7 +218,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
       node.style.left = q.x + 'px'
       node.style.top = q.y + 'px'
       node.classList.toggle('flip', q.x > w - 155)
-      node.classList.toggle('below', q.y < 65)
+      node.classList.toggle('below', q.y < 108 || (m === active && q.y > frame.center+30 && q.y < h-120))
       node.classList.toggle('current',m === active)
       node.setAttribute('aria-pressed',m === active && locked)
       const symbol = locked && m === active ? 'pin' : 'satellite'
@@ -214,8 +227,10 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         node.dataset.symbol = symbol
       }
     }
+    viewArea.hidden = !selectedPoint
     if (selectedPoint) {
       drawLine(ctx,active,frame,now)
+      coverage(ctx,frame,active,now,selectedPoint,selected,enabled(footprint),enabled(cone))
       const ground = screen(selectedPoint.lat,selectedPoint.lon)
       if (ground.visible && selected.visible) {
         ctx.shadowBlur = 0
@@ -257,16 +272,31 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   }
 
   function bringIntoView(center = false) {
-    const p = locate(active)
+    const now = new Date(), p = locate(active,now)
     if (!p) return
     const frame = camera()
     const pos = frame.screen(p.lat,p.lon,p.altitude)
-    if (!center && pos.visible && pos.depth > 0.55 && pos.x > 30 && pos.x < frame.w - 35 && pos.y < frame.h - 110 && pos.y > 40) return
+    // Keep the marker under the pointer while the user is selecting it.
+    if (!center && nodes.get(active.id)?.matches(':hover, :focus-visible')) return
+    const inView = pos.visible && pos.depth > 0.55 && pos.x > 30 && pos.x < frame.w - 35 && pos.y < frame.h - 110 && pos.y > 65
+    let target = p, offset = 0
+    if (!center) {
+      if (inView && (!enabled(cone) || (active.geo && pos.depth < 0.94))) return
+      offset = (active.geo ? 36 : 13) / Math.max(1,zoom)
+      if (!active.geo) {
+        // Look along the track so the scan and the spacecraft appear apart.
+        // Either direction works. Prefer the one closer to the equator.
+        const step = 9 * 60000 / Math.max(1,zoom)
+        const sides = [-step,step].map(dt => locate(active,new Date(+now + dt))).filter(Boolean)
+        const depths = sides.map(side => frame.screen(side.lat,side.lon).depth)
+        if (inView && depths.length === 2 && Math.abs(depths[0] - depths[1]) > 0.4) return
+        target = sides.sort((a,b) => Math.abs(a.lat) - Math.abs(b.lat))[0] || p
+      }
+    }
     const startLon = lon, startLat = lat, start = performance.now()
-    const diff = ((p.lon - lon) % 360 + 540) % 360 - 180
-    const targetLat = clamp(p.lat - (center ? 0 : 9),-86,86)
-    // Leave space beside the selected marker for its label.
-    const shift = center ? 0 : (diff < 0 ? 18 : -18)
+    const diff = ((target.lon - lon) % 360 + 540) % 360 - 180
+    const targetLat = clamp(target.lat - (!center && active.geo ? 10 : 0),-86,86)
+    const shift = diff < 0 ? offset : -offset
     const animate = tick => {
       const t = reducedMotion.matches ? 1 : clamp((tick-start)/480,0,1)
       const s = t*t*(3-2*t)
@@ -385,6 +415,11 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const changed = current?.id !== active?.id
     if (changed) stopFollow()
     active = current
+    if (current && !current.ended) {
+      footprint.querySelector('span').textContent = current.geo ? 'Disk view' : 'Swath · ' + swath(current)
+      footprint.title = current.geo ? 'Estimated viewing area for ' + current.sensor :
+        'Estimated coverage for ' + current.sensor + ' from ' + minutes + ' minutes ago to ' + minutes + ' minutes ahead'
+    }
     locked = pinned
     if (list !== missions) {
       missions = list

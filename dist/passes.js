@@ -47,6 +47,29 @@ export function sunElevation(place, date) {
 // a mission only lists strips when it does not.
 export const strips = m => m.strips || [[-m.swath / 2, m.swath / 2]]
 
+// Invert viewZenith to draw the same boundary the pass planner uses.
+export function diskAngle(altitude) {
+  const limit = fullDiskLimit * rad
+  return limit - Math.asin(earth / (earth + altitude) * Math.sin(limit))
+}
+
+// Follow a great circle perpendicular to the direction of flight. The
+// cross product points right even on a southbound pass or near a pole.
+export function scanAt(m, here, next) {
+  const base = vector(here), right = cross(vector(next), base)
+  const norm = length(right)
+  if (norm < 1e-12) return []
+  function point(km) {
+    const along = Math.cos(km / earth), across = Math.sin(km / earth) / norm
+    const [x,y,z] = base.map((v,i) => v * along + right[i] * across)
+    return {lat:Math.atan2(z,Math.hypot(x,y)) / rad, lon:Math.atan2(y,x) / rad}
+  }
+  return strips(m).map(([a,b]) => {
+    const count = Math.ceil((b - a) / 120)
+    return Array.from({length:count + 1}, (_,i) => point(a + (b - a) * i / count))
+  })
+}
+
 const gap = (offset, m) => Math.min(...strips(m).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
 const reach = m => Math.max(...strips(m).flat().map(Math.abs))
 

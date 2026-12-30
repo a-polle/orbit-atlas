@@ -122,6 +122,12 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .marker.current span,.marker:focus-visible span,.marker:hover span{display:flex}
 .marker.flip span{left:auto;right:13px}
 .marker.below span{bottom:auto;top:32px}
+#viewArea{position:absolute;z-index:2;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:22px;border:1px solid var(--border);background:#0b1421ef;box-shadow:0 4px 16px #0003;white-space:nowrap}
+#viewArea button{height:36px;padding:0 14px;font-size:.82rem;gap:7px;color:var(--muted);border-radius:21px}
+#viewArea button[aria-pressed=true]{color:#91f3d8}
+#viewArea button:hover{color:white}
+#viewArea .icon{width:17px;height:17px}
+#cone:before{content:"";height:16px;border-left:1px solid var(--border);margin:0 6px 0 -14px}
 #controls,#about{position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:2}
 #controls{padding:4px;gap:2px;border-radius:13px;background:#0d1623ed}
 #controls button{width:40px;height:37px;color:#d7e1f1;border-radius:8px}
@@ -221,6 +227,9 @@ td a{font-size:.82rem}
   .metrics,.dates{padding:14px 0;row-gap:11px}
   .payload{margin:13px 0}
   #controls{left:auto;right:10px;bottom:12px;transform:none;flex-direction:column}
+  #viewArea{top:7px;left:10px;transform:none;background:#09121ee0}
+  #viewArea button{height:32px;padding:0 10px;font-size:.75rem;gap:5px}
+  #cone:before{margin:0 4px 0 -10px}
   #controls em{display:none}
   #controls button{width:33px;height:33px}
   #about{left:12px;transform:none;bottom:9px;background:#080e18c9;padding:4px 7px;border-radius:6px}
@@ -264,6 +273,16 @@ td a{font-size:.82rem}
 @media(max-width:930px){
   #details.sheet,.expanded #details.sheet{display:block;background:#0c121d}
   .hero .sentinel_5p{object-position:50% 15%}
+}
+@media(max-width:930px) and (min-height:550px){
+  body:not(.expanded,.picking) main:has(#details.sheet){--map:clamp(202px,100% - 480px,48%)}
+  body:not(.expanded,.picking) #stage:has(~#details.sheet){height:var(--map);min-height:0}
+  body:not(.expanded,.picking) #catalog:has(~#details.sheet){visibility:hidden}
+  body:not(.expanded,.picking) #details.sheet{position:absolute;top:var(--map);max-height:none;box-shadow:0 -12px 36px #0003}
+  .sheet .hero{height:clamp(110px,15dvh,137px)}
+  .sheet .payload{margin:9px 0}
+  .sheet .metrics,.sheet .dates{padding:10px 0;row-gap:8px}
+  .sheet .body{padding:4px 18px 12px}
 }
 .hero .sentinel_5p{object-position:50% 12%}
 .marker.current span{pointer-events:auto}
@@ -372,9 +391,11 @@ input[type=checkbox]{accent-color:var(--bright)}
   #about{font-size:.74rem}
   #about svg,#categories [data-type=weather] svg{display:none}
 }
-@media(max-height:715px) and (max-width:930px){
+@media(max-height:810px) and (max-width:930px){
   #controls{bottom:7px}
   #controls button{height:27px}
+}
+@media(max-height:715px) and (max-width:930px){
   #categories button{min-height:27px}
   .top{padding:7px 12px}
 }

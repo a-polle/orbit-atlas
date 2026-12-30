@@ -6,6 +6,8 @@ import { initPlanner } from './planner.js'
 import { initData } from './dataview.js'
 import { epoch, locate, freshness } from './orbits.js'
 import { gpLink } from './orbit-data.js'
+import { minutes } from './coverage.js'
+import { fullDiskLimit } from './passes.js'
 
 const $ = selector => document.querySelector(selector)
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./lib/icons.svg#' + name + '"/></svg>'
@@ -222,11 +224,14 @@ function orbitInfo() {
   const explain = m.ended ? 'Only archived observations are available for this mission.' :
     !point ? 'No recent orbit data is available. The globe hides positions based on records older than 14 days.' :
     'The marker shows the satellite’s estimated position. The dotted line points to the ground directly below it. Select the crosshair to follow the satellite.'
+  const area = m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
+    : `The bright line marks the estimated scan now. The shaded strip shows where ${m.sensor} could look from ${minutes} minutes ago to ${minutes} minutes ahead. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>
+    ${point ? `<p>${area} The cone illustrates the viewing direction. Actual observations depend on pointing, lighting and schedules.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. The lighting and clouds are for illustration.</p>
-    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link('./lib/satellite.txt','Satellite.js license')}</div>
+    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
 
@@ -265,7 +270,7 @@ function guide() {
     <p>Hover over a satellite or use Tab to preview it. Click, tap or press Enter to pin or unpin it. The arrow beside a sensor switches products.</p>
     <h3>Follow an orbit</h3>
     <p>Drag the globe or use the arrow keys to turn it. Select the crosshair to follow a satellite. Drag to stop following it.</p>
-    <p>Select the coordinates to check the orbit data. Positions update every second. The orbit button hides the other satellites.</p>
+    <p>Use the buttons above Earth to show or hide the sensor’s coverage and viewing cone. Select the coordinates below Earth to see how the atlas estimates both. Positions update every second.</p>
     <h3>Find observations</h3>
     <p>In <b>Passes</b>, search for a city or pick a point on the globe. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
@@ -308,7 +313,7 @@ modal.onclick = e => {
 }
 document.addEventListener('click',e => {
   const action = e.target.closest('[data-action]')?.dataset.action
-  if (mobile.matches && pinned && !modal.open && !e.target.closest('#details, #modal, .row, .marker') && !action) pin(active)
+  if (mobile.matches && pinned && !modal.open && !e.target.closest('#details, #modal, #viewArea, #controls button:not(#expand), .row, .marker') && !action) pin(active)
   if (!action || e.target.closest('.row')) return
   if (action === 'dismiss') modal.close()
   if (action === 'clear') { if (!saved.size || e.target.closest('.empty')) savedOnly = false; clear() }

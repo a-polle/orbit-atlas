@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { missions, products } from '../dist/missions.js'
+import { diskAngle, distance, fullDiskLimit, scanAt, strips, viewZenith } from '../dist/passes.js'
+import { diskRim, groundTrack, minutes } from '../dist/coverage.js'
+import { epoch, locate } from '../dist/orbits.js'
+import seed from '../dist/elements.json' with {type:'json'}
+
+const when = new Date(seed.checked)
+const find = id => missions.find(m => m.id === id)
+const close = (x,y) => assert.ok(Math.abs(x-y) < 1e-6, x + ' vs ' + y)
+
+test('swath edges follow each product along the ground track', () => {
+  for (const m of products.filter(m => !m.ended && !m.geo)) {
+    const rows = groundTrack(m,when,locate)
+    assert.equal(rows[0].seconds,-60*minutes)
+    assert.equal(rows.at(-1).seconds,60*minutes)
+    for (const {seconds,scans} of rows) {
+      const p = locate(m,new Date(+when + seconds*1000))
+      assert.equal(scans.length,strips(m).length)
+      for (const [i,[a,b]] of strips(m).entries()) {
+        const start = scans[i][0], end = scans[i].at(-1)
+        close(distance(p,start),Math.abs(a))
+        close(distance(p,end),Math.abs(b))
+        close(distance(start,end),b-a)
+      }
+    }
+  }
+})
+
+test('Sentinel-1 points right on both legs and crosses the date line', () => {
+  const here = {lat:0,lon:179}
+  const scan = lat => scanAt(find('sentinel_1c'),here,{lat,lon:179})[0]
+  assert.ok(scan(1).every(p => p.lon < -170))
+  assert.ok(scan(-1).every(p => p.lon > 170 && p.lon < 179))
+})
+
+test('the two SWOT strips remain separate and Sentinel-3 reaches farther right', () => {
+  const here = {lat:89.95,lon:0}, next = {lat:89.96,lon:0}
+  const [left,right] = scanAt(find('swot'),here,next)
+  close(distance(left.at(-1),right[0]),20)
+  const [camera] = scanAt(find('sentinel_3b'),here,next)
+  assert.ok(camera[0].lon < 0 && camera.at(-1).lon > 0)
+  close(distance(here,camera[0]),327)
+  close(distance(here,camera.at(-1)),947)
+})
+
+test('geostationary coverage uses the pass limit and clips to the visible hemisphere', () => {
+  for (const m of missions.filter(m => m.geo)) {
+    const {altitude} = locate(m,when)
+    const angle = diskAngle(altitude)
+    const edge = distance({lat:0,lon:0},{lat:0,lon:angle * 180/Math.PI})
+    close(viewZenith(edge,altitude),fullDiskLimit)
+    assert.equal(diskRim(-1,angle),null)
+    assert.equal(diskRim(1,angle).limb,0)
+    for (const depth of [-0.7,0,0.8]) {
+      const {rim,limb} = diskRim(depth,angle)
+      assert.ok(limb > 0 && limb < Math.PI)
+      close(Math.hypot(rim[0].x,rim[0].y),1)
+      close(Math.hypot(rim.at(-1).x,rim.at(-1).y),1)
+      assert.ok(rim.every(({x,y}) => Math.hypot(x,y) < 1 + 1e-10))
+    }
+  }
+})
+
+test('an archive or expired orbit produces no coverage', () => {
+  const m = find('noaa_21')
+  assert.deepEqual(groundTrack(find('snpp'),when,locate),[])
+  assert.deepEqual(groundTrack(m,new Date(+epoch(m) + 15*86400000),locate),[])
+})
