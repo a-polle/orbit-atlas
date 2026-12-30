@@ -105,3 +105,7 @@ The user timer in `ops/` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, wit
 `ops/cloudflare.sh release` uploads the files committed on `main` to https://orbit-atlas-eo.pages.dev. `stage` prepares and checks a copy without uploading it. The timer `ops/orbit-atlas-public.timer` runs on hw, uploads fresh orbit records twice a day with the files of the last release and catches up after the laptop wakes. The security headers are in `dist/_headers`. Add the address of any new archive to `connect-src` there.
 
 If the shared file is more than 24 hours old, the browser can request fresh records directly from CelesTrak. It sends only public group names and catalog numbers. Each browser limits requests to one attempt per site every 12 hours and keeps the last valid records if a request fails.
+
+## License
+
+The code is available under the [MIT License](LICENSE). Pictures, maps, fonts, libraries and data from other sources keep their own terms. The [credits](CREDITS.md) name their sources.
