@@ -128,7 +128,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const footprint = document.querySelector('#footprint')
   const cone = document.querySelector('#cone')
   const past = document.querySelector('#past')
-  past.title = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC. Turn on the swath to shade what the sensor could see`
+  const pastTitle = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC`
   const coverage = coverageLayer(locate)
   const enabled = button => button.getAttribute('aria-pressed') === 'true'
   for (const button of [footprint,cone,past]) {
@@ -448,6 +448,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const changed = current?.id !== active?.id
     if (changed) stopFollow()
     active = current
+    past.title = current?.ended || current?.monthly ? pastTitle : pastTitle + '. Turn on the swath to shade what the sensor could see'
     if (current && !current.ended) {
       footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
       footprint.title = current.pointing ? 'How far ' + current.sensor + ' can aim on either side of the track' :

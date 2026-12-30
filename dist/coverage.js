@@ -1,4 +1,4 @@
-import { diskAngle, distance, fullDiskLimit, scanAt, sunElevation, viewZenith, wrongLight } from './passes.js'
+import { diskAngle, distance, fullDiskLimit, scanAt, strips, viewZenith } from './passes.js'
 
 // Each row is a cross-track scan at a different time on the rotating Earth.
 export const minutes = 3
@@ -22,7 +22,7 @@ export function pastPath(m, now, locate) {
   const end = Math.floor(now / 60000) * 60000, points = []
   for (let i = pathHours * 60; i >= 0; i--) {
     const point = locate(m, new Date(end - i * 60000))
-    if (point) points.push({ lat: point.lat, lon: point.lon, time: end - i * 60000 })
+    if (point) points.push({ ...point, time: end - i * 60000 })
   }
   return points
 }
@@ -31,37 +31,35 @@ export function pastPath(m, now, locate) {
 // the sensor. A point every 500 km is enough to follow the curve of Earth.
 export function pastSwath(m, points, locate) {
   return points.map(p => {
-    const date = new Date(p.time), here = locate(m,date), next = locate(m,new Date(p.time + 1000))
-    if (!here || !next || wrongLight(m,sunElevation(here,date))) return { time: p.time, scans: [] }
-    return { time: p.time, scans: scanAt(m,here,next).map(scan => scan.filter((_,i) => i % 4 === 0 || i === scan.length - 1)) }
+    const next = locate(m,new Date(p.time + 1000))
+    const scans = next ? scanAt(m,p,next,{date:new Date(p.time),spacing:480}) : []
+    return { time: p.time, scans }
   })
 }
 
 // Wide swaths are drawn to scale. Narrow ones get a minimum width, because
 // 10 km is less than a pixel on the globe.
 const thinnest = 6
-function drawPastSwath(ctx, frame, rows, now) {
+function drawPastSwath(ctx, frame, m, rows, now) {
   // Very wide swaths overlap all over the globe, so each one is fainter.
-  const first = rows.find(row => row.scans.length)?.scans[0]
-  if (!first) return
-  const shade = distance(first[0],first.at(-1)) > 900 ? 0.09 : 0.24
+  const widths = strips(m).map(([a,b]) => b - a)
+  const shade = Math.max(...widths) > 900 ? 0.09 : 0.24
   const steps = 12, span = pathHours * 3600000 / steps, start = now - pathHours * 3600000
   const bands = Array.from({length:steps}, () => ({ wide: new Path2D(), thin: new Path2D() }))
-  const seen = rows.map(row => ({ time: row.time, scans: row.scans.map(scan => ({
-    points: scan.map(p => frame.screen(p.lat,p.lon)).filter(p => p.depth >= 0),
-    thin: distance(scan[0],scan.at(-1)) / 6371 * frame.radius < thinnest
-  })) }))
+  const seen = rows.map(row => ({ time: row.time, scans: row.scans.map(scan =>
+    scan.map(p => frame.screen(p.lat,p.lon)).filter(p => p.depth >= 0)
+  ) }))
+  const middle = points => [(points[0].x + points.at(-1).x) / 2, (points[0].y + points.at(-1).y) / 2]
   for (let j = 1; j < seen.length; j++) {
     const before = seen[j-1], row = seen[j]
     if (row.time - before.time > 60000) continue
     const band = bands[Math.min(steps - 1,Math.max(0,Math.floor((row.time - start) / span)))]
-    for (const [i,{points,thin}] of row.scans.entries()) {
-      const last = before.scans[i]?.points
+    for (const [i,points] of row.scans.entries()) {
+      const last = before.scans[i]
       if (!last?.length || !points.length) continue
-      if (thin) {
-        const from = last[last.length >> 1], to = points[points.length >> 1]
-        band.thin.moveTo(from.x,from.y)
-        band.thin.lineTo(to.x,to.y)
+      if (widths[i] / 6371 * frame.radius < thinnest) {
+        band.thin.moveTo(...middle(last))
+        band.thin.lineTo(...middle(points))
       } else {
         const strip = line([...last,...points.toReversed()])
         strip.closePath()
@@ -277,7 +275,7 @@ export function coverageLayer(locate) {
     if (path) {
       const minute = Math.floor(now / 60000)
       if (past?.mission !== m || past.minute !== minute) past = {mission:m, minute, points:pastPath(m,now,locate)}
-      if (area) drawPastSwath(ctx,frame,past.rows ??= pastSwath(m,past.points,locate),now)
+      if (area) drawPastSwath(ctx,frame,m,past.rows ??= pastSwath(m,past.points,locate),now)
       drawPast(ctx,frame,past.points,frame.screen(point.lat,point.lon),now)
     }
     const scan = area || rays

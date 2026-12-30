@@ -65,23 +65,35 @@ export function diskAngle(altitude) {
 
 // Follow a great circle perpendicular to the direction of flight. The
 // cross product points right even on a southbound pass or near a pole.
-export function scanAt(m, here, next) {
+export function scanAt(m, here, next, { date, spacing = 120 } = {}) {
   const base = vector(here), right = cross(vector(next), base)
   const norm = length(right)
   if (norm < 1e-12) return []
+  const sun = date && (m.sunlit || m.nightOnly) ? vector(sunPoint(date)) : null
   function point(km) {
     const along = Math.cos(km / earth), across = Math.sin(km / earth) / norm
     const [x,y,z] = base.map((v,i) => v * along + right[i] * across)
     return {lat:Math.atan2(z,Math.hypot(x,y)) / rad, lon:Math.atan2(y,x) / rad}
   }
   return strips(m, here.altitude).map(([a,b]) => {
-    const count = Math.ceil((b - a) / 120)
+    if (sun) {
+      // Across a scan, the sine of solar elevation is x cos(angle) + y sin(angle).
+      // If the two ends have different light, cut the strip at its zero.
+      const x = dot(base,sun), y = dot(right,sun) / norm
+      const unfit = km => wrongLight(m, x * Math.cos(km / earth) + y * Math.sin(km / earth))
+      const left = unfit(a), rightEdge = unfit(b)
+      if (left && rightEdge) return []
+      if (left) a = earth * Math.atan(-x / y)
+      if (rightEdge) b = earth * Math.atan(-x / y)
+      if (a >= b) return []
+    }
+    const count = Math.ceil((b - a) / spacing)
     return Array.from({length:count + 1}, (_,i) => point(a + (b - a) * i / count))
   })
 }
 
 // Some sensors need daylight and night light images need darkness.
-export const wrongLight = (m, sun) => m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0
+const wrongLight = (m, sun) => m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0
 
 const gap = (offset, m, altitude) => Math.min(...strips(m, altitude).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
 const reach = m => Math.max(...strips(m).flat().map(Math.abs))

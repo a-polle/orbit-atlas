@@ -99,17 +99,32 @@ test('the past path follows the satellite back one day over the turning Earth', 
 
 test('the past swath keeps its width and leaves out the wrong light', () => {
   const rows = m => pastSwath(m,pastPath(m,when,locate),locate)
+  const crossings = new Set()
   for (const m of products.filter(m => !m.ended && !m.geo && !m.monthly)) {
-    const all = rows(m), lit = all.filter(row => row.scans.length)
+    const all = rows(m), lit = all.filter(row => row.scans.some(scan => scan.length))
     assert.equal(all.length,pathHours*60+1)
     if (!m.sunlit && !m.nightOnly) assert.equal(lit.length,all.length)
     else assert.ok(lit.length > all.length * 0.25 && lit.length < all.length * 0.75, m.name)
-    for (const {time,scans} of lit) {
-      const p = locate(m,new Date(time)), sun = sunElevation(p,new Date(time))
-      if (m.sunlit) assert.ok(sun > 0)
-      if (m.nightOnly) assert.ok(sun <= 0)
-      const [a,b] = strips(m,p.altitude)[0]
-      close(distance(scans[0][0],scans[0].at(-1)),b-a)
+    for (const {time,scans} of all) {
+      const date = new Date(time), p = locate(m,date)
+      const full = scanAt(m,p,locate(m,new Date(time+1000)))
+      const suitable = q => m.nightOnly ? sunElevation(q,date) <= 0 : !m.sunlit || sunElevation(q,date) > 0
+      assert.equal(scans.length,full.length)
+      for (const [i,scan] of scans.entries()) {
+        const left = suitable(full[i][0]), right = suitable(full[i].at(-1))
+        if (!left && !right) { assert.equal(scan.length,0); continue }
+        const [a,b] = strips(m,p.altitude)[i]
+        if (left && right) close(distance(scan[0],scan.at(-1)),b-a)
+        else {
+          crossings.add(m.nightOnly ? 'night' : 'day')
+          close(sunElevation(left ? scan.at(-1) : scan[0],date),0)
+          assert.ok(distance(scan[0],scan.at(-1)) < b-a)
+        }
+        if (left) close(distance(scan[0],full[i][0]),0)
+        if (right) close(distance(scan.at(-1),full[i].at(-1)),0)
+        assert.ok(scan.slice(1,-1).every(suitable))
+      }
     }
   }
+  assert.deepEqual(crossings,new Set(['day','night']))
 })
