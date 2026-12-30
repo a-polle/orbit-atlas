@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060b13">
   <title>Orbit Atlas · Satellite explorer</title>
-  <meta name="description" content="Explore Earth observation satellites and compare sensors, coverage and data for fire detection and greenhouse gas projects.">
+  <meta name="description" content="Explore Earth observation satellites and compare sensors, coverage and data for land, water, weather, ice, air and fire projects.">
   <link rel="icon" href="./logo.svg">
   <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
@@ -30,11 +30,8 @@
           <button id="filter" class="outline"><i data-icon="sliders-horizontal"></i>Filters</button>
         </div>
         <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search satellites or sensors" aria-label="Search satellites or sensors"><kbd>/</kbd></label>
-        <div id="categories" aria-label="Measurement">
-          <button data-type="all" aria-pressed="true">All</button>
-          <button data-type="gas"><i data-icon="cloud"></i>Greenhouse gas</button>
-          <button data-type="fire"><i data-icon="flame"></i>Fire detection</button>
-        </div>
+        <div id="categories" role="group" aria-label="Project area"></div>
+        <div id="applied" hidden></div>
       </div>
       <div id="list"></div>
     </section>
@@ -49,11 +46,12 @@
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
         <em></em>
         <button id="reset" title="Reset view" aria-label="Reset view"><i data-icon="rotate-ccw"></i></button>
+        <button id="fix" title="Follow satellite" aria-label="Follow satellite"><i data-icon="locate-fixed"></i></button>
         <button id="orbits" title="Show other orbits" aria-label="Show other orbits" aria-pressed="true"><i data-icon="orbit"></i></button>
         <em></em>
         <button id="expand" title="Expand globe" aria-label="Expand globe"><i data-icon="maximize"></i></button>
       </div>
-      <button id="about"><i data-icon="info"></i>Illustrative orbits</button>
+      <button id="about"><b>Orbit estimate</b><span></span><i data-icon="info"></i></button>
     </section>
     <section id="details" class="panel" aria-label="Satellite preview"></section>
   </main>

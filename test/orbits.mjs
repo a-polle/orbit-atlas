@@ -1,0 +1,56 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { missions } from '../dist/missions.js'
+import { epoch, locate, trajectory, freshness } from '../dist/orbits.js'
+import { readGP, combine, hour } from '../dist/orbit-data.js'
+import seed from '../dist/elements.json' with {type:'json'}
+
+const when = new Date(seed.checked)
+const find = id => missions.find(m => m.id === id)
+
+test('active platforms have recent elements and plausible positions', () => {
+  for (const m of missions) {
+    if (m.ended) {
+      assert.equal(locate(m,when),null)
+      assert.equal(epoch(m),null)
+      continue
+    }
+    assert.equal(freshness(m,when),'fresh',m.id)
+    const p = locate(m,when)
+    assert.ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, m.id)
+    assert.ok(Math.abs(p.altitude - m.altitude) < 90, m.id)
+    const [,,,mid] = trajectory(m,when,6)
+    assert.deepEqual(mid,p)
+  }
+})
+
+test('estimated longitudes agree with the WMO geostationary slots', () => {
+  for (const [id,longitude] of [['goes_19',-75.2],['himawari_9',140.7]]) {
+    const p = locate(find(id),when)
+    assert.ok(Math.abs(p.lat)<1 && Math.abs(p.lon-longitude)<1, id)
+  }
+})
+
+test('a moving position is labeled stale after 72 hours and withheld after 14 days', () => {
+  const m = find('noaa_21')
+  const at = hours => new Date(+epoch(m) + hour*hours)
+  assert.notDeepEqual(locate(m,at(0)),locate(m,at(0.01)))
+  assert.equal(freshness(m,at(73)),'aging')
+  assert.equal(locate(m,at(340)),null)
+  assert.deepEqual(trajectory(m,at(340)),[])
+})
+
+test('GP reader keeps the last verified elements when the feed is incomplete or invalid', () => {
+  const r = seed.records[0]
+  const ids = [r.NORAD_CAT_ID]
+  const csv = Object.keys(r).join(',') + '\r\n' + Object.values(r).join(',') + '\r\n'
+  assert.deepEqual(readGP(csv,ids),[r])
+  assert.deepEqual(readGP(csv,[]),[])
+  assert.throws(()=>readGP('Server busy',ids))
+  const newer = {...r,EPOCH:new Date(+when + hour).toISOString()}
+  assert.equal(combine([r],[newer],+when)[0],newer)
+  for (const bad of [{OBJECT_ID:'unknown'},{ECCENTRICITY:9},{MEAN_MOTION:NaN},
+    {EPOCH:'invalid'},{EPOCH:'2001-04-01T00:00:00Z'},{EPOCH:'2999-01-01T00:00:00Z'}]) {
+    assert.equal(combine([r],[{...newer,...bad}],+when)[0],r)
+  }
+})

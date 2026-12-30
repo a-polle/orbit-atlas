@@ -1,27 +1,37 @@
 # Orbit Atlas
 
-Explore Earth observation satellites by measurement, compare instruments and find data for greenhouse gas and active fire projects.
+Explore Earth observation satellites by measurement, compare instruments and find data for atmosphere, fire, land, water, weather and ice projects.
 
 ## Run locally
 
-Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` from the project directory. Open http://127.0.0.1:8080/ in a current browser. No build step or account is needed. The application loads all its own assets. Following a data link opens the provider's website.
+Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` from the project directory. Open http://127.0.0.1:8080/ in a current browser. No build step or account is needed. The globe, product catalog and starting orbit records are bundled. The browser checks for updated orbital data and opens external sources when you follow their links.
 
-Hover or focus a mission to preview it. Click, tap or press Enter to pin it. Select another mission to change the pin. Use the arrow keys or drag to rotate the globe. Bookmarks and comparisons stay in the browser for that origin.
+Hover or focus a mission to preview it. Click, tap or press Enter to pin it. Select another mission to change the pin. Use the arrow keys or drag to rotate the globe. Select the crosshair to follow a satellite. Click the coordinates for the orbit source and timestamp. A chevron on the sensor card switches products. Bookmarks and comparisons stay in the browser for that origin.
+
+Use the quick filters for broad project areas. The full filters combine measurements, resolution, sensor type, lighting, width, coverage and dates. By default any selected measurement matches. Choose Match all to require a single product to support every selected measurement.
 
 ## Where things are
 
 - `dist/index.html` and `dist/style.css` define the responsive layout.
 - `dist/app.js` manages filtering, previews, comparisons and browser storage.
-- `dist/globe.js` projects the Earth textures onto a sphere. Positions and path angles are illustrative. Geostationary distance is compressed for the preview.
+- `dist/globe.js` projects the Earth textures onto a sphere. Markers use SGP4 orbital estimates. Geostationary height is compressed for display. Lighting and clouds are illustrative.
+- `dist/orbits.js` computes positions with Satellite.js. `dist/orbit-data.js` checks updates against the catalog numbers and international designators in `dist/elements.json`.
+- `dist/catalog.js` and `dist/filters.js` contain search and filtering. Each satellite has one row even when multiple products qualify.
 - `dist/missions.js` contains the catalog, product identifiers and source links. Each record has a WMO OSCAR identifier. Review the instrument links before changing a value.
 - `dist/art/` holds the Earth maps and provider illustrations. See [image credits](CREDITS.md).
 - `dist/fonts/` and `dist/lib/` include the Inter and Lucide licenses.
 
 ## Reading the catalog
 
-The 30 December 2026 snapshot covers seven missions. Altitude is nominal. Launch and end dates use [WMO OSCAR](https://space.oscar.wmo.int/satellites). Expected end years are lower estimates. For an archived mission the age runs from launch to the instrument end date. Months count completed calendar months in UTC.
+The 30 December 2026 snapshot covers 17 missions and 20 product profiles. The catalog gives nominal altitudes. The card estimates current altitude when elements are available. Launch and end dates use [WMO OSCAR](https://space.oscar.wmo.int/satellites). Expected end years are lower estimates. For an archived mission the age runs from launch to the instrument end date. Months count completed calendar months in UTC.
 
 Observations describe the selected product. A ground-track repeat can leave large gaps. Fire pixels, methane retrievals and carbon dioxide footprints have different sampling geometries. Filters use the longer footprint dimension and the slower end of a frequency range. See each mission's data panel for details and sources.
+
+## Orbit estimates
+
+Positions are predictions from [CelesTrak general perturbations records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) and the browser clock. Open the coordinates to see the epoch in UTC. After 72 hours a warning replaces the fresh estimate label. Predictions more than 14 days from the epoch are hidden. There is no live marker for the Suomi NPP archive. The rings show orbital paths at the current Earth orientation, with up to five other paths alongside the selection.
+
+Swath and lighting apply to the named product. Strip edges are approximate distances in kilometers from the ground track, positive to the right of flight. The Sentinel-1 IW strip uses the incidence range at 693 km. The Sentinel-3 OLCI strip uses its off-nadir view. SWOT has a central gap. Pointing, acquisition plans and processing can all affect whether an image is available.
 
 ## Checks and deployment
 

@@ -1,16 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { statSync } from 'node:fs'
-import { missions, age, status, sunset, wmo } from '../dist/missions.js'
+import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
-test('each product has a unique platform, artwork and source links', () => {
+import { fields, measures, select } from '../dist/catalog.js'
+
+test('every product has an identifier, use cases, artwork and source links', () => {
   assert.equal(new Set(missions.map(m => m.id)).size, missions.length)
-  for (const m of missions) {
+  assert.equal(new Set(products.map(productKey)).size, products.length)
+  for (const m of products) {
+    assert.ok(m.measures.length && m.measures.every(key => measures[key]))
+    assert.equal(typeof m.sunlit,'boolean')
+    if (!m.geo) assert.ok(m.swath > 0)
     assert.ok(statSync(new URL('../dist/art/' + m.image, import.meta.url)).size > 1000)
     for (const url of [wmo(m), m.source, m.reference, m.data]) {
       assert.equal(new URL(url).protocol, 'https:')
     }
-    assert.ok(m.interval > 0 && m.km > 0 && m.altitude > 0)
+    assert.ok((m.interval > 0 || m.frequency === 'Variable') && m.km > 0 && m.altitude > 0)
     assert.equal(Boolean(m.ended), !m.through)
     if (m.through) assert.match(sunset(m), /or later$/)
   }
@@ -23,9 +29,23 @@ test('archived mission age stops at the instrument end date', () => {
   assert.equal(age({launch: '2024-04-25', ended: '2025-04-24'}), '0 yr 11 mo')
 })
 
-test('separate methane and rapid fire products', () => {
-  const methane = missions.filter(m => m.gases.includes('CH₄'))
-  assert.deepEqual(methane.map(m => m.name).sort(), ['GOSAT-2', 'Sentinel-5P'])
-  const rapid = missions.filter(m => !m.gases.length && m.interval <= 1)
-  assert.deepEqual(rapid.map(m => m.name), ['GOES-19'])
+test('combine topics and sensor characteristics on the same product', () => {
+  const ids = f => select(f).list.map(m => m.id)
+  assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','sentinel_5p'])
+  assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19'])
+  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c'])
+  assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_9','sentinel_2c'])
+  assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])
+  assert.equal(select({measures:['heat']}).list[0].sensor,'TIRS-2')
+  assert.equal(select({measures:['air']}).list[0].km,5.5)
+  assert.equal(select({},'noaa night lights').list[0].product,'VJ246A1_NRT')
+  assert.equal(select({},'S5P no₂').list[0].product,'L2__NO2___')
+  assert.equal(select({sort:'fine'}).list[0].km,0.01)
+})
+
+test('each filter choice has at least one matching product', () => {
+  for (const key of Object.keys(measures)) assert.ok(select({measures:[key]}).list.length,key)
+  for (const [key,,choices] of fields) {
+    for (const [value] of choices) assert.ok(select({[key]:String(value)}).list.length, key+' '+value)
+  }
 })

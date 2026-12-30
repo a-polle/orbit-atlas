@@ -1,0 +1,118 @@
+import { missions, products, productKey, orbit, status, lighting } from './missions.js'
+
+// Short names appear on the globe and cards. Each search also checks the
+// science terms and the ways people describe the project in plain language.
+export const topics = {
+  gas:     ['GHG', 'cloud', '#6ee3bc'],
+  fire:    ['Fire', 'flame', '#ff9d66'],
+  land:    ['Land', 'sprout', '#bedf80'],
+  water:   ['Water', 'waves', '#79baff'],
+  weather: ['Weather', 'cloud-rain', '#bda6ff'],
+  ice:     ['Ice', 'snowflake', '#a2eafa'],
+  air:     ['Air', 'wind', '#e1a4fa']
+}
+
+export const measures = {
+  methane: ['gas', 'Methane', 'CH₄', 'greenhouse gas gases emissions ch4'],
+  carbon: ['gas', 'Carbon dioxide', 'CO₂', 'greenhouse gas gases emissions co2'],
+  air: ['air', 'Air quality', 'NO₂', 'nitrogen dioxide no2 pollution industry traffic'],
+  fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly'],
+  burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
+  crops: ['land', 'Agriculture', 'Crops', 'vegetation crop health farming agriculture ndvi'],
+  forest: ['land', 'Forests', 'Forests', 'deforestation forest loss trees logging'],
+  land: ['land', 'Land cover', 'Land cover', 'urban growth cities land use mapping'],
+  soil: ['land', 'Soil moisture', 'Soil moisture', 'soil water irrigation'],
+  drought: ['land', 'Drought', 'Drought', 'dryness soil drought monitoring'],
+  deformation: ['land', 'Ground motion', 'Deformation', 'deformation landslide earthquake subsidence insar'],
+  heat: ['land', 'Surface heat', 'Heat', 'temperature urban heat island lst thermal'],
+  lights: ['land', 'Night lights', 'Night lights', 'nighttime nightlight cities outages black marble dnb'],
+  flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
+  water: ['water', 'Surface water', 'Water extent', 'lakes reservoirs wetlands river extent'],
+  level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
+  ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton chlorophyll marine'],
+  quality: ['water', 'Water quality', 'Water quality', 'algal bloom water turbidity sediment'],
+  rain: ['weather', 'Precipitation', 'Precipitation', 'rainfall rain snow precipitation'],
+  cloud: ['weather', 'Clouds', 'Clouds', 'cloud cover thermal infrared'],
+  storm: ['weather', 'Storms', 'Storms', 'hurricane cyclone typhoon severe weather'],
+  snow: ['ice', 'Snow cover', 'Snow cover', 'snowpack melt glaciers'],
+  ice: ['ice', 'Ice sheets', 'Ice sheets', 'land ice glacier elevation'],
+  seaIce: ['ice', 'Sea ice', 'Sea ice', 'sea ice maritime polar'],
+  height: ['land', 'Elevation', 'Elevation', 'terrain height laser topography']
+}
+
+const symbols = {
+  air:'wind', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
+  soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
+  flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
+  storm:'wind', cloud:'cloud', snow:'snowflake', ice:'mountain-snow', seaIce:'waves', height:'mountain'
+}
+export const symbolFor = key => symbols[key] || topics[topic(key)][1]
+export const topic = key => measures[key][0]
+export const measureName = key => measures[key][1]
+export const label = (m, key = m.measures[0]) =>
+  m.measures.length === 2 && topic(key) === 'gas' ? 'CO₂ + CH₄' : measures[key][2]
+export const color = key => topics[topic(key)][2]
+export const byKey = id => products.find(m => productKey(m) === id)
+
+const group = values => [...new Set(values)].sort().map(name => [name, name])
+export const fields = [
+  ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
+  ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
+  ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],
+  ['interval','Observation cycle',[[1,'Within 1 hour'],[12,'Within 12 hours'],[24,'Daily or faster'],[72,'Within 3 days'],[168,'Within 7 days'],[384,'Within 16 days']], (m,v) => m.interval != null && m.interval <= Number(v)],
+  ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => m.swath != null && m.swath >= Number(v)],
+  ['coverage','Coverage',group(products.map(m=>m.coverage)), (m,v) => m.coverage === v],
+  ['agency','Agency',group(missions.flatMap(m=>m.agency.split(' / '))), (m,v) => m.agency.split(' / ').includes(v)],
+  ['orbit','Orbit',group(missions.map(orbit)), (m,v) => orbit(m) === v],
+  ['status','Availability',[['Active','Active'],['Archive','Archive only']], (m,v) => status(m) === v],
+  ['launch','Launch date',[[2005,'By 2005'],[2015,'By 2015'],[2020,'By 2020'],[2022,'By 2022'],[2024,'By 2024']], (m,v) => Number(m.launch.slice(0,4)) <= Number(v)],
+  ['year','Expected through',[2027,2029,2030,2034,2040].map(v=>[v,String(v)]), (m,v) => !m.ended && m.through >= Number(v)],
+  ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Fastest cycle'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
+]
+
+const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_]/g,' ')
+const words = key => [topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
+const index = new Map(products.map(m => [
+  m, normalize([m.name, m.alias, m.agency, m.sensor, m.instrument, m.product, m.tech, m.coverage,
+    m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
+]))
+
+export function matchingMeasure(m, filters, query) {
+  const terms = normalize(query).trim().split(/\s+/)
+  return m.measures.find(key => filters.measures?.includes(key))
+    || m.measures.find(key => terms.some(word => word && normalize(words(key)).includes(word)))
+    || m.measures[0]
+}
+
+export function matches(m, f, query) {
+  const keys = f.measures || []
+  if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
+    : !keys.some(key => m.measures.includes(key)))) return false
+  return normalize(query).trim().split(/\s+/).every(term => index.get(m).includes(term))
+    && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
+}
+
+const sorts = {
+  recent: (a,b) => b.launch.localeCompare(a.launch),
+  old: (a,b) => a.launch.localeCompare(b.launch),
+  fast: (a,b) => (a.interval ?? Infinity) - (b.interval ?? Infinity),
+  fine: (a,b) => a.km - b.km,
+  wide: (a,b) => (b.swath || 0) - (a.swath || 0),
+  name: (a,b) => a.name.localeCompare(b.name)
+}
+
+// Each satellite occupies one row. Keep every qualifying product available
+// so the user can change sensors without losing the search or comparison.
+export function select(filters = {}, query = '', saved = null, preferences = new Map()) {
+  const matching = products.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
+  if (sorts[filters.sort]) matching.sort(sorts[filters.sort])
+  const groups = new Map()
+  for (const m of matching) {
+    if (!groups.has(m.id)) groups.set(m.id, [])
+    groups.get(m.id).push(m)
+  }
+  const list = [...groups.values()].map(group =>
+    group.find(m => productKey(m) === preferences.get(m.id)) || group[0])
+  if (sorts[filters.sort]) list.sort(sorts[filters.sort])
+  return {list, groups}
+}

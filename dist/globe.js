@@ -1,3 +1,12 @@
+import { locate, trajectory, freshness, epoch, refreshOrbits } from './orbits.js'
+import { color } from './catalog.js'
+
+let project = () => null
+export const projectPlace = (lat, lon) => project(lat, lon)
+
+const coord = (value, pos, neg) => Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos)
+const coordinates = point => coord(point.lat, 'N', 'S') + '  ' + coord(point.lon, 'E', 'W')
+
 // Orthographic globe. Cache the maps once and inverse-project just the visible
 // hemisphere. A smaller canvas keeps pointer drags responsive on integrated GPUs.
 const tau = Math.PI * 2
@@ -37,7 +46,7 @@ function stars(canvas) {
   }
 }
 
-export function initGlobe({ preview, pin, icon }) {
+export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const stage = document.querySelector('#stage')
   const space = document.querySelector('#space')
   const earth = document.querySelector('#earth')
@@ -90,52 +99,207 @@ export function initGlobe({ preview, pin, icon }) {
     drawId = requestAnimationFrame(() => draw(fast))
   }
 
-  // Each circular orbit projects to an ellipse. The back arc is hidden by
-  // the globe. Phase and tilt are schematic and the GEO radius is compressed.
-  function tracks() {
-    const dpr = Math.min(2, devicePixelRatio)
-    const w = stage.clientWidth, h = stage.clientHeight, r = size / 2
-    paths.width = w * dpr
-    paths.height = h * dpr
-    const c = paths.getContext('2d')
-    c.scale(dpr, dpr)
-    const middle = panel.offsetTop
-    c.translate(w / 2, middle)
-    for (const m of missions) {
-      const selected = m === active, node = nodes.get(m)
-      node.hidden = !selected && !orbitMode
-      if (node.hidden) continue
-      const [angle, tilt, phase] = m.track
-      const a = angle * rad
-      const radius = m.geo ? 1.33 : (6371 + m.altitude) / 6371
-      function point(t) {
-        const x = Math.cos(t) * radius, y = Math.sin(t) * tilt * radius
-        return [(x * Math.cos(a) - y * Math.sin(a)), (x * Math.sin(a) + y * Math.cos(a))]
-      }
-      c.beginPath()
-      let pen = false
-      for (let i = 0; i <= 540; i++) {
-        const [x,y] = point(tau * i / 540)
-        if (i > 270 && x*x + y*y < 1) { pen = false; continue }
-        if (pen) c.lineTo(x * r, y * r)
-        else c.moveTo(x * r, y * r)
-        pen = true
-      }
-      c.lineWidth = selected ? 1.7 : 0.9
-      c.strokeStyle = selected ? '#52deff' : 'rgba(192,215,244,.43)'
-      c.shadowBlur = selected ? 7 : 0
-      c.shadowColor = '#00bfff'
-      c.stroke()
-      const [x,y] = point(phase * rad)
-      node.style.left = w/2 + r*x + 'px'
-      node.style.top = middle + r*y + 'px'
-      node.classList.toggle('flip', r*x > w/2 - 145)
-      node.classList.toggle('below', middle + r*y < 54)
-      node.classList.toggle('current', selected)
-      node.setAttribute('aria-pressed', selected && locked)
-      node.querySelector('span').innerHTML = icon(locked && selected ? 'pin' : 'satellite') + m.name
+  const readout = document.querySelector('#about')
+  const fix = document.querySelector('#fix')
+  const samples = new Map()
+  let flyId, delay, follow = false, lastFollow = 0
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+  function camera() {
+    const w = stage.clientWidth, h = stage.clientHeight
+    const center = panel.offsetTop, radius = size / 2
+    const sy = Math.sin(lat * rad), cy = Math.cos(lat * rad)
+    function screen(latitude, longitude, height = 0) {
+      const d = (longitude - lon) * rad
+      const y = Math.sin(latitude * rad), c = Math.cos(latitude * rad)
+      const x = c * Math.sin(d), z = c * Math.cos(d)
+      const depth = y * sy + z * cy
+      // Compress only geostationary distance. At full scale its radius would
+      // exceed six Earth radii and the marker would usually be off screen.
+      const orbitRadius = 1 + Math.min(height / 6371, 0.29)
+      const dx = x * orbitRadius, dy = (z * sy - y * cy) * orbitRadius
+      const inFront = depth >= 0 || dx*dx + dy*dy >= 1
+      const px = w / 2 + dx * radius, py = center + dy * radius
+      return { x:px, y:py, depth, inFront, visible:inFront && px>=0 && py>=0 && px<=w && py<=h }
     }
+    return { w,h,center,radius,screen }
   }
+  project = (latitude, longitude) => camera().screen(latitude,longitude)
+
+  function place(e) {
+    if (!onPlace) return
+    const {w,center,radius} = camera()
+    const rect = stage.getBoundingClientRect()
+    const x = (e.clientX - rect.left - w/2)/radius, y = (center - (e.clientY - rect.top))/radius
+    if (x*x + y*y > 1) return
+    const z = Math.sqrt(1 - x*x - y*y), sy = Math.sin(lat * rad), cy = Math.cos(lat * rad)
+    const latitude = Math.asin(y*cy + z*sy)/rad
+    const longitude = lon + Math.atan2(x,z*cy - y*sy)/rad
+    onPlace(latitude, ((longitude % 360 + 540) % 360) - 180)
+  }
+
+  function drawLine(ctx, m, frame, now) {
+    let ring = samples.get(m.norad)
+    if (!ring || Math.abs(now - ring.time) >= 15000) {
+      ring = {time:now, points:trajectory(m,now)}
+      samples.set(m.norad,ring)
+    }
+    const rotation = (now - ring.time) * 360 / 86164090
+    const selected = active === m
+    ctx.beginPath()
+    let pen = false
+    for (const p of ring.points) {
+      const q = frame.screen(p.lat,p.lon - rotation,p.altitude)
+      if (q.inFront) {
+        if (pen) ctx.lineTo(q.x,q.y)
+        else ctx.moveTo(q.x,q.y)
+      }
+      pen = q.inFront
+    }
+    ctx.lineWidth = selected ? 1.7 : 0.85
+    ctx.strokeStyle = selected ? '#52deff' : 'rgba(194,219,251,.31)'
+    ctx.shadowBlur = selected ? 7 : 0
+    ctx.shadowColor = '#00bfff'
+    ctx.stroke()
+  }
+
+  function tracks() {
+    const now = new Date(), frame = camera()
+    const { w, h, screen } = frame, dpr = Math.min(2,devicePixelRatio)
+    if (paths.width !== Math.floor(w*dpr) || paths.height !== Math.floor(h*dpr)) {
+      paths.width = w*dpr
+      paths.height = h*dpr
+    }
+    const ctx = paths.getContext('2d')
+    ctx.setTransform(dpr,0,0,dpr,0,0)
+    ctx.clearRect(0,0,w,h)
+    let lines = 0
+    const visible = []
+    let selected, selectedPoint
+    for (const m of missions) {
+      const node = nodes.get(m.id)
+      const point = (m === active || orbitMode) && locate(m,now)
+      if (!point) { node.hidden = true; continue }
+      const q = screen(point.lat,point.lon,point.altitude)
+      if (m === active) {
+        selected = q
+        selectedPoint = point
+      } else if (q.inFront && lines < 5) {
+        drawLine(ctx,m,frame,now)
+        lines++
+      }
+      // Satellite positions are never moved apart to fake a separation.
+      // In a close formation favor the selected satellite for pointer input.
+      node.hidden = !q.visible
+      if (node.hidden) continue
+      visible.push([node,q,m])
+      node.style.left = q.x + 'px'
+      node.style.top = q.y + 'px'
+      node.classList.toggle('flip', q.x > w - 155)
+      node.classList.toggle('below', q.y < 65)
+      node.classList.toggle('current',m === active)
+      node.setAttribute('aria-pressed',m === active && locked)
+      const symbol = locked && m === active ? 'pin' : 'satellite'
+      if (node.dataset.symbol !== symbol) {
+        node.querySelector('span').innerHTML = icon(symbol) + m.name
+        node.dataset.symbol = symbol
+      }
+    }
+    if (selectedPoint) {
+      drawLine(ctx,active,frame,now)
+      const ground = screen(selectedPoint.lat,selectedPoint.lon)
+      if (ground.visible && selected.visible) {
+        ctx.shadowBlur = 0
+        ctx.beginPath()
+        ctx.moveTo(selected.x,selected.y)
+        ctx.lineTo(ground.x,ground.y)
+        ctx.strokeStyle = '#a7f4ffb3'
+        ctx.lineWidth = 1
+        ctx.setLineDash([3,3])
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+      for (const [node,q,m] of visible) {
+        if (m !== active && Math.hypot(q.x-selected.x,q.y-selected.y) < 15) node.hidden = true
+      }
+    }
+    const health = freshness(active, now)
+    const time = epoch(active)
+    const coords = selectedPoint ? coordinates(selectedPoint) : ''
+    const title = !active ? 'No matching orbit' : active.ended ? 'Archive only' :
+      !selectedPoint ? 'Orbit unavailable' : health === 'aging' ? 'Older estimate' : 'Live estimate'
+    readout.dataset.health = selectedPoint ? health : 'off'
+    readout.querySelector('b').textContent = title
+    readout.querySelector('span').textContent = coords
+    readout.title = time ? 'Elements from ' + time.toISOString().slice(0,16).replace('T',' ') + ' UTC. View orbit details' : 'View orbit details'
+    fix.disabled = !selectedPoint
+    fix.setAttribute('aria-pressed',follow)
+    fix.setAttribute('aria-label',fix.title = follow ? 'Stop following' : 'Follow satellite')
+    const height = document.querySelector('#liveHeight')
+    if (height && selectedPoint) height.textContent = Math.round(selectedPoint.altitude).toLocaleString('en-US') + ' km'
+    stage.dispatchEvent(new Event('globeview'))
+  }
+
+  function stopFollow() {
+    clearTimeout(delay)
+    cancelAnimationFrame(flyId)
+    flyId = null
+    follow = false
+  }
+
+  function bringIntoView(center = false) {
+    const p = locate(active)
+    if (!p) return
+    const frame = camera()
+    const pos = frame.screen(p.lat,p.lon,p.altitude)
+    if (!center && pos.visible && pos.depth > 0.55 && pos.x > 30 && pos.x < frame.w - 35 && pos.y < frame.h - 110 && pos.y > 40) return
+    const startLon = lon, startLat = lat, start = performance.now()
+    const diff = ((p.lon - lon) % 360 + 540) % 360 - 180
+    const targetLat = clamp(p.lat - (center ? 0 : 9),-86,86)
+    // Leave space beside the selected marker for its label.
+    const shift = center ? 0 : (diff < 0 ? 18 : -18)
+    const animate = tick => {
+      const t = reducedMotion.matches ? 1 : clamp((tick-start)/480,0,1)
+      const s = t*t*(3-2*t)
+      lon = startLon + (diff + shift)*s
+      lat = startLat + (targetLat-startLat)*s
+      draw(t<1)
+      tracks()
+      flyId = t<1 ? requestAnimationFrame(animate) : null
+    }
+    flyId = requestAnimationFrame(animate)
+  }
+
+  fix.onclick = () => {
+    const start = !follow
+    stopFollow()
+    follow = start
+    if (start) bringIntoView(true)
+    tracks()
+  }
+  function tick() {
+    if (document.hidden || drag || flyId) return
+    if (follow && Date.now() - lastFollow >= 4000) {
+      const point = locate(active)
+      if (point) {
+        lon = point.lon
+        lat = point.lat
+        schedule()
+      } else follow = false
+      lastFollow = Date.now()
+    }
+    tracks()
+  }
+  setInterval(tick,1000)
+  function refresh() {
+    if (!document.hidden) refreshOrbits(() => {
+      samples.clear()
+      tracks()
+    })
+  }
+  setInterval(refresh,3600000)
+  document.addEventListener('visibilitychange', () => { tick(); refresh() })
+  refresh()
 
   function resize() {
     const compact = matchMedia('(max-width: 930px)').matches
@@ -165,16 +329,21 @@ export function initGlobe({ preview, pin, icon }) {
 
   space.onpointerdown = e => {
     if (e.button !== 0 || e.target.closest('button')) return
+    stopFollow()
     space.setPointerCapture(e.pointerId)
     drag = { x:e.clientX, y:e.clientY, lon, lat }
     space.classList.add('drag')
   }
   space.onpointermove = e => {
     if (!drag) return
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return
+    drag.moved = true
     lon = drag.lon - (e.clientX - drag.x) * 145 / size
     lat = clamp(drag.lat + (e.clientY - drag.y) * 145 / size, -85, 85)
     schedule(true)
+    tracks()
   }
+  space.onpointerup = e => { if (drag && !drag.moved) place(e) }
   space.onlostpointercapture = () => {
     drag = null
     space.classList.remove('drag')
@@ -183,36 +352,43 @@ export function initGlobe({ preview, pin, icon }) {
   space.onkeydown = e => {
     if (!e.key.startsWith('Arrow')) return
     e.preventDefault()
+    stopFollow()
     lon += (e.key === 'ArrowRight' ? 10 : e.key === 'ArrowLeft' ? -10 : 0)
     lat = clamp(lat + (e.key === 'ArrowUp' ? 10 : e.key === 'ArrowDown' ? -10 : 0), -85, 85)
+    tracks()
     schedule()
   }
   document.querySelector('#zoomIn').onclick = () => adjust(1.14)
   document.querySelector('#zoomOut').onclick = () => adjust(1/1.14)
-  document.querySelector('#reset').onclick = () => { lon = 22; lat = 29; zoom = 1; resize() }
+  document.querySelector('#reset').onclick = () => { stopFollow(); lon = 22; lat = 29; zoom = 1; resize() }
   document.querySelector('#orbits').onclick = e => {
     orbitMode = !orbitMode
     e.currentTarget.setAttribute('aria-pressed', orbitMode)
     tracks()
   }
   return (list, current, pinned) => {
+    const changed = current?.id !== active?.id
+    if (changed) stopFollow()
     active = current
     locked = pinned
     if (list !== missions) {
       missions = list
       pins.replaceChildren()
+      nodes.clear()
       for (const m of missions) {
         const node = document.createElement('button')
-        node.className = 'marker ' + (m.gases.length ? 'gas' : 'fire')
+        node.className = 'marker'
+        node.style.setProperty('--tone', color(measure(m)))
         node.setAttribute('aria-label', m.name + ' orbit')
         node.innerHTML = '<i></i><span></span>'
         node.onpointermove = e => { if (e.pointerType === 'mouse') preview(m) }
         node.onfocus = () => preview(m)
         node.onclick = () => pin(m)
-        nodes.set(m,node)
+        nodes.set(m.id,node)
         pins.append(node)
       }
     }
     tracks()
+    if (changed && current) delay = setTimeout(() => bringIntoView(), pinned ? 0 : 190)
   }
 }

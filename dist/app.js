@@ -1,26 +1,26 @@
-import { missions, date, age, status, orbit, sunset, altitude, wmo } from './missions.js'
+import { missions, products, date, age, status, orbit, sunset, altitude, wmo, productKey, swath, lighting } from './missions.js'
+import { symbolFor, measureName, select, matchingMeasure, byKey, color, label } from './catalog.js'
+import { filterDialog, categories } from './filters.js'
 import { initGlobe } from './globe.js'
+import { epoch, locate, freshness } from './orbits.js'
+import { gpLink } from './orbit-data.js'
 
 const $ = selector => document.querySelector(selector)
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./lib/icons.svg#' + name + '"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(node => node.outerHTML = icon(node.dataset.icon))
-const find = id => missions.find(m => m.id === id)
 const button = (label, action, symbol, on = false) =>
   `<button class="square ${action}" title="${label}" aria-label="${label}" aria-pressed="${on}" data-action="${action}">${icon(symbol)}</button>`
-const label = m => m.gases.length ? m.gases.join(' + ') : 'Fire detection'
-const chip = m => m.gases.length ?
-  `<span class="gas chip">${icon('cloud')}${label(m)}</span>` :
-  `<span class="fire chip">${icon('flame')}Fire detection</span>`
 const image = m => `<img class="craft ${m.id}" src="./art/${m.image}" alt="${m.name} spacecraft illustration, ${m.credit}">`
 const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}${icon('external-link')}</a>`
 const metric = (symbol, name, value) => `<div class="metric">${icon(symbol)}<div><small>${name}</small><strong>${value}</strong></div></div>`
 const mobile = matchMedia('(max-width: 930px)')
 const modal = $('#modal')
 const panel = $('#details')
-let active = missions[0], pinned = false, list = missions, category = 'all', savedOnly = false
+const prefs = new Map()
+let active, list = [], groups, pinned = false, savedOnly = false
 let filters = {}, toastTimer
 function read(key) {
-  try { return new Set(JSON.parse(localStorage.getItem('atlas.' + key) || '[]').filter(find)) }
+  try { return new Set(JSON.parse(localStorage.getItem('atlas.' + key) || '[]').filter(byKey)) }
   catch { return new Set() }
 }
 const saved = read('saved'), compared = read('compare')
@@ -28,7 +28,7 @@ function toast(text) {
   $('#notice').textContent = text
   $('#notice').hidden = false
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => $('#notice').hidden = true, 2500)
+  toastTimer = setTimeout(() => $('#notice').hidden = true, 2400)
 }
 function toggle(set, id) {
   if (set.has(id)) set.delete(id)
@@ -58,7 +58,11 @@ function pin(m) {
     panel.scrollTop = 0
   }
 }
-const globe = initGlobe({preview, pin, icon})
+const query = () => $('#search').value
+const measure = m => matchingMeasure(m, filters, query())
+const globe = initGlobe({preview, pin, icon, measure})
+const change = next => { filters = next; render() }
+const renderFilters = categories({icon, change})
 function counters() {
   for (const [key, set] of [['saved', saved],['compare', compared]]) {
     const badge = $('#' + key + ' span')
@@ -66,29 +70,29 @@ function counters() {
     badge.textContent = set.size
   }
 }
-function render() {
-  const query = $('#search').value.trim().toLowerCase().replaceAll('₂','2').replaceAll('₄','4')
-  list = missions.filter(m => {
-    const keywords = [m.name, m.alias, m.agency, m.sensor, m.instrument, m.product,
-      m.gases.includes('CH₄') ? 'methane ch4' : '', m.gases.includes('CO₂') ? 'carbon dioxide co2' : '',
-      m.gases.length ? 'ghg greenhouse gases' : 'fire wildfire hotspot'].join(' ').toLowerCase()
-    return (!savedOnly || saved.has(m.id)) && keywords.includes(query)
-      && (category === 'all' || category === (m.gases.length ? 'gas' : 'fire'))
-      && (!filters.measure || (filters.measure === 'fire' ? !m.gases.length : filters.measure === 'gas' || m.gases.includes(filters.measure)))
-      && (!filters.status || status(m) === filters.status)
-      && (!filters.orbit || orbit(m) === filters.orbit)
-      && (!filters.interval || m.interval <= Number(filters.interval))
-      && (!filters.km || m.km <= Number(filters.km))
-      && (!filters.year || (!m.ended && m.through >= Number(filters.year)))
-  })
-  if (filters.sort === 'recent') list.sort((a,b) => b.launch.localeCompare(a.launch))
-  if (filters.sort === 'fast') list.sort((a,b) => a.interval - b.interval)
-  if (filters.sort === 'fine') list.sort((a,b) => a.km - b.km)
-  if (!list.includes(active)) { active = list[0]; pinned = false; panel.classList.remove('sheet') }
+
+// Start with a mission in view, keeping the original Europe/Africa framing.
+const initial = missions.find(m => {
+  const p = locate(m)
+  return p && !m.geo && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
+}) || missions[0]
+function render(keepScroll = false) {
+  const scroll = keepScroll ? $('#list').scrollTop : 0
+  const result = select(filters,query(),savedOnly ? saved : null,prefs)
+  list = result.list
+  groups = result.groups
+  if (!filters.sort && !savedOnly && !query() && !filters.measures?.length) {
+    const first = list.findIndex(m => m.id === initial.id)
+    if (first > 0) list.unshift(...list.splice(first,1))
+  }
+  if (!list.includes(active)) {
+    const same = list.find(m => m.id === active?.id)
+    active = same || list[0]
+    if (!same) { pinned = false; panel.classList.remove('sheet') }
+  }
   $('#total').textContent = list.length
   $('h1').firstChild.textContent = savedOnly ? 'Saved ' : 'Satellites '
-  $('#filter').classList.toggle('applied', !!Object.values(filters).filter(Boolean).length)
-  for (const b of document.querySelectorAll('[data-type]')) b.setAttribute('aria-pressed',b.dataset.type === category)
+  renderFilters(filters)
   for (const key of ['saved','explore']) {
     const b = $('#' + key)
     if ((key === 'saved') === savedOnly) b.setAttribute('aria-current','page')
@@ -98,22 +102,32 @@ function render() {
     <div class="row" data-id="${m.id}">
       <button class="mission" aria-label="Pin ${m.name}">
         <span class="thumb">${image(m)}</span>
-        <span class="rowtext"><b>${m.name}</b><span>${m.sensor}</span></span>
+        <span class="rowtext"><b>${m.name}</b><span>${m.sensor} · ${label(m,measure(m))}</span></span>
       </button>
       ${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}
     </div>`).join('') || `<div class="empty">${icon(savedOnly ? 'bookmark' : 'search')}
       <b>${savedOnly && !saved.size ? 'No saved satellites' : 'No matches'}</b>
-      <p>${savedOnly && !saved.size ? 'Bookmark a satellite to keep it here.' : 'Try another measurement or clear the filters.'}</p>
+      <p>${savedOnly && !saved.size ? 'Bookmark a satellite to keep it here.' : 'Try a different search or clear the filters.'}</p>
       <button class="outline" data-action="clear">Show all satellites</button></div>`
-  for (const row of document.querySelectorAll('.row')) {
-    const m = find(row.dataset.id)
+  for (const [i,row] of document.querySelectorAll('.row').entries()) {
+    const m = list[i]
     row.onpointermove = e => { if (e.pointerType === 'mouse') preview(m) }
     row.querySelector('.mission').onfocus = () => preview(m)
     row.querySelector('.mission').onclick = () => pin(m)
     row.querySelector('.save').onclick = () => toggle(saved, m.id)
   }
+  $('#list').scrollTop = scroll
   update()
 }
+
+function chip(m) {
+  const key = measure(m), choices = groups.get(m.id)
+  const options = choices.length < 2 ? '' : icon('chevron-down') +
+    `<select id="product" aria-label="Data product">${choices.map(x =>
+      `<option value="${productKey(x)}" ${x === m ? 'selected' : ''}>${x.sensor} · ${label(x)}</option>`).join('')}</select>`
+  return `<span class="chip" style="color:${color(key)}">${icon(symbolFor(key))}${label(m,key)}${options}</span>`
+}
+
 function update() {
   counters()
   for (const row of document.querySelectorAll('.row')) {
@@ -122,11 +136,11 @@ function update() {
     row.querySelector('.mission').setAttribute('aria-pressed',selected && pinned)
     row.querySelector('.save').setAttribute('aria-pressed',saved.has(row.dataset.id))
   }
-  globe(list, active, pinned)
   panel.hidden = !active
-  if (!active) return
+  if (!active) { globe(list,active,pinned); return }
   const m = active
   const focus = panel.contains(document.activeElement) && document.activeElement.dataset.action
+  const point = locate(m)
   panel.innerHTML = `
     <div class="hero">
       ${image(m)}
@@ -141,7 +155,7 @@ function update() {
       <div class="metrics">
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
         ${metric('scan','Resolution',m.pixel)}
-        ${metric('orbit','Altitude',altitude(m))}
+        ${metric('orbit',point ? 'Est. altitude' : 'Nominal alt.',point ? '<span id="liveHeight"></span>' : altitude(m))}
         ${metric('clock-3',m.ended ? 'To data end' : 'Time in orbit',age(m))}
       </div>
       <div class="dates">
@@ -150,80 +164,97 @@ function update() {
       </div>
       <div class="actions">
         <button class="primary" data-action="data">${icon('database')}View data</button>
-        <button class="outline" data-action="compare" aria-pressed="${compared.has(m.id)}">
-          ${compared.has(m.id) ? icon('check') + 'Added' : icon('plus') + 'Compare'}</button>
+        <button class="outline" data-action="compare" aria-pressed="${compared.has(productKey(m))}">
+          ${compared.has(productKey(m)) ? icon('check') + 'Added' : icon('plus') + 'Compare'}</button>
       </div>
     </div>`
+  globe(list,active,pinned)
+  if ($('#product')) $('#product').onchange = e => {
+    prefs.set(m.id,e.target.value)
+    render(true)
+    $('#product')?.focus({preventScroll:true})
+  }
   if (focus) panel.querySelector('[data-action="' + focus + '"]')?.focus({preventScroll:true})
 }
+
 function show(title, content, wide = false) {
   modal.classList.toggle('wide',wide)
   modal.innerHTML = `<div class="between heading"><h2 id="dialogTitle">${title}</h2><button class="square" aria-label="Close" data-action="dismiss">${icon('x')}</button></div>` + content
   if (!modal.open) modal.showModal()
+  modal.scrollTop = 0
 }
+
 function data(m) {
   show(m.name + ' data', `
     <div class="content">
       <h3>${m.sensor}</h3><p>${m.instrument}</p>
-      <p>${m.note}</p>
-      <dl>${[['Product',m.product],['Coverage',m.coverage],['Observation',m.frequency + ' · ' + m.cycle],
+      <p>${m.note} ${m.swathNote || ''}</p>
+      <dl>${[['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
+        ['Swath',swath(m)],['Lighting',lighting(m)],['Observation',m.frequency + ' · ' + m.cycle],
         ['Orbit',orbit(m)],['Launch',date(m.launch)],[m.ended?'Sensor ended':'Estimated end',sunset(m)]]
           .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="direct">${link(m.data,'Open ' + m.provider)}</div>
       <h3>Sources</h3>
-      <div class="sources">${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}</div>
+      <div class="sources">${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
       <p class="fine">Spacecraft illustration © ${m.credit}. Product access may require a free account.</p>
     </div>`)
 }
+
+function orbitInfo() {
+  if (!active) return guide()
+  const m = active, t = epoch(m), now = new Date(), point = locate(m,now)
+  const time = value => value.toISOString().slice(0,19).replace('T',' ') + ' UTC'
+  const hours = t ? Math.round((now-t)/3600000) : null
+  const ageText = hours < 0 ? 'Future epoch' : hours < 1 ? 'Under 1 hour old' : hours + ' hours old'
+  const rows = [['Orbit',orbit(m)],['Nominal altitude',altitude(m)]]
+  if (t) rows.push(['Catalog ID',m.norad],['Elements epoch',time(t)],['Age',ageText])
+  if (point) rows.push(['Position at',time(now)],['Latitude',point.lat.toFixed(3)+'°'],['Longitude',point.lon.toFixed(3)+'°'],['Altitude',point.altitude.toFixed(1)+' km'])
+  const explain = m.ended ? 'This archive has no current orbit.' :
+    !point ? 'A recent orbit is unavailable. Positions are hidden after 14 days.' :
+    'The marker shows an SGP4 prediction from published orbital elements. The dotted line points to the ground below the spacecraft. Use the crosshair to follow it.'
+  show(m.name + ' orbit',`<div class="content">
+    <p>${explain} ${freshness(m)==='aging'?'The elements are over 72 hours old. Position errors may be larger.':''}</p>
+    <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p class="fine">${m.geo?'Geostationary height is compressed to fit the screen. ':''}The background, lighting and clouds are illustrative. Earth hides distant markers. Use the list to bring a satellite into view.</p>
+    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link('./lib/satellite.txt','Satellite.js license')}</div>
+  </div>`)
+}
+
 function comparison() {
-  const picks = [...compared].map(find)
-  const options = missions.map(m => `<button class="outline" data-pick="${m.id}" aria-pressed="${compared.has(m.id)}">${icon(compared.has(m.id) ? 'check' : 'plus')}${m.name}</button>`).join('')
+  const picks = [...compared].map(byKey)
+  const options = products.filter(m=>!compared.has(productKey(m))).map(m =>
+    `<option value="${productKey(m)}">${m.name} · ${label(m)}</option>`).join('')
   const specs = [
-    ['Measurement',label],['Sensor',m=>m.sensor],['Frequency',m=>m.frequency],
-    ['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Coverage',m=>m.coverage],
-    ['Orbit',orbit],['Altitude',altitude],['Launch',m=>date(m.launch)],
-    ['From launch',age],['Status',status],['End of life¹',sunset],
+    ['Uses',m=>m.measures.map(measureName).join(', ')],['Sensor',m=>m.sensor],['Type',m=>m.tech],
+    ['Frequency',m=>m.frequency],['Cycle',m=>m.cycle],['Resolution',m=>m.pixel],['Swath',swath],
+    ['Coverage',m=>m.coverage],['Lighting',lighting],['Orbit',orbit],['Nominal alt.',altitude],
+    ['Agency',m=>m.agency],['Launch',m=>date(m.launch)],['From launch',age],['Status',status],['End of life¹',sunset],
     ['Product',m=>link(m.data,m.product)],['Sources',m=>link(wmo(m),'Mission') + ' ' + link(m.source,'Sensor')]
   ]
   const table = `<div class="table"><table>
-    <thead><tr><th>Satellite</th>${picks.map(m=>`<th>${image(m)}${m.name}</th>`).join('')}</tr></thead>
+    <thead><tr><th>Satellite</th>${picks.map(m=>`<th><button aria-label="Remove ${m.name} ${label(m)}" data-pick="${productKey(m)}">${icon('x')}</button>${image(m)}${m.name}</th>`).join('')}</tr></thead>
     <tbody>${specs.map(([name,val])=>`<tr><th>${name}</th>${picks.map(m=>`<td>${val(m)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div><p class="fine">¹ Active mission years are lower estimates from WMO. Archive dates mark the end of instrument operation.</p>`
-  show('Compare satellites',`<div class="content"><p>Select satellites to compare their measurements and coverage.</p>
-    <div class="picks">${options}</div>${picks.length ? table : ''}</div>`,true)
-}
-function filterDialog() {
-  const fields = [
-    ['measure','Measurement', [['gas','Greenhouse gas'],['CH₄','Methane (CH₄)'],['CO₂','Carbon dioxide (CO₂)'],['fire','Fire detection']]],
-    ['status','Availability',[['Active','Active'],['Archive','Archive only']]],
-    ['interval','Observation cycle',[[1,'Hourly or faster'],[12,'12 hours or faster'],[24,'Daily or faster'],[168,'Weekly or faster']]],
-    ['km','Pixel or footprint',[[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']]],
-    ['orbit','Orbit',['Sun-synchronous','Geostationary'].map(v=>[v,v])],
-    ['year','Expected through',[2027,2029,2030,2040].map(v=>[v,v])],
-    ['sort','Sort by',[['recent','Newest launch'],['fast','Fastest cycle'],['fine','Finest resolution']]]
-  ]
-  show('Filters',`<form class="content" id="options">
-    <div class="fields">${fields.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
-      <option value="">${key === 'sort' ? 'Default order' : 'Any'}</option>
-      ${choices.map(([value,name])=>`<option value="${value}" ${String(value)===(filters[key] || (key === 'measure' ? category : ''))?'selected':''}>${name}</option>`).join('')}
-    </select>${icon('chevron-down')}</span></label>`).join('')}</div>
-    <p class="fine">Cycles include ground-track repeats. A range uses the longer interval. Footprint filters use the longer dimension. Expected years are estimates.</p>
-    <div class="actions"><button class="outline" type="button" data-action="clear">Reset all</button><button class="primary">Apply filters</button></div>
-    </form>`)
-  $('#options').onsubmit = e => {
-    e.preventDefault()
-    filters = Object.fromEntries(new FormData(e.target))
-    category = !filters.measure ? 'all' : filters.measure === 'fire' ? 'fire' : 'gas'
-    modal.close()
-    render()
+  show('Compare satellites',`<div class="content">
+    <label class="addPick"><select aria-label="Add product" id="addPick" ${options?'':'disabled'}>
+      <option value="">${options?'Add a satellite or data product':'All products added'}</option>${options}</select>${icon('chevron-down')}</label>
+    ${picks.length ? table : '<p class="fine">Choose two or more products to compare measurements and coverage.</p>'}</div>`,true)
+  $('#addPick').onchange = e => {
+    if (!e.target.value) return
+    toggle(compared,e.target.value)
+    comparison()
+    $('#addPick').focus()
+    $('.table').scrollLeft = $('.table').scrollWidth
   }
 }
+
 function guide() {
   show('Using Orbit Atlas',`<div class="content">
     <h3>Explore the globe</h3>
     <p>Hover or focus a satellite to preview it. Click or tap to pin it, then select it again to release. Drag the globe or use the arrow keys to rotate it.</p>
-    <p>Orbit lines illustrate the missions. Marker positions, path angles and the geostationary radius are schematic. The clock shows current UTC. Earth imagery is a fixed composite.</p>
-    <p>Orange markers show fire detection missions. Green markers show greenhouse gas missions. Cyan highlights your selection.</p>
+    <p>Positions are calculated each second from CelesTrak elements with SGP4. Click the coordinates to check the source time. The crosshair follows the satellite. Drag to release. The orbit button hides other satellites.</p>
+    <p>The globe shows up to five other orbital paths. Earth hides markers on its far side. Geostationary heights are compressed. Earth imagery and lighting are illustrative.</p>
+    <p>Use the project buttons for quick searches. Open Filters to combine measurements, sensor types and mission details. A chevron on a measurement switches between products.</p>
     <h3>Plan a project</h3>
     <p>Compare adds a satellite to the comparison table. Bookmarks and comparisons stay in this browser. Use View data for instrument details, product links and sources.</p>
     <p>Observation cycles describe typical coverage or track repeats. Clouds, viewing angle and scheduling can reduce usable observations. Estimated end years come from WMO OSCAR and can change.</p>
@@ -232,24 +263,17 @@ function guide() {
 }
 function clear() {
   $('#search').value = ''
-  category = 'all'
   filters = {}
   modal.close()
   render()
 }
-$('#search').oninput = render
-$('#categories').onclick = e => {
-  const type = e.target.closest('button')?.dataset.type
-  if (!type) return
-  category = type
-  delete filters.measure
-  render()
-}
+$('#search').oninput = () => render()
 $('#explore').onclick = () => { savedOnly = false; clear() }
 $('#saved').onclick = () => { savedOnly = !savedOnly; clear() }
 $('#compare').onclick = comparison
-$('#filter').onclick = filterDialog
-$('#help').onclick = $('#about').onclick = guide
+$('#filter').onclick = () => filterDialog({filters,icon,query:query(),saved:savedOnly ? saved : null,show,change,modal})
+$('#help').onclick = guide
+$('#about').onclick = orbitInfo
 function expand() {
   const on = document.body.classList.toggle('expanded')
   const b = $('#expand')
@@ -266,7 +290,7 @@ modal.onclick = e => {
   if (id) {
     toggle(compared,id)
     comparison()
-    modal.querySelector('[data-pick="' + id + '"]').focus({preventScroll:true})
+    $('#addPick').focus({preventScroll:true})
   }
 }
 document.addEventListener('click',e => {
@@ -279,8 +303,8 @@ document.addEventListener('click',e => {
   if (action === 'data') data(active)
   if (action === 'save') toggle(saved,active.id)
   if (action === 'compare') {
-    toggle(compared,active.id)
-    toast(active.name + (compared.has(active.id) ? ' added to Compare' : ' removed from Compare'))
+    toggle(compared,productKey(active))
+    toast(active.name + (compared.has(productKey(active)) ? ' added to Compare' : ' removed from Compare'))
   }
 })
 document.addEventListener('keydown',e => {
