@@ -57,7 +57,7 @@ export const access = {
   },
   sentinel_2c: {
     kind: 'Image', gives: 'A true color picture at 10 m and 12 further color and infrared bands.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for the files below. Copernicus Browser asks for a free account', hours: 4, arrives: 'About 4 hours', size: '160 MB per picture', since: 'October 2024',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for the files below', hours: 4, arrives: 'About 4 hours', size: '160 MB per picture', since: 'October 2024',
     files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2']
   },
   sentinel_1c: {

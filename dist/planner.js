@@ -1,7 +1,7 @@
 // Pass planner: choose a place, then see when each listed satellite observes it.
 import { passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
 
-const span = 3, reachDays = 16, hour = 3600000, day = 24 * hour
+const span = 3, reachDays = 13, hour = 3600000, day = 24 * hour
 const memory = 'atlas.place'
 const zones = { utc: 'UTC', local: undefined }
 const degrees = (value, letters) => Math.abs(value).toFixed(2) + '° ' + letters[value < 0 ? 1 : 0]

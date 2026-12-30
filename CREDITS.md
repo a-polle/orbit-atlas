@@ -27,3 +27,5 @@ The spacecraft views are mission artwork. Each link identifies the source of the
 | night.jpg | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
 
 [Inter](dist/fonts/inter.txt), [Lucide](dist/lib/lucide.txt) and [Satellite.js 6.0.2](dist/lib/satellite.txt) are distributed with their license notices. Orbital elements come from [CelesTrak](https://celestrak.org/NORAD/elements/). See its [usage policy](https://celestrak.org/usage-policy.php) before changing the refresh interval.
+
+City names and positions: Made with [Natural Earth](https://www.naturalearthdata.com/), public domain.

@@ -8,6 +8,8 @@ Run `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` from the pro
 
 Hover or focus a mission to preview it. Click, tap or press Enter to pin it. Select another mission to change the pin. Use the arrow keys or drag to rotate the globe. Select the crosshair to follow a satellite. Click the coordinates for the orbit source and timestamp. A chevron on the sensor card switches products. Bookmarks and comparisons stay in the browser for that origin.
 
+Passes shows when each listed satellite sees a place during the next three days. Search for a city, enter coordinates or pick a point on the globe. Export the list as CSV or calendar file. Get data shows the format, delivery time and download links of a product. Find files asks the public archives for the newest files over the place.
+
 Use the quick filters for broad project areas. The full filters combine measurements, resolution, sensor type, lighting, width, coverage and dates. By default any selected measurement matches. Choose Match all to require a single product to support every selected measurement.
 
 ## Where things are
@@ -18,6 +20,10 @@ Use the quick filters for broad project areas. The full filters combine measurem
 - `dist/orbits.js` computes positions with Satellite.js. `dist/orbit-data.js` checks updates against the catalog numbers and international designators in `dist/elements.json`.
 - `dist/catalog.js` and `dist/filters.js` contain search and filtering. Each satellite has one row even when multiple products qualify.
 - `dist/missions.js` contains the catalog, product identifiers and source links. Each record has a WMO OSCAR identifier. Review the instrument links before changing a value.
+- `dist/passes.js` calculates passes from the ground track, the view strips and the sun height. `dist/planner.js` shows them.
+- `dist/access.js` lists what each product gives, how to download it and how to search its archive. `dist/dataview.js` shows it. Delivery times are rounded medians of the newest files on 30 December 2026, except where a provider states one.
+- `dist/places.json` holds 3,975 cities from Natural Earth.
+- `test/acquisitions.json` holds real acquisition times from public archives. The pass tests compare predictions with them.
 - `dist/art/` holds the Earth maps and provider illustrations. See [image credits](CREDITS.md).
 - `dist/fonts/` and `dist/lib/` include the Inter and Lucide licenses.
 
@@ -32,6 +38,12 @@ Observations describe the selected product. A ground-track repeat can leave larg
 Positions are predictions from [CelesTrak general perturbations records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) and the browser clock. Open the coordinates to see the epoch in UTC. After 72 hours a warning replaces the fresh estimate label. Predictions more than 14 days from the epoch are hidden. There is no live marker for the Suomi NPP archive. The rings show orbital paths at the current Earth orientation, with up to five other paths alongside the selection.
 
 Swath and lighting apply to the named product. Strip edges are approximate distances in kilometers from the ground track, positive to the right of flight. The Sentinel-1 IW strip uses the incidence range at 693 km. The Sentinel-3 OLCI strip uses its off-nadir view. SWOT has a central gap. Pointing, acquisition plans and processing can all affect whether an image is available.
+
+## Passes
+
+A pass counts when the place lies inside the view strip of the sensor. Sensors that need daylight or darkness skip the other passes. The search covers three days, and up to 13 days when a narrow sensor has no usable pass before that. It stops where the orbit data ends. In tests with acquisitions from 13 to 29 December 2026 the predicted times agreed within 20 seconds, or 60 seconds for Sentinel-2C. A pass does not guarantee an image.
+
+Find files sends the coordinates, rounded to 0.01 degrees, to NASA CMR, Copernicus Data Space, Earth Search or Planetary Computer. The app sends nothing before the user selects it.
 
 ## Checks and deployment
 
