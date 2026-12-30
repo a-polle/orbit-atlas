@@ -49,6 +49,14 @@ void main() {
 const names = ['land', 'clouds', 'night']
 const options = { failIfMajorPerformanceCaveat: true, antialias: false, depth: false }
 
+// Some browsers still grant a software context with the performance flag set.
+// Only check locally when the browser exposes the renderer name.
+function softwareRenderer(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  if (!info) return false
+  return /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Microsoft Basic Render Driver/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+}
+
 export function initEarth(canvas, redraw) {
   const gl = canvas.getContext('webgl2', options)
   if (!gl) return null
@@ -84,7 +92,7 @@ export function initEarth(canvas, redraw) {
     names.forEach((name, unit) => { gl.uniform1i(spots[name], unit); upload(name) })
     return true
   }
-  if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 || !start()) {
+  if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 || softwareRenderer(gl) || !start()) {
     // A canvas that used WebGL cannot change to 2D, so leave a new one.
     canvas.replaceWith(canvas.cloneNode())
     return null
