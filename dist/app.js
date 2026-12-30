@@ -4,8 +4,9 @@ import { accessLabel, catalogRecord } from './fleets.js'
 import { launchRows, launchCard } from './launches.js'
 import { otherSensors } from './aboard.js'
 import { filterDialog, categories } from './filters.js'
-import { initGlobe, projectPlace, turnTo } from './globe.js'
+import { initGlobe, projectPlace, showAt, turnTo } from './globe.js'
 import { initPlanner } from './planner.js'
+import { initReplay } from './replay.js'
 import { initData } from './dataview.js'
 import { epoch, locate, freshness } from './orbits.js'
 import { gpLink } from './orbit-data.js'
@@ -86,6 +87,7 @@ addEventListener('popstate',e => {
   if (location.hash !== address) return
   if (e.state?.layer) return
   if (modal.open) modal.close()
+  else if (replay.craft()) replay.stop()
   else if (document.body.classList.contains('picking')) planner.cancel()
   else if (document.body.classList.contains('expanded')) expand()
   else if (panel.classList.contains('sheet')) pin(active)
@@ -242,6 +244,8 @@ function sensors(m) {
 }
 
 function update() {
+  // Choosing another satellite ends the playback.
+  if (replay.craft() && replay.craft() !== active) replay.stop()
   counters()
   for (const row of document.querySelectorAll('.row')) {
     const selected = row.dataset.id === active?.id
@@ -310,6 +314,7 @@ function update() {
 
 function show(title, content, wide = false) {
   planner.cancel()
+  replay.stop()
   modal.classList.toggle('wide',wide)
   modal.innerHTML = `<div class="between heading"><h2 id="dialogTitle">${title}</h2><button class="square" aria-label="Close" data-action="dismiss">${icon('x')}</button></div>` + content
   if (!modal.open) modal.showModal()
@@ -335,9 +340,21 @@ async function copy(text, from) {
   setTimeout(() => { from.textContent = name; from.disabled = false },1500)
 }
 const shareLink = (from, place, product) => copy(viewLink(page,{place,product,passes:true,search:query(),filters,collection}),from)
-const planner = initPlanner({shareLink,locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo})
+const planner = initPlanner({shareLink,locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo,watch})
+const replay = initReplay({icon,showAt,turn:turnTo,reopen:planner.again})
 const data = initData({icon,show,modal,planner,productKey,details})
 
+function watch(next) {
+  const m = next.m
+  modal.close()
+  prefs.set(rowKey(m),productKey(m))
+  active = m
+  pinned = !mobile.matches
+  panel.classList.remove('sheet')
+  render(true)
+  replay.start({...next,title:(m.craft || m.name) + (m.commercial ? ' near ' : ' over ') + next.place.name})
+  layer()
+}
 function mark() {
   const place = planner.place(), node = $('#homemark')
   const at = place && projectPlace(place.lat,place.lon)
@@ -420,7 +437,7 @@ function guide() {
     <p>Positions update every second. Select the coordinates below Earth to see how the estimates work. Day and night on the globe are real, the clouds are only a picture.</p>
     <p class="fine">For 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026, the median difference from ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} was 0.48 km. The largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Passes and data</h3>
-    <p>Search for a country and choose <b>Go to</b>. Pass predictions apply to the pin. To move it, enter a city or coordinates in <b>Passes</b>. Clouds and schedules can leave gaps in observations.</p>
+    <p>Search for a country and choose <b>Go to</b>. Pass predictions apply to the pin. To move it, enter a city or coordinates in <b>Passes</b>. <b>Watch</b> plays a pass on the globe, 30 times faster than in reality. Clouds and schedules can leave gaps in observations.</p>
     <p>Open <b>Get data</b> for downloads. When you search for files or open a map at your pin, the provider receives coordinates rounded to 0.01°.</p>
     <p><b>Copy link</b> in <b>Passes</b> opens the same place, filters and satellite for someone else, with passes from the day they open it. The link button on a satellite card shares only the satellite.</p>
     <p>Your browser saves bookmarks, comparisons and your last place. Select × beside the place in <b>Passes</b> to clear it.</p>
@@ -534,6 +551,7 @@ document.addEventListener('keydown',e => {
   }
   if (e.key === 'Escape' && e.target !== $('#search')) {
     if (document.body.classList.contains('picking')) planner.cancel()
+    else if (replay.craft()) replay.stop()
     else if (document.body.classList.contains('expanded')) expand()
     else if (pinned) pin(active)
   }

@@ -8,6 +8,9 @@ import { sunPoint, strips } from './passes.js'
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
 let turn = () => {}
+let setClock = () => {}
+// Show the globe at another time, or at the present with null.
+export const showAt = date => setClock(date)
 export const turnTo = place => turn(place)
 
 const coord = (value, pos, neg) => Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos)
@@ -73,14 +76,15 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const panel = document.querySelector('#planet')
   const maps = {}
   let lon = 22, lat = 29, zoom = 1, size = 1, drawId
-  let missions = [], active, locked, drag, orbitMode = true
+  let missions = [], active, locked, drag, orbitMode = true, shown = null, usual = 1
+  const clock = () => shown || new Date()
   const nodes = new Map()
 
   function draw(fast) {
     if (!maps.land) return
     const limit = gpu ? 2700 : fast ? 420 : 1350
     const n = Math.max(1, Math.round(Math.min(size * Math.max(1.25, devicePixelRatio), limit)))
-    const sun = sunlight(lon, lat)
+    const sun = sunlight(lon, lat, clock())
     if (gpu) return gpu.draw(lon, lat, n, sun)
     const { land, clouds, night } = maps
     if (earth.width !== n) earth.width = earth.height = n
@@ -200,7 +204,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   }
 
   function tracks() {
-    const now = new Date(), frame = camera()
+    const now = clock(), frame = camera()
     const { w, h, screen } = frame, dpr = Math.min(2,devicePixelRatio)
     if (paths.width !== Math.floor(w*dpr) || paths.height !== Math.floor(h*dpr)) {
       paths.width = w*dpr
@@ -214,7 +218,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     let selected, selectedPoint
     for (const m of missions) {
       const node = nodes.get(m.id)
-      const point = (m === active || (orbitMode && !m.ended)) && locate(m,now)
+      const point = (m === active || (orbitMode && !shown && !m.ended)) && locate(m,now)
       if (!point) { node.hidden = true; continue }
       const q = screen(point.lat,point.lon,point.altitude)
       if (m === active) {
@@ -339,6 +343,17 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     fly(place.lat,place.lon)
   }
 
+  setClock = date => {
+    const switched = !date !== !shown
+    shown = date
+    if (!switched) return tracks()
+    // Come closer to see the scan cross the pin, then return to the usual view.
+    if (date) usual = zoom
+    zoom = date ? 2.4 : usual
+    resize()
+    if (!date) bringIntoView()
+  }
+
   fix.onclick = () => {
     const start = !follow
     stopFollow()
@@ -347,7 +362,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     tracks()
   }
   function tick() {
-    if (document.hidden || drag || flyId) return
+    if (document.hidden || drag || flyId || shown) return
     if (follow && Date.now() - lastFollow >= 4000) {
       const point = locate(active)
       if (point) {
@@ -396,7 +411,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   load('night', 'night').catch(() => {})
 
   function adjust(scale) {
-    zoom = clamp(zoom * scale, 0.7, 1.7)
+    zoom = clamp(zoom * scale, 0.7, shown ? 3 : 1.7)
     resize()
   }
 

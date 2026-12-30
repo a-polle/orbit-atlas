@@ -29,7 +29,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 - In **Filters**, pick any combination of measurements. **Agency country or region** lists the satellites that agencies from there run or help to run. **Match all** keeps only products that cover every selection. If a satellite has several matching products, use the arrow beside the sensor to switch between them.
 - Select **Compare** on two satellite cards to see coverage, resolution and observation frequency side by side. Bookmarks and comparisons stay in your browser.
 - Type a country name in **Explore** and select **Go to** to turn the globe and mark a point on land. Pass predictions apply to that pin. For a specific location, choose a city or enter coordinates.
-- Open **Passes** and search for a city, region or country, enter coordinates or pick a point on the globe. Times start in your time zone. The browser remembers a switch to UTC. Export the predicted passes as a CSV file or add them to a calendar.
+- Open **Passes** and search for a city, region or country, enter coordinates or pick a point on the globe. Times start in your time zone. The browser remembers a switch to UTC. Export the predicted passes as a CSV file or add them to a calendar. **Watch** plays the four minutes before and after a pass on the globe, 30 times faster than in reality. A click on a mark in the chart does the same.
 - **Copy link** in **Passes** opens the same place, filters and satellite for someone else. Passes are counted from the day the link is opened. The link button on a satellite card shares the satellite and product. The view stands after the `#` in the address, so the web server does not receive the place. A place from a link does not replace the one saved in the browser.
 - Use **Get data** to check file formats, typical delivery times and download options. **Find files** searches for recent observations near your location.
 
@@ -51,7 +51,7 @@ We compared 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026 wi
 
 `test/precise.mjs` repeats the comparison for 14 positions, including the largest difference for each satellite. `test/precise.json` includes the CelesTrak records from 30 December, the source filenames and the Earth-fixed coordinates in kilometers.
 
-A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days. If it finds no suitable pass, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
+A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days, or 7 or 13 if you choose so. If it finds no suitable pass in three or seven days, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
 
 The ground track is the path directly below the satellite. Sensor coverage can extend farther to one side. Sentinel-1 radar looks to the right, NISAR to the left, Sentinel-3’s ocean color camera tilts away from the Sun, and SWOT leaves a gap between its two strips. The catalog stores approximate strip edges in kilometers from the track, with positive values to the right of travel. The NISAR and EMIT edges come from image outlines of 18–28 December 2026. Biomass looks to the left as well. Its near edge comes from image outlines of 20 November to 29 December 2026 and its far edge from the 35° limit of its viewing angle. It records one strip about 60 km wide at a time within that range. GRACE-FO delivers monthly maps, so **Passes** leaves it out. Sentinel-6B and EarthCARE measure only below their track, so the planner lists them when the track comes within 10 km.
 
@@ -81,6 +81,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | Commercial imagery and launch schedules | `dist/fleets.js`, `dist/launches.js` |
 | Other sensors on each satellite, shown in the sensor details | `dist/aboard.js` |
 | Pass calculations, timeline and city search | `dist/passes.js`, `dist/geodesic.js`, `dist/planner.js`, `dist/places.json` |
+| Playing a pass on the globe | `dist/replay.js` |
 | File formats, archive queries and downloads | `dist/access.js` and `dist/dataview.js` |
 | Shared links | `dist/links.js` |
 | Maps, spacecraft artwork, fonts and libraries | `dist/art/`, `dist/fonts/` and `dist/lib/`. See [credits and licenses](CREDITS.md). |

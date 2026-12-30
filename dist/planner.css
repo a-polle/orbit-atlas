@@ -82,3 +82,26 @@ button:disabled{opacity:.45;cursor:default}
 .planner dl div{justify-content:flex-start;gap:12px}
 .planner dt{flex:0 0 105px}
 .planner dd{text-align:left}
+
+.where label>span+span{margin-left:4px}
+.long .tick{width:3px;margin-left:-1px}
+.timeline.ready{cursor:pointer}
+[data-watch]{gap:5px;padding:3px 6px;margin:-3px 0;color:var(--bright);font-size:.8rem;border-radius:6px}
+[data-watch]:hover{background:#ffffff0d}
+[data-watch] .icon{width:13px;height:13px}
+#replay{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);width:min(520px,100% - 24px);box-sizing:border-box;padding:11px 14px;background:#0d1623f2;border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 30px #0006}
+#replay .between{gap:10px}
+#replay b{font-size:.92rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replay time{border:0;padding:0;margin:0;letter-spacing:0;font-size:.84rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+#replay .between+.between{margin-top:8px}
+#replay .outline{min-height:34px;padding:0 12px;font-size:.82rem}
+#play{width:36px;height:34px;flex-shrink:0;color:var(--bright);border-radius:8px}
+#play:hover{background:#ffffff0d}
+/* The line in the middle marks the pass itself. */
+#replay input{flex:1;min-width:60px;margin:0;accent-color:var(--bright);background:linear-gradient(#ffd08a,#ffd08a) center/2px 100% no-repeat}
+.replaying .marker span{display:none}
+.replaying #controls,.replaying #about{display:none}
+@media(max-width:610px){
+  .long .axis b:not(:nth-child(3n+1)){display:none}
+  .long .tick{width:2px}
+}

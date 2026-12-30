@@ -1,6 +1,6 @@
 import { nearbyKm, passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
 
-const span = 3, reachDays = 13, hour = 3600000, day = 24 * hour
+const nextDays = 3, reachDays = 13, hour = 3600000, day = 24 * hour
 const memory = 'atlas.place', zoneMemory = 'atlas.zone'
 const zones = { utc: 'UTC', local: undefined }
 const degrees = (value, letters) => Math.abs(value).toFixed(2) + '° ' + letters[value < 0 ? 1 : 0]
@@ -20,8 +20,8 @@ function storedZone() {
   try { return localStorage.getItem(zoneMemory) === 'utc' ? 'utc' : 'local' } catch { return 'local' }
 }
 
-export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, shareLink, turn = () => {}, initialPlace = stored() }) {
-  let place = initialPlace, borrowed = false, jump = false, after = null, zone = storedZone(), only = '', picking = false, names, cache = new Map()
+export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, shareLink, turn = () => {}, watch = () => {}, initialPlace = stored() }) {
+  let place = initialPlace, borrowed = false, jump = false, after = null, zone = storedZone(), only = '', ahead = nextDays, picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
     date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
@@ -29,19 +29,19 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
 
   // Products on the same satellite can need opposite lighting. Recalculate
   // when the product or orbit changes, or when a predicted pass has elapsed.
-  function chances(m) {
+  function chances(m, days) {
     const from = new Date()
-    const key = [m.id, m.product, +epoch(m), Math.floor(from / hour * 4)].join()
+    const key = [m.id, m.product, +epoch(m), Math.floor(from / hour * 4), days].join()
     const saved = cache.get(key)
     if (saved && !(saved.passes?.[0]?.time <= from)) return saved
-    if (cache.size > 100) cache.clear()
+    if (cache.size > 200) cache.clear()
     let result
     if (m.ended) result = { ended: true }
     else if (m.geo) result = { fixed: fixedView(m, place, locate, from) }
     else {
-      result = passes(m, place, locate, { from, days: span }) || {}
+      result = passes(m, place, locate, { from, days }) || {}
       if (result.passes && !result.passes.some(usable)) {
-        const more = passes(m, place, locate, { from: result.until, days: reachDays - span })
+        const more = days < reachDays ? passes(m, place, locate, { from: result.until, days: reachDays - days }) : null
         result.later = more?.passes.find(usable)
         result.miss = [result.miss, more?.miss].filter(Boolean).sort((a, b) => a.missed - b.missed)[0]
         result.until = more?.until || result.until
@@ -53,10 +53,10 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   }
 
   // Combine the satellites that carry the same sensor. Each pass keeps its own.
-  function together(m) {
+  function together(m, days = nextDays) {
     const group = sisters(m).filter(x => !x.ended)
-    if (group.length < 2) return chances(m)
-    const all = group.map(x => ({ m: x, ...chances(x) })).filter(r => r.passes)
+    if (group.length < 2) return chances(m, days)
+    const all = group.map(x => ({ m: x, ...chances(x, days) })).filter(r => r.passes)
     if (!all.length) return {}
     const early = (a, b) => a.time - b.time
     const passes = all.flatMap(r => r.passes.map(p => ({ ...p, by: r.m }))).sort(early)
@@ -120,7 +120,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   }
 
   function rows() {
-    return listed().filter(m => !m.ended && !m.monthly).map(m => ({ m, name: m.craft || nameOf(m), result: together(m) }))
+    return listed().filter(m => !m.ended && !m.monthly).map(m => ({ m, name: m.craft || nameOf(m), result: together(m, ahead) }))
   }
 
   function table(all) {
@@ -168,7 +168,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       setTimeout(results, 30)
       return
     }
-    const start = Date.now(), end = start + span * day, all = rows()
+    const start = Date.now(), end = start + ahead * day, all = rows()
     if (only && !all.some(({ m }) => m.id === only)) only = ''
     const share = t => ((t - start) / (end - start) * 100).toFixed(2) + '%'
     const list = table(all)
@@ -184,11 +184,12 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const age = old ? (start - old) / day : 0
     box.innerHTML = `
       <div class="between where"><div><h3>${escape(place.name)}<button id="forget" aria-label="Clear place" title="Clear place">${icon('x')}</button></h3>${place.name === position(place) ? '' : '<span>' + position(place) + '</span>'}</div>
-        <label>Times in <span><select id="zone"><option value="utc">UTC</option><option value="local" ${zone === 'local' ? 'selected' : ''}>Your time zone</option></select>${icon('chevron-down')}</span></label></div>
+        <label>Times in <span><select id="zone"><option value="utc">UTC</option><option value="local" ${zone === 'local' ? 'selected' : ''}>Your time zone</option></select>${icon('chevron-down')}</span>
+          <span><select id="days" aria-label="Days shown">${[nextDays, 7, reachDays].map(n => `<option value="${n}" ${n === ahead ? 'selected' : ''}>Next ${n} days</option>`).join('')}</select>${icon('chevron-down')}</span></label></div>
       ${age > 7 ? `<p class="stale">${icon('triangle-alert')}The oldest orbit record is ${Math.floor(age)} days old. Pass times may be off by several minutes. A narrow scan could miss your pin.</p>` : ''}
-      <div class="timeline" aria-hidden="true">
+      <div class="timeline ${ahead > nextDays ? 'long' : ''}" aria-hidden="true">
         <div class="shades">${shade(start, end)}${days.map(t => `<i class="midnight" style="left:${share(t)}"></i>`).join('')}</div>
-        <div class="line axis"><span></span><div>${days.map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
+        <div class="line axis"><span></span><div>${days.filter(t => ahead === nextDays || end - t > ahead * day * 0.07).map(t => `<b style="left:min(${share(t)}, 100% - 44px)">${time(new Date(t), { weekday: 'short', day: 'numeric' })}</b>`).join('')}</div></div>
         ${all.map(({ m, name, result }) => `<div class="line" data-row="${m.id}"><span title="${name}">${m.shortName || name}</span><div>${
           result.fixed?.visible ? '<i class="always"></i>' : rowNote(m, result) ? `<em>${rowNote(m, result)}</em>` :
           result.passes.map(p => `<i class="tick ${p.unfit ? 'unfit' : ''}" style="left:${share(p.time)}"></i>`).join('')}</div></div>`).join('')}
@@ -198,8 +199,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       <div class="between passhead"><h3>Passes</h3><div>
         <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m, name }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
         <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button><button class="outline" id="link" title="Copy a link to this place and selection">Copy link</button></div></div>
-      ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th></tr></thead><tbody>
-        ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.craft || m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
+      ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th><th></th></tr></thead><tbody>
+        ${list.map(({ m, pass }, i) => `<tr><th>${time(pass.time)}</th><td>${m.craft || m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td><td><button data-watch="${i}" aria-label="Watch ${m.craft || m.name}, ${time(pass.time)}">${icon('play')}Watch</button></td></tr>`).join('')}
         </tbody></table></div>` : !all.length && listed().some(m => m.monthly)
           ? '<p>GRACE-FO provides monthly gravity maps. A single pass cannot measure water storage.</p>'
           : '<p>No passes are expected for this selection.</p>'}
@@ -220,6 +221,14 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       try { localStorage.setItem(zoneMemory, zone) } catch {}
       results(); refresh(); box.querySelector('#zone').focus()
     }
+    box.querySelector('#days').onchange = e => {
+      ahead = Number(e.target.value)
+      box.innerHTML = ''
+      results()
+      // The longer search starts after the message is on screen.
+      setTimeout(() => box.querySelector('#days')?.focus(), 40)
+    }
+    for (const b of box.querySelectorAll('[data-watch]')) b.onclick = () => replay(list[b.dataset.watch])
     box.querySelector('#only').onchange = e => { only = e.target.value; results(); box.querySelector('#only').focus() }
     box.querySelector('#csv').onclick = () => save(file('.csv'), 'text/csv', csv(list))
     box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
@@ -234,10 +243,16 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     jump = false
   }
 
+  const replay = ({ m, pass }) => watch({ m, pass, place, clock: date =>
+    time(date, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + zoneName() })
+
   // Snap to the nearest pass so narrow marks are easy to select.
   function hover(line, all, start, end) {
     const tip = line.querySelector('#tip')
-    line.onpointerleave = () => tip.hidden = true
+    let near = null
+    line.onpointerleave = () => { tip.hidden = true; near = null }
+    // A tap only shows the note. The table has a button for touch screens.
+    line.onclick = e => { if (near && e.pointerType === 'mouse') replay(near) }
     line.onpointermove = line.onpointerdown = e => {
       const row = e.target.closest('[data-row]'), entry = row && all.find(({ m }) => m.id === row.dataset.row)
       const track = row?.querySelector('div').getBoundingClientRect(), list = entry?.result.passes
@@ -245,6 +260,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       const pass = list?.length && !rowNote(entry.m, entry.result) && x >= 0 ? list.reduce((a, b) =>
         Math.abs((a.time - start) / (end - start) * track.width - x) < Math.abs((b.time - start) / (end - start) * track.width - x) ? a : b) : null
       const fixed = entry?.result.fixed
+      near = pass && { m: pass.by || entry.m, pass }
+      line.classList.toggle('ready', Boolean(near))
       tip.hidden = !pass && !fixed?.visible
       if (tip.hidden) return
       tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${entry.m.craft || (pass.by || entry.m).name}<br>${Math.round(pass.km)} km ${pass.side} of the ground track<br>View angle ${Math.round(pass.zenith)}°, Sun ${Math.round(pass.sun)}°` :
@@ -390,5 +407,10 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     document.body.classList.remove('picking')
   }
 
-  return { open, next, clicked, cancel, find, choose, place: () => place }
+  function again() {
+    open(null, only)
+    jump = true
+  }
+
+  return { open, again, next, clicked, cancel, find, choose, place: () => place }
 }
