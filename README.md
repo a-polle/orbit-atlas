@@ -76,4 +76,8 @@ Serve only `dist/`. On mm11, Tailscale Serve points HTTPS port 9445 at `~/.local
 
 The user timer in `ops/` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, with up to five minutes of jitter. It runs while the user service manager is active, skips checks less than ten hours apart and validates new records before updating `dist/elements.json`. Preserve the host’s copy during deployment if it is newer.
 
+## Public site
+
+`ops/cloudflare.sh release` uploads the files committed on `main` to https://orbit-atlas-eo.pages.dev. `stage` prepares and checks a copy without uploading it. The timer `ops/orbit-atlas-public.timer` runs on hw, uploads fresh orbit records twice a day with the files of the last release and catches up after the laptop wakes. The security headers are in `dist/_headers`. Add the address of any new archive to `connect-src` there.
+
 If the shared file is more than 24 hours old, the browser can request fresh records directly from CelesTrak. It sends only public group names and catalog numbers. Each browser limits requests to one attempt per site every 12 hours and keeps the last valid records if a request fails.
