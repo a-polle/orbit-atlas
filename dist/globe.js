@@ -244,6 +244,12 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     footprint.hidden = cone.hidden = Boolean(active?.ended || active?.monthly)
     past.hidden = Boolean(active?.geo)
     if (selectedPoint) {
+      if (active.pointing) {
+        const km = Math.round(strips(active, selectedPoint.altitude)[0][1])
+        const label = 'Reach · ±' + km + ' km'
+        const span = footprint.querySelector('span')
+        if (span.textContent !== label) span.textContent = label
+      }
       drawLine(ctx,active,frame,now)
       coverage(ctx,frame,active,now,selectedPoint,selected,!footprint.hidden && enabled(footprint),!cone.hidden && enabled(cone),!active.geo && enabled(past))
       const ground = screen(selectedPoint.lat,selectedPoint.lon)
@@ -443,9 +449,9 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     if (changed) stopFollow()
     active = current
     if (current && !current.ended) {
-      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' :
-        current.spots ? 'Can point · ' + strips(current)[0][1] + ' km each side' : 'Swath · ' + swath(current)
-      footprint.title = current.geo ? 'Estimated viewing area for ' + current.sensor :
+      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
+      footprint.title = current.pointing ? 'How far ' + current.sensor + ' can aim on either side of the track' :
+        current.geo ? 'Estimated viewing area for ' + current.sensor :
         'Estimated coverage for ' + current.sensor + ' from ' + minutes + ' minutes ago to ' + minutes + ' minutes ahead'
     }
     locked = pinned
@@ -461,7 +467,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         node.innerHTML = '<i></i><span></span>'
         // A short wait, so crossing a marker on the way to a button changes nothing.
         let wait
-        node.onpointerenter = e => { if (e.pointerType === 'mouse') wait = setTimeout(() => preview(m),250) }
+        node.onpointerenter = e => { if (e.pointerType === 'mouse') wait = setTimeout(() => { if (node.isConnected && !node.hidden) preview(m) },250) }
         node.onpointerleave = () => clearTimeout(wait)
         node.onfocus = () => preview(m)
         node.onclick = () => pin(m)

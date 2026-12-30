@@ -48,10 +48,14 @@ export function sunElevation(place, date) {
     Math.cos(place.lat * rad) * Math.cos(sun.lat * rad) * Math.cos((sun.lon - place.lon) * rad)) / rad
 }
 
-// Strips the instrument sees, in km from the ground track. Positive values lie
-// to the right of the flight direction. Most instruments look to both sides, so
-// a mission only lists strips when it does not.
-export const strips = m => m.strips || [[-m.swath / 2, m.swath / 2]]
+// Distances on the ground, positive to the right of travel. For an instrument
+// that can aim at targets, intersect its outermost line of sight with Earth.
+export function strips(m, altitude = m.altitude) {
+  if (!m.pointing) return m.strips || [[-m.swath / 2, m.swath / 2]]
+  const angle = m.pointing * rad
+  const limit = earth * (Math.asin((1 + altitude / earth) * Math.sin(angle)) - angle)
+  return [[-limit, limit]]
+}
 
 // Invert viewZenith to draw the same boundary the pass planner uses.
 export function diskAngle(altitude) {
@@ -70,13 +74,13 @@ export function scanAt(m, here, next) {
     const [x,y,z] = base.map((v,i) => v * along + right[i] * across)
     return {lat:Math.atan2(z,Math.hypot(x,y)) / rad, lon:Math.atan2(y,x) / rad}
   }
-  return strips(m).map(([a,b]) => {
+  return strips(m, here.altitude).map(([a,b]) => {
     const count = Math.ceil((b - a) / 120)
     return Array.from({length:count + 1}, (_,i) => point(a + (b - a) * i / count))
   })
 }
 
-const gap = (offset, m) => Math.min(...strips(m).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
+const gap = (offset, m, altitude) => Math.min(...strips(m, altitude).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
 const reach = m => Math.max(...strips(m).flat().map(Math.abs))
 
 // Distance from the track with its sign. Compares two moments one second apart
@@ -125,7 +129,7 @@ export function passes(m, place, locate, { from = new Date(), days = 3, step = 2
         const { here, offset } = view, km = Math.abs(offset), sun = sunElevation(place, new Date(moment))
         const pass = {
           time: new Date(moment), km, side: offset > 0 ? 'right' : 'left', sun,
-          zenith: viewZenith(km, here.altitude), missed: gap(offset, m),
+          zenith: viewZenith(km, here.altitude), missed: gap(offset, m, here.altitude),
           unfit: m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0, low: Boolean(m.sunlit) && sun > 0 && sun < lowSun
         }
         if (!pass.missed) found.push(pass)

@@ -286,6 +286,7 @@ function orbitInfo() {
     m.ended ? 'This satellite is retired but still circles Earth. The marker shows its estimated position.' :
     'The marker shows the estimated position, and the dotted line points to the ground directly below.'
   const area = m.area ? `The green outline estimates ${m.sensor}’s daytime coverage. Both the map and Passes require the satellite to be at least ${90 - fullDiskLimit}° above the horizon.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
+    : m.pointing ? `The shaded strip shows where ${m.sensor} could aim from ${minutes} minutes ago to ${minutes} minutes ahead. The bright line marks its current reach. ${m.swathNote}`
     : `The bright line marks the estimated scan now. The shaded strip shows possible coverage by ${m.sensor} over the last ${minutes} minutes and the next ${minutes}. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position is less certain.':''}</p>

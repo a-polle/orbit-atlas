@@ -17,14 +17,25 @@ test('swath edges follow each product along the ground track', () => {
     assert.equal(rows.at(-1).seconds,60*minutes)
     for (const {seconds,scans} of rows) {
       const p = locate(m,new Date(+when + seconds*1000))
-      assert.equal(scans.length,strips(m).length)
-      for (const [i,[a,b]] of strips(m).entries()) {
+      assert.equal(scans.length,strips(m,p.altitude).length)
+      for (const [i,[a,b]] of strips(m,p.altitude).entries()) {
         const start = scans[i][0], end = scans[i].at(-1)
         close(distance(p,start),Math.abs(a))
         close(distance(p,end),Math.abs(b))
         close(distance(start,end),b-a)
       }
     }
+  }
+})
+
+test('pointing range follows altitude while the width of one observation stays fixed', () => {
+  const gedi = products.find(m => m.sensor === 'GEDI')
+  for (const [m, width, reach] of [[gedi,4.2,45],[find('gosat_2'),9.7,440],[find('tanager_1'),18.6,254],[find('tanager_2'),18.6,278]]) {
+    const [[left,right]] = strips(m)
+    assert.equal(m.swath,width)
+    assert.equal(Math.round(right),reach)
+    close(left,-right)
+    assert.ok(strips(m, m.altitude + 10)[0][1] > right)
   }
 })
 

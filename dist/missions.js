@@ -27,7 +27,7 @@ const tanager = {
   family:'Tanager-1/2', through:2029, image:'tanager.png', credit:'Planet Labs PBC',
   artSource:'https://www.jpl.nasa.gov/news/nasa-designed-greenhouse-gas-detection-instrument-launches/',
   alias:'Carbon Mapper hyperspectral plume leak point source', sensor:'Tanager', instrument:'Tanager imaging spectrometer',
-  tech:'Spectrometer', measures:['methane','carbon'], sunlit:true, pixel:'30 m', km:0.03, swath:18.6,
+  tech:'Spectrometer', measures:['methane','carbon'], sunlit:true, pixel:'30 m', km:0.03, swath:18.6, pointing:30,
   interval:null, frequency:'Variable', cycle:'Targeted observations', coverage:'Selected regions',
   product:'L3B plume images', provider:'Carbon Mapper', data:'https://data.carbonmapper.org/',
   source:'https://carbonmapper.org/articles/product-guide',
@@ -130,7 +130,7 @@ export const missions = [
     reference: 'https://www.goes-r.gov/spacesegment/abi.html'
   },
   {
-    norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, spots: true, strips: [[-440,440]], sunlit: true,
+    norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, spots: true, pointing:35, sunlit: true,
     swathNote: 'The sensor can point 35° to either side, about 440 km from its track. It measures single spots 9.7 km across, and the target plan decides whether your pin is one of them.',
     id: 'gosat_2', name: 'GOSAT-2', alias: 'Ibuki 2',
     agencies: {
@@ -168,12 +168,12 @@ export const missions = [
   },
   ...recent,
   {
-    ...tanager, id:'tanager_1', norad:60507, name:'Tanager-1', launch:'2024-08-16', altitude:435, strips:[[-254,254]],
+    ...tanager, id:'tanager_1', norad:60507, name:'Tanager-1', launch:'2024-08-16', altitude:435,
     agencies:{ Planet:'https://docs.planet.com/data/imagery/tanager/', JPL:tanager.artSource },
     reference:'https://carbonmapper.org/articles/new-tanager-1-methane-data'
   },
   {
-    ...tanager, id:'tanager_2', norad:100886, name:'Tanager-2', launch:'2026-10-01', altitude:475, strips:[[-278,278]],
+    ...tanager, id:'tanager_2', norad:100886, name:'Tanager-2', launch:'2026-10-01', altitude:475,
     agencies:{ Planet:'https://www.planet.com/pulse/sharing-first-light-images-from-tanager-2-and-superdove-flock-4j/' },
     reference:'https://carbonmapper.org/articles/Tanager-2_Data_Added'
   },
