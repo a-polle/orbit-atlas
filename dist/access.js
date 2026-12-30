@@ -133,7 +133,7 @@ const records = {
   icesat_2: {
     kind: 'Points', gives: 'Ice surface heights every 20 m along the laser tracks.',
     format: 'HDF5', opens: python, account: 'Free', hours: 1145, arrives: 'About 7 weeks', size: '60–90 MB', since: 'October 2018',
-    files: [['Search Earthdata', search('ATL06')]], newest: ['nasa', 'ATL06']
+    files: [['Search Earthdata', search('ATL06')]], newest: ['nasa', 'ATL06', undefined, true]
   },
   pace: {
     kind: 'Map', gives: 'Chlorophyll estimates and other measurements of ocean biology derived from water color.',

@@ -51,13 +51,15 @@ test('retired satellites are searched in their last months, narrow tracks by are
   assert.match(sent().get('$filter'), /S1B_IW_GRDH.*gt 2021-08-26T/)
   await newest(access['sentinel_1b:IW SLC'], place)
   assert.match(sent().get('$filter'), /S1B_IW_SLC.*gt 2021-08-26T/)
-  await newest(access.calipso, place)
-  assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51')
-  assert.equal(sent().get('point'), null)
-  for (const product of ['GEDI02_A','GEDI_L4A_AGB_Density_V3_2508']) {
-    await newest(access['iss:'+product], place)
+  const tracks = {
+    calipso:'CAL_LID_L2_05kmAPro-Standard-V4-51', icesat:'GLAH06', icesat_2:'ATL06',
+    'iss:GEDI02_A':'GEDI02_A', 'iss:GEDI_L4A_AGB_Density_V3_2508':'GEDI_L4A_AGB_Density_V3_2508'
+  }
+  for (const [key,product] of Object.entries(tracks)) {
+    await newest(access[key], place)
     assert.equal(sent().get('short_name'), product)
-    assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51')
+    assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51', key)
+    assert.equal(sent().get('point'), null)
   }
 })
 
