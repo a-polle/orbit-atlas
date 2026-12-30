@@ -16,7 +16,7 @@ function stored() {
   } catch { return null }
 }
 
-export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, initialPlace = stored() }) {
+export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, turn = () => {}, initialPlace = stored() }) {
   let place = initialPlace, after = null, zone = 'utc', only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
@@ -137,7 +137,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const box = modal.querySelector('#planned')
     if (!box) return
     if (!place) {
-      box.innerHTML = `<div class="empty">${icon('map-pin')}<b>Choose a place</b><p>Search for a city, enter coordinates or pick a point on the globe.</p></div>`
+      box.innerHTML = `<div class="empty">${icon('map-pin')}<b>Choose a place</b><p>Search for a city or country, enter coordinates or pick a point on the globe.</p></div>`
       return
     }
     // Let the window appear before the longer searches start.
@@ -227,11 +227,25 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     try { localStorage.setItem(memory, JSON.stringify(place)) }
     catch { notify('Your browser can’t save this location. It’ll clear when you reload.') }
     refresh()
+    turn(place)
   }
 
   async function cities() {
     names ||= fetch('./places.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { names = null; return [] })
     return names
+  }
+
+  // Countries have no parent in the list. Their pin sits near the middle.
+  const target = ([name, country, lat, lon]) =>
+    ({ name: country || name.startsWith('Central') ? name : 'Central ' + name.replace(/^The /, ''), lat, lon })
+  const begins = wanted => ([name, , , , other]) => plain(name).startsWith(wanted) || plain(other || '').startsWith(wanted)
+
+  // For the satellite search: countries by their first letters, cities by their full name.
+  async function find(query) {
+    const wanted = plain(query.trim())
+    if (wanted.length < 3) return []
+    return (await cities()).filter(p => p[1] ? [p[0], p[4]].some(name => name && plain(name) === wanted) : begins(wanted)(p))
+      .slice(0, 2).map(p => ({ title: p[0], place: target(p) }))
   }
 
   async function suggest(input, list) {
@@ -243,10 +257,10 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       const wanted = plain(query)
       const all = wanted.length > 1 ? await cities() : []
       if (input.value.trim() !== query) return
-      const match = all.filter(([name, , , , ascii]) => plain(name).startsWith(wanted) || plain(ascii || '').startsWith(wanted)).slice(0, 6)
-      list.innerHTML = match.map(([name, country]) => `<button type="button" role="option">${icon('map-pin')}${escape(name)}<small>${escape(country)}</small></button>`).join('') ||
-        (wanted.length > 1 ? '<p>No matching city. Try coordinates such as 43.06, 141.35.</p>' : '')
-      list.querySelectorAll('button').forEach((b, i) => b.onclick = () => take({ name: match[i][0], lat: match[i][2], lon: match[i][3] }))
+      const match = all.filter(begins(wanted)).slice(0, 6)
+      list.innerHTML = match.map(([name, country]) => `<button type="button" role="option">${icon('map-pin')}${escape(name)}<small>${escape(country || 'Country or region')}</small></button>`).join('') ||
+        (wanted.length > 1 ? '<p>No matching place. Try coordinates such as 43.06, 141.35.</p>' : '')
+      list.querySelectorAll('button').forEach((b, i) => b.onclick = () => take(target(match[i])))
     }
     list.hidden = !list.innerHTML
     function take(p) {
@@ -268,7 +282,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     cancel()
     after = done
     show('Satellite passes', `<div class="content planner">
-      <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City or coordinates" aria-label="City or coordinates" autocomplete="off"></label>
+      <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City, country or coordinates" aria-label="City, country or coordinates" autocomplete="off"></label>
         <button type="button" class="outline" id="here">${icon('crosshair')}My location</button>
         <button type="button" class="outline" id="pick">${icon('globe')}Pick on globe</button>
         <div id="found" role="listbox" hidden></div></form>
@@ -326,5 +340,5 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     document.body.classList.remove('picking')
   }
 
-  return { open, next, clicked, cancel, place: () => place }
+  return { open, next, clicked, cancel, find, choose, place: () => place }
 }

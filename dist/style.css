@@ -49,6 +49,13 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #categories button{flex:auto;color:#c4cedc;font-size:.79rem;gap:5px;letter-spacing:-.02em;border:1px solid var(--border);min-height:32px;border-radius:20px;padding:0 7px;white-space:nowrap}
 #categories button:hover{border-color:#ffffff55}
 #categories [aria-pressed=true]{color:#80e4ff;border-color:#55d1ff66;background:#123445}
+#goto{padding:0 10px 6px;flex-shrink:0}
+#goto button{width:100%;min-height:44px;padding:0 12px;gap:10px;justify-content:flex-start;text-align:left;border:1px solid #ffffff1f;border-radius:10px;color:#cfdae8;font-size:.875rem}
+#goto button+button{margin-top:5px}
+#goto button:hover{background:#ffffff0c}
+#goto b{color:white;font-weight:600}
+#goto .icon:last-child{margin-left:auto}
+#goto .icon:first-child{color:#ffd08a}
 #list{padding:4px 10px 10px;overflow-y:auto;overscroll-behavior:contain}
 .row{position:relative;border-radius:12px;margin:0 0 3px;border:1px solid transparent;transition:background .16s}
 .row:last-child{margin-bottom:0}

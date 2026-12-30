@@ -21,9 +21,10 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 - In **Explore**, hover over a satellite or move to it with Tab. Click, tap or press Enter to pin the preview. Select it again to unpin it.
 - Select an agency name under the satellite to open its official mission page. **Get data** includes the instrument references and illustration credit under **Sensor details and sources**.
 - Drag the **globe** or use the arrow keys to rotate Earth. The crosshair follows the selected satellite. Select the coordinates to see where the orbit data came from and how old it is.
-- In **Filters**, pick any combination of measurements. **Match all** keeps only products that cover every selection. If a satellite has several matching products, use the arrow beside the sensor to switch between them.
+- In **Filters**, pick any combination of measurements. **Country or region** lists the satellites that agencies from there run or help to run. **Match all** keeps only products that cover every selection. If a satellite has several matching products, use the arrow beside the sensor to switch between them.
 - Select **Compare** on two satellite cards to see coverage, resolution and observation frequency side by side. Bookmarks and comparisons stay in your browser.
-- Open **Passes** and search for a city, enter coordinates or pick a point on the globe. Export the predicted passes as a CSV file or add them to a calendar.
+- Type the name of a country into the search box to turn the globe there and mark it. For a country, passes are calculated for a point near its middle.
+- Open **Passes** and search for a city or country, enter coordinates or pick a point on the globe. Export the predicted passes as a CSV file or add them to a calendar.
 - Use **Get data** to check file formats, typical delivery times and download options. **Find files** searches for recent observations near your location.
 
 ## Reading the results

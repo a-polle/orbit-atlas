@@ -1,7 +1,7 @@
 import { missions, products, date, age, status, orbit, sunset, today, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
 import { symbolFor, measureName, select, matchingMeasure, byKey, color, label, sisters, rowName } from './catalog.js'
 import { filterDialog, categories } from './filters.js'
-import { initGlobe, projectPlace } from './globe.js'
+import { initGlobe, projectPlace, turnTo } from './globe.js'
 import { initPlanner } from './planner.js'
 import { initData } from './dataview.js'
 import { epoch, locate, freshness } from './orbits.js'
@@ -113,7 +113,7 @@ function render(keepScroll = false) {
       </button>
       ${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}
     </div>`).join('') || `<div class="empty">${icon(savedOnly ? 'bookmark' : 'search')}
-      <b>${savedOnly && !saved.size ? 'No saved satellites' : 'No matches'}</b>
+      <b>${savedOnly && !saved.size ? 'No saved satellites' : 'No matching satellites'}</b>
       <p>${savedOnly && !saved.size ? 'Bookmark a satellite to keep it here.' : 'Try a different search or clear the filters.'}</p>
       <button class="outline" data-action="clear">Show all satellites</button></div>`
   for (const [i,row] of document.querySelectorAll('.row').entries()) {
@@ -125,6 +125,21 @@ function render(keepScroll = false) {
   }
   $('#list').scrollTop = scroll
   update()
+  suggestPlaces()
+}
+
+// Offer to turn the globe when the search text is also the name of a place.
+async function suggestPlaces() {
+  const box = $('#goto'), text = query(), found = await planner.find(text)
+  if (query() !== text) return
+  box.hidden = !found.length
+  box.innerHTML = found.map(({title}) => `<button>${icon('map-pin')}<span>Go to <b>${title}</b> on the map</span>${icon('chevron-right')}</button>`).join('')
+  for (const [i,b] of [...box.children].entries()) b.onclick = () => {
+    $('#search').value = ''
+    render()
+    planner.choose(found[i].place)
+    toast(found[i].place.name + ' is marked for Passes')
+  }
 }
 
 // Switch between satellites that carry the same sensor.
@@ -216,7 +231,7 @@ const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="sources">${link(m.data,m.provider)}${link(wmo(m),'Orbit and dates · WMO OSCAR')}${link(m.source,'Sensor or product details')}${link(m.reference,'Mission notes')}${m.swathSource ? link(m.swathSource,'Swath width') : ''}</div>
   <p class="fine">${m.photo ? 'Photograph' : 'Illustration'}${m.pictured ? ' of ' + m.pictured : ''} · ${link(m.artSource,m.credit)}</p>`
-const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast})
+const planner = initPlanner({locate,epoch,icon,show,modal,listed:()=>list,sisters:m=>sisters(m,groups.get(rowKey(m)) || [m]),nameOf:m=>rowName(sisters(m,groups.get(rowKey(m)) || [m])),refresh:()=>{ update(); mark() },notify:toast,turn:turnTo})
 const data = initData({icon,show,modal,planner,productKey,details})
 
 function mark() {
@@ -295,7 +310,7 @@ function guide() {
     <p><b>Past 24 h</b> estimates where the satellite passed over Earth using its current orbit record. The gold line fades with age. Labels show recent hours in UTC. Find retired satellites under <b>Legacy missions</b>.</p>
     <p class="fine">We checked 31,015 positions of Sentinel-1C and 1D against ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} from 27–30 December 2026. The median difference was 0.48 km and the largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Find observations</h3>
-    <p>In <b>Passes</b>, search for a city or pick a point on the globe. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
+    <p>Type a country into the search box to turn the globe there. In <b>Passes</b>, search for a city or country, or pick a point on the globe. For a country, the pin is near its middle, and the passes are for that point. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
     <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
     <h3>Who runs this</h3>
@@ -310,6 +325,7 @@ function clear() {
   render()
 }
 $('#search').oninput = () => render()
+$('#search').onkeydown = e => { if (e.key === 'Enter' && !list.length) $('#goto button')?.click() }
 $('#explore').onclick = () => { savedOnly = false; clear() }
 $('#saved').onclick = () => { savedOnly = !savedOnly; clear() }
 $('#compare').onclick = comparison

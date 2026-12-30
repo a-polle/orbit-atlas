@@ -1,4 +1,4 @@
-import { topics, measures, topic, symbolFor, fields, dataFilters, select, measureName } from './catalog.js'
+import { topics, measures, topic, symbolFor, fields, mainFilters, select, measureName } from './catalog.js'
 
 const keys = Object.keys(measures)
 const area = name => keys.filter(key => topic(key) === name)
@@ -36,7 +36,7 @@ export function categories({icon, change}) {
 
 export function filterDialog({filters, icon, query, saved, show, change, modal}) {
   const selected = filters.measures || []
-  const sensorFields = fields.filter(field => !dataFilters.includes(field))
+  const sensorFields = fields.filter(field => !mainFilters.includes(field))
   const inputs = list => `<div class="fields">${list.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
           <option value="">${key==='sort'?'Default order':'Any'}</option>
           ${choices.map(([v,name])=>`<option value="${v}" ${String(v)===filters[key]?'selected':''}>${name}</option>`).join('')}
@@ -50,7 +50,7 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
         return `<label style="--tone:${tone}" title="${title}"><input type="checkbox" name="measure" value="${key}" ${selected.includes(key)?'checked':''}>
           <span>${icon(symbolFor(key))}${measureName(key)}</span></label>`
       }).join('')}</div>
-      <h3 class="dataHead">Data and downloads</h3>${inputs(dataFilters)}
+      <h3 class="dataHead">Data and country</h3>${inputs(mainFilters)}
       <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
         ${inputs(sensorFields)}
         <p class="fine">For ranges, filters use the longer interval and the larger pixel dimension. A repeat pass may follow the same path without collecting an image. Mission end years are estimates.</p>

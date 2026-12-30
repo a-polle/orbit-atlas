@@ -57,9 +57,22 @@ export const color = key => topics[topic(key)][2]
 export const byKey = id => products.find(m => productKey(m) === id)
 
 const group = values => [...new Set(values)].sort().map(name => [name, name])
-export const dataFilters = dataFields(productKey)
+// The home of each agency. A joint mission belongs to every partner's country,
+// and French missions count as European too.
+const homes = {
+  'United States': ['NASA','NOAA','USGS','JPL','SAO'],
+  Europe: ['ESA','Copernicus','EUMETSAT','CNES'],
+  Japan: ['JAXA','JMA','NIES','MOE'],
+  France: ['CNES'],
+  India: ['ISRO']
+}
+export const countries = m => Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
+export const mainFilters = [
+  ...dataFields(productKey),
+  ['country','Country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
+]
 export const fields = [
-  ...dataFilters,
+  ...mainFilters,
   ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
   ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
   ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],
@@ -77,7 +90,7 @@ export const fields = [
 const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_]/g,' ')
 const words = key => [topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const index = new Map(products.map(m => [
-  m, normalize([m.name, m.alias, ...Object.keys(m.agencies), m.sensor, m.instrument, m.product, m.tech, m.coverage,
+  m, normalize([m.name, m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
 ]))
 

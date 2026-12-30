@@ -9,7 +9,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
 
   function open(m) {
     const a = access[productKey(m)], place = planner.place()
-    const facts = [['File format', a.format], ['Software', a.opens.join(', ')], ['Account', a.accountNote || accountText[a.account]],
+    const facts = [['File format', a.format], ['Software', a.opens.join(', ')], ['Sign-up', a.accountNote || accountText[a.account]],
       ['Typical delay', a.arrives], ['Typical file size', a.size], [m.ended || a.format?.startsWith('CSV') ? 'Archive' : 'Data since', a.since]].filter(([, value]) => value)
     show(m.name + ' data', `<div class="content dataview">
       <p class="gives">${a.gives}</p>

@@ -6,6 +6,8 @@ import { swath } from './missions.js'
 
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
+let turn = () => {}
+export const turnTo = place => turn(place)
 
 const coord = (value, pos, neg) => Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos)
 const coordinates = point => coord(point.lat, 'N', 'S') + '  ' + coord(point.lon, 'E', 'W')
@@ -297,9 +299,13 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         target = sides.sort((a,b) => Math.abs(a.lat) - Math.abs(b.lat))[0] || p
       }
     }
+    fly(target.lat - (!center && active.geo ? 10 : 0),target.lon,offset)
+  }
+
+  function fly(toLat, toLon, offset = 0) {
     const startLon = lon, startLat = lat, start = performance.now()
-    const diff = ((target.lon - lon) % 360 + 540) % 360 - 180
-    const targetLat = clamp(target.lat - (!center && active.geo ? 10 : 0),-86,86)
+    const diff = ((toLon - lon) % 360 + 540) % 360 - 180
+    const targetLat = clamp(toLat,-86,86)
     const shift = diff < 0 ? offset : -offset
     const animate = tick => {
       const t = reducedMotion.matches ? 1 : clamp((tick-start)/480,0,1)
@@ -311,6 +317,11 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
       flyId = t<1 ? requestAnimationFrame(animate) : null
     }
     flyId = requestAnimationFrame(animate)
+  }
+
+  turn = place => {
+    stopFollow()
+    fly(place.lat,place.lon)
   }
 
   fix.onclick = () => {

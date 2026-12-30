@@ -88,3 +88,19 @@ test('places can be typed in several ways', () => {
   assert.deepEqual(parsePlace('53.16S 70.91W'), { lat: -53.16, lon: -70.91 })
   for (const text of ['Sapporo', '', '43.06', '95, 10', '10, 190', '1 2 3', '10E 20E', '10N 20N']) assert.equal(parsePlace(text), null, text)
 })
+
+test('the search finds countries by their first letters and cities by full name', async t => {
+  const list = JSON.parse(readFileSync(new URL('../dist/places.json', import.meta.url), 'utf8'))
+  t.mock.method(globalThis, 'fetch', async () => Response.json(list))
+  const { find } = initPlanner({ initialPlace: null })
+  const [japan] = await find('japa')
+  assert.equal(japan.title, 'Japan')
+  assert.equal(japan.place.name, 'Central Japan')
+  assert.ok(Math.abs(japan.place.lat - 36) < 2 && Math.abs(japan.place.lon - 138) < 2)
+  assert.equal((await find('USA'))[0].title, 'United States of America')
+  assert.equal((await find('central african'))[0].place.name, 'Central African Republic')
+  assert.equal((await find('Sapporo'))[0].place.name, 'Sapporo')
+  // Ordinary satellite searches must not suggest a place.
+  for (const text of ['no', 'sentinel', 'fire', 'aqua', 'methane', 'landsat', 'radar', 'sappor']) assert.deepEqual(await find(text), [], text)
+  for (const [name, , lat, lon] of list) assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, name)
+})

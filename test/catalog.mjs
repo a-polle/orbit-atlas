@@ -3,12 +3,25 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
-import { fields, measures, select, sisters, rowName } from '../dist/catalog.js'
+import { countries, fields, measures, select, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
   const [himawari] = select({agency:'JMA'},'JMA').list
   assert.equal(himawari.agencies.JMA, 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html')
   assert.equal(select({agency:'NIES'},'JAXA').list[0].id, 'gosat_2')
+})
+
+test('the country filter lists a joint mission under each partner', () => {
+  const names = country => select({country}).list.map(m => m.name)
+  assert.deepEqual(names('India'),['NISAR'])
+  assert.deepEqual(names('France').sort(),['CALIPSO','SWOT'])
+  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GPM Core','Himawari-9','TRMM'])
+  assert.ok(names('Europe').includes('EarthCARE') && !names('Europe').includes('NISAR'))
+  assert.equal(select({},'india').list[0].id,'nisar')
+  // A new agency needs a home, or its satellites would drop out of the filter.
+  for (const m of missions) for (const agency of Object.keys(m.agencies)) {
+    assert.ok(countries({agencies:{[agency]:''}}).length, agency)
+  }
 })
 
 test('every product has an identifier, use cases, artwork and source links', () => {

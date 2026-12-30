@@ -56,7 +56,7 @@ const records = {
   },
   sentinel_2c: {
     kind: 'Image', gives: 'True-color images with 10 m pixels, made from three of the 12 visible and infrared bands.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'None for direct downloads', hours: 4, arrives: 'About 4 hours', size: '160 MB per image', since: 'October 2024',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for direct downloads', hours: 4, arrives: 'About 4 hours', size: '160 MB per image', since: 'October 2024',
     files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2', 'sentinel-2c']
   },
   sentinel_1c: {
@@ -117,7 +117,7 @@ const records = {
   },
   landsat_7: {
     kind: 'Image', gives: 'Images with 30 m pixels in visible and infrared light, corrected for haze. The download below is one band.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'None for single bands', size: '60 MB per band', since: 'June 1999 to January 2024',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands', size: '60 MB per band', since: 'June 1999 to January 2024',
     files: [['Open EarthExplorer', 'https://earthexplorer.usgs.gov/']], newest: ['landsat', 'red', 'Red band', 'landsat-7']
   },
   envisat: {
@@ -208,7 +208,7 @@ export const dataFields = key => {
   return [
     ['kind', 'Data type', [['Image', 'Images'], ['Map', 'Maps'], ['Points', 'Point data']], test((a, v) => a.kind === v)],
     ['opens', 'Software', values('opens').map(v => [v, v]), test((a, v) => a.opens.includes(v))],
-    ['account', 'Account', [['None', 'No account needed']], test((a, v) => a.account === v)],
+    ['account', 'Sign-up for download', [['None', 'Not needed']], test((a, v) => a.account === v)],
     ['hours', 'Typical delay', [[1, 'Within 1 hour'], [3, 'Within 3 hours'], [24, 'Within 1 day'], [168, 'Within 1 week']], test((a, v) => a.hours <= Number(v))]
   ]
 }
