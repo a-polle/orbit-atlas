@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
-import { aboard } from '../dist/aboard.js'
+import { aboard, otherSensors } from '../dist/aboard.js'
 import { countries, fields, measures, select, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
@@ -147,4 +147,17 @@ test('Sentinel-1 opens with images for floods and offers phase files for ground 
   assert.deepEqual(shown({measures:['flood']}, ''), ['IW GRDH','IW GRDH'])
   assert.deepEqual(shown({measures:['deformation']}, ''), ['IW SLC','IW SLC'])
   assert.deepEqual(shown({}, 'InSAR'), ['IW SLC','IW SLC'])
+})
+
+test('the card counts every other sensor once and never its own', () => {
+  const names = id => otherSensors(products.find(m => m.id === id)).flatMap(s => s.names)
+  assert.deepEqual(names('nisar'),['S-SAR'])
+  assert.deepEqual(names('sentinel_3b'),['SLSTR','SRAL'])
+  assert.deepEqual(names('noaa_21'),['ATMS','CrIS','OMPS'])
+  assert.deepEqual(names('sentinel_1c'),[])
+  for (const m of products) {
+    const others = otherSensors(m).flatMap(s => s.names)
+    assert.equal(new Set(others).size,others.length,m.name)
+    assert.ok(!others.includes(m.sensor),m.name)
+  }
 })

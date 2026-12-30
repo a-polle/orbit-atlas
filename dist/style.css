@@ -107,6 +107,9 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .payload{gap:5px;margin:18px 0;flex-wrap:wrap}
 .payload span{display:inline-flex;align-items:center;font-size:.88rem;gap:7px;font-weight:560}
 .payload span:first-child svg{color:#a2b5ca}
+.payload i{font-style:normal;font-weight:400;color:var(--muted)}
+.more{padding:4px 0;border:0;background:none;color:var(--bright);font:inherit;font-weight:400;cursor:pointer}
+.more:hover{text-decoration:underline}
 .payload .chip{border-radius:6px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:.8rem;padding:5px 8px}
 .metrics,.dates{border-top:1px solid var(--line);padding:20px 0}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:21px 10px}

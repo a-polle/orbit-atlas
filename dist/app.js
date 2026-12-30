@@ -1,6 +1,6 @@
 import { missions, products, date, age, status, orbit, sunset, today, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
 import { symbolFor, measureName, select, matchingMeasure, byKey, color, label, sisters, rowName } from './catalog.js'
-import { aboard } from './aboard.js'
+import { otherSensors } from './aboard.js'
 import { filterDialog, categories } from './filters.js'
 import { initGlobe, projectPlace, turnTo } from './globe.js'
 import { initPlanner } from './planner.js'
@@ -186,6 +186,20 @@ function chip(m) {
   return `<span class="chip" style="color:${color(key)}">${icon(symbolFor(key))}${label(m,key)}${options}</span>`
 }
 
+const joined = names => names.length > 1 ? names.slice(0,-1).join(', ') + ' and ' + names.at(-1) : names[0]
+function moreSensors(m) {
+  const count = otherSensors(m).flatMap(s => s.names).length
+  return count ? `<button class="more" data-action="sensors" aria-label="${count} more ${count > 1 ? 'sensors' : 'sensor'} on ${m.name}">+${count} more</button>` : ''
+}
+function sensors(m) {
+  const others = otherSensors(m), row = (name, text) => `<div><dt>${name}</dt><dd>${text}</dd></div>`
+  show('Sensors on ' + m.name,`<div class="content">
+    <dl>${row(m.sensor,m.instrument)}${others.map(s => row(joined(s.names),s.text[0].toUpperCase() + s.text.slice(1))).join('')}</dl>
+    <p>The card shows ${m.sensor}.${others.some(s => s.own) ? ` To see ${joined(others.filter(s => s.own).flatMap(s => s.names))}, use the menu beside the sensor.` : ''}${others.some(s => !s.own) ? ` Orbit Atlas has no data page for ${joined(others.filter(s => !s.own).flatMap(s => s.names))}.` : ''}</p>
+    <div class="sources">${link(wmo(m),'All instruments at WMO OSCAR')}</div>
+  </div>`)
+}
+
 function update() {
   counters()
   for (const row of document.querySelectorAll('.row')) {
@@ -211,7 +225,7 @@ function update() {
       <div class="between"><h2>${m.name}</h2><span class="tools">${button('Copy link to ' + m.name,'link','link-2')}${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</span></div>
       <p class="agency">${agencies(m)}</p>
       ${family(m)}
-      <div class="payload"><span>${icon('radio')}${m.sensor}</span>${chip(m)}</div>
+      <div class="payload"><span>${icon('radio')}<i>Sensor</i>${m.sensor}${moreSensors(m)}</span>${chip(m)}</div>
       <div class="metrics">
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
         ${metric('scan','Resolution',m.pixel)}
@@ -254,7 +268,7 @@ function show(title, content, wide = false) {
 }
 
 const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
-  <dl>${[['Instrument',m.instrument],...(aboard[m.id] ? [[m.ended ? 'Also carried' : 'Also on board',aboard[m.id].join(', ')]] : []),['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
+  <dl>${[['Instrument',m.instrument],...(otherSensors(m).length ? [[m.ended ? 'Also carried' : 'Also on board',otherSensors(m).map(s => joined(s.names) + (s.own ? '' : ` (${s.text})`)).join(', ')]] : []),['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
     ['Swath width',swath(m)],['Lighting',lighting(m)],['Frequency',m.frequency + ' (' + m.cycle[0].toLowerCase() + m.cycle.slice(1) + ')'],
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -430,6 +444,7 @@ document.addEventListener('click',e => {
   if (action === 'clear') { if (!saved.size || e.target.closest('.empty')) savedOnly = false; clear() }
   if (action === 'pin' || action === 'closeDetail') pin(active)
   if (action === 'data') data(active)
+  if (action === 'sensors') sensors(active)
   if (action === 'save') toggle(saved,active.id)
   if (action === 'link') copy(viewLink(page,{product:active}),e.target)
   if (action === 'compare') {
