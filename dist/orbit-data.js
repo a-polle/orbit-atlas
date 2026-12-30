@@ -2,12 +2,7 @@
 // Request the three small groups, then just the missing catalog numbers.
 export const hour = 3_600_000
 const base = 'https://celestrak.org/NORAD/elements/gp.php?'
-const sources = [
-  ['GROUP=resource', [27424, 39084, 39574, 40376, 39634, 40697, 41335, 41456, 42063, 42969, 43437, 43613, 49260, 54754, 60989, 66514]],
-  ['GROUP=weather', [41836, 43013, 54234, 60133]],
-  ['GROUP=science', [40059]],
-  ...[14780, 25544, 25682, 27386, 28931, 29108, 43672, 56174, 58928, 59908, 62261, 65053, 66315].map(id => ['CATNR=' + id, [id]])
-]
+const groups = ['resource', 'weather', 'science']
 
 export const gpLink = m => base + 'CATNR=' + m.norad + '&FORMAT=csv'
 export const epochMs = record => Date.parse(record.EPOCH.replace(/Z?$/, 'Z'))
@@ -46,15 +41,27 @@ export function combine(records, updates, now = Date.now()) {
   })
 }
 
+async function request(query, ids) {
+  const response = await fetch(base + query + '&FORMAT=csv', {
+    signal: AbortSignal.timeout(18000), redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'
+  })
+  if (!response.ok) throw Error('GP response ' + response.status)
+  return readGP(await response.text(), ids)
+}
+
 export async function fetchGP(records) {
+  const missing = new Set(records.map(r => r.NORAD_CAT_ID))
   const updates = []
-  for (const [query, ids] of sources) {
-    const response = await fetch(base + query + '&FORMAT=csv', {
-      signal: AbortSignal.timeout(18000), redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer'
-    })
-    if (!response.ok) throw Error('GP response ' + response.status)
-    const packet = readGP(await response.text(), ids)
-    if (!packet.length) throw Error('No matching elements for ' + query)
+  for (const group of groups) {
+    if (!missing.size) break
+    const packet = await request('GROUP=' + group, [...missing])
+    for (const r of packet) missing.delete(r.NORAD_CAT_ID)
+    updates.push(...packet)
+  }
+  // A retired satellite can leave a group while its individual record stays current.
+  for (const id of missing) {
+    const packet = await request('CATNR=' + id, [id])
+    if (!packet.length) throw Error('No matching elements for ' + id)
     updates.push(...packet)
   }
   return { checked: new Date().toISOString(), records: combine(records, updates) }

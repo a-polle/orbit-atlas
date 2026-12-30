@@ -2,13 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { missions } from '../dist/missions.js'
 import { epoch, locate, trajectory, freshness } from '../dist/orbits.js'
-import { readGP, combine, hour } from '../dist/orbit-data.js'
+import { readGP, combine, epochMs, fetchGP, hour } from '../dist/orbit-data.js'
 import seed from '../dist/elements.json' with {type:'json'}
 
 const when = new Date(seed.checked)
 const find = id => missions.find(m => m.id === id)
 
-test('active platforms have recent elements and plausible positions', () => {
+test('spacecraft still in orbit have recent elements and plausible positions', () => {
   for (const m of missions) {
     if (m.reentered) {
       assert.equal(locate(m,when),null)
@@ -54,4 +54,21 @@ test('GP reader keeps the last verified elements when the feed is incomplete or 
     {EPOCH:'invalid'},{EPOCH:'2001-04-01T00:00:00Z'},{EPOCH:'2999-01-01T00:00:00Z'}]) {
     assert.equal(combine([r],[{...newer,...bad}],+when)[0],r)
   }
+})
+
+test('retired satellites missing from a group get individual orbit checks', async t => {
+  const pair = seed.records.filter(r => [39634,41456].includes(r.NORAD_CAT_ID))
+  const calls = []
+  const updated = pair.map(r => ({...r, EPOCH:new Date(epochMs(r) + hour).toISOString()}))
+  t.mock.method(Date, 'now', () => +when + hour)
+  t.mock.method(globalThis, 'fetch', async url => {
+    const query = new URL(url).searchParams
+    const id = Number(query.get('CATNR'))
+    if (id) calls.push(id)
+    const rows = updated.filter(r => r.NORAD_CAT_ID === (query.get('GROUP') === 'resource' ? 39634 : id))
+    return new Response([Object.keys(pair[0]), ...rows.map(Object.values)].join('\n'))
+  })
+  const result = await fetchGP(pair)
+  assert.deepEqual(calls,[41456])
+  assert.deepEqual(result.records,updated)
 })
