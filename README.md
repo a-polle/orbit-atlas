@@ -16,7 +16,8 @@ Use the quick filters for broad project areas. The full filters combine measurem
 
 - `dist/index.html` and `dist/style.css` define the responsive layout.
 - `dist/app.js` manages filtering, previews, comparisons and browser storage.
-- `dist/globe.js` projects the Earth textures onto a sphere. Markers use SGP4 orbital estimates. Geostationary height is compressed for display. Lighting and clouds are illustrative.
+- `dist/earth-gl.js` draws the Earth on the graphics chip with WebGL 2. Without it `dist/globe.js` draws the same picture on the processor. Keep the color formulas in both files the same.
+- `dist/globe.js` turns the globe and places the markers. Markers use SGP4 orbital estimates. Geostationary height is compressed for display. Lighting and clouds are illustrative.
 - `dist/orbits.js` computes positions with Satellite.js. `dist/orbit-data.js` checks updates against the catalog numbers and international designators in `dist/elements.json`.
 - `dist/catalog.js` and `dist/filters.js` contain search and filtering. Each satellite has one row even when multiple products qualify.
 - `dist/missions.js` contains the catalog, product identifiers and source links. Each record has a WMO OSCAR identifier. Review the instrument links before changing a value.

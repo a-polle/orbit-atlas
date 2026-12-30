@@ -1,5 +1,6 @@
 import { locate, trajectory, freshness, epoch, refreshOrbits } from './orbits.js'
 import { color } from './catalog.js'
+import { initEarth } from './earth-gl.js'
 
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
@@ -7,18 +8,22 @@ export const projectPlace = (lat, lon) => project(lat, lon)
 const coord = (value, pos, neg) => Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos)
 const coordinates = point => coord(point.lat, 'N', 'S') + '  ' + coord(point.lon, 'E', 'W')
 
-// Orthographic globe. Cache the maps once and inverse-project just the visible
-// hemisphere. A smaller canvas keeps pointer drags responsive on integrated GPUs.
+// Orthographic globe. The graphics chip draws it where possible. Otherwise the
+// processor inverse-projects the visible hemisphere, on a smaller canvas in drags.
 const tau = Math.PI * 2
 const rad = Math.PI / 180
 const width = 4096, height = width / 2
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x))
 const saturate = x => clamp(x, 0, 1)
 
-async function texture(name) {
+async function picture(name) {
   const image = new Image()
-  image.src = './art/' + name
+  image.src = './art/' + name + '.webp'
   await image.decode()
+  return image
+}
+
+function pixels(image) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -49,17 +54,22 @@ function stars(canvas) {
 export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const stage = document.querySelector('#stage')
   const space = document.querySelector('#space')
+  const gpu = initEarth(document.querySelector('#earth'), () => schedule())
   const earth = document.querySelector('#earth')
   const paths = document.querySelector('#paths')
   const pins = document.querySelector('#markers')
   const panel = document.querySelector('#planet')
-  let land, clouds, night, lon = 22, lat = 29, zoom = 1, size = 1, drawId
+  const maps = {}
+  let lon = 22, lat = 29, zoom = 1, size = 1, drawId
   let missions = [], active, locked, drag, orbitMode = true
   const nodes = new Map()
 
   function draw(fast) {
-    if (!land) return
-    const n = Math.max(1, Math.round(Math.min(size * Math.max(1.25, devicePixelRatio), fast ? 420 : 1350)))
+    if (!maps.land) return
+    const limit = gpu ? 2700 : fast ? 420 : 1350
+    const n = Math.max(1, Math.round(Math.min(size * Math.max(1.25, devicePixelRatio), limit)))
+    if (gpu) return gpu.draw(lon, lat, n)
+    const { land, clouds, night } = maps
     if (earth.width !== n) earth.width = earth.height = n
     const ctx = earth.getContext('2d')
     const image = ctx.createImageData(n, n)
@@ -313,14 +323,15 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const sky = document.querySelector('#sky')
   new ResizeObserver(() => stars(sky)).observe(sky)
   // Show the land as soon as it arrives, then add clouds and city lights.
-  const empty = new Uint8Array(width * height * 4)
-  clouds = night = empty
-  texture('clouds.webp').then(map => { clouds = map; schedule() }, () => {})
-  texture('night.webp').then(map => { night = map; schedule() }, () => {})
-  texture('earth.webp').then(map => {
-    land = map
+  if (!gpu) maps.clouds = maps.night = new Uint8Array(width * height * 4)
+  const load = (name, file) => picture(file).then(image => {
+    if (gpu) gpu.set(name, image)
+    maps[name] = gpu ? true : pixels(image)
     schedule()
-  }).catch(() => panel.classList.add('fallback'))
+  })
+  load('land', 'earth').catch(() => panel.classList.add('fallback'))
+  load('clouds', 'clouds').catch(() => {})
+  load('night', 'night').catch(() => {})
 
   function adjust(scale) {
     zoom = clamp(zoom * scale, 0.7, 1.7)
