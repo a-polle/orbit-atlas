@@ -73,8 +73,9 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
     const single = new FormData(form).getAll('measure').length < 2
     form.querySelector('.match').hidden = single
     if (single) form.querySelector('[name=all]').checked = false
-    const n = select(read(),query,saved).count
-    apply.textContent = n ? 'Show ' + n + (n === 1 ? ' satellite' : ' satellites') : 'No matches'
+    const { count: n, retired } = select(read(),query,saved), active = n - retired
+    apply.textContent = !n ? 'No matches' : !active ? `Show ${retired} retired` :
+      `Show ${active}${retired ? ` active, ${retired} retired` : active === 1 ? ' satellite' : ' satellites'}`
     apply.disabled = !n
   }
   more.ontoggle = () => {

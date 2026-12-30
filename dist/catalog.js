@@ -89,19 +89,19 @@ export const fields = [
   ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Fastest cycle'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
 ]
 
-const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_]/g,' ')
+const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),·]+/g,' ')
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
 const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const index = new Map(products.map(m => [
-  m, normalize([m.name, m.name.replace(/[- ]/g,''), m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
+  m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' '))
 ]))
 
 export function matchingMeasure(m, filters, query) {
   const terms = split(query)
   return m.measures.find(key => filters.measures?.includes(key))
-    || m.measures.find(key => terms.some(word => word && normalize(words(key)).includes(word)))
+    || m.measures.find(key => terms.some(word => word && (' ' + normalize(words(key))).includes(' ' + word)))
     || m.measures[0]
 }
 
@@ -110,7 +110,7 @@ export function matches(m, f, query) {
   if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
     : !keys.some(key => m.measures.includes(key)))) return false
   const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
-  return split(text).every(term => index.get(m).includes(term))
+  return split(text).every(term => index.get(m).includes(' ' + term))
     && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 
@@ -127,8 +127,9 @@ const sorts = {
 // so the user can change sensors without losing the search or comparison.
 export function select(filters = {}, query = '', saved = null, preferences = new Map()) {
   const matching = products.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
-  // Put satellites whose name starts with the search text first.
-  const wanted = normalize(query).trim(), named = m => wanted && normalize(m.name).startsWith(wanted)
+  // Put satellites whose name starts with the search text first, then other names such as "ISS".
+  const wanted = normalize(query).trim()
+  const named = m => !wanted ? 0 : normalize(m.name).startsWith(wanted) ? 2 : (' ' + normalize(m.alias || '')).includes(' ' + wanted) ? 1 : 0
   if (sorts[filters.sort]) matching.sort(sorts[filters.sort])
   else matching.sort((a,b) => named(b) - named(a))
   const groups = new Map()
@@ -140,7 +141,8 @@ export function select(filters = {}, query = '', saved = null, preferences = new
     group.find(m => productKey(m) === preferences.get(rowKey(m))) || group[0])
   if (sorts[filters.sort]) list.sort(sorts[filters.sort])
   list.sort((a,b) => Boolean(a.ended) - Boolean(b.ended))
-  return {list, groups, count:new Set(matching.map(m => m.id)).size}
+  const ids = own => new Set(own.map(m => m.id)).size
+  return {list, groups, count:ids(matching), retired:ids(matching.filter(m => m.ended))}
 }
 
 // The same kind of product from every satellite in the row.

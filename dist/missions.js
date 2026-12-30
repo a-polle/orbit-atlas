@@ -130,8 +130,8 @@ export const missions = [
     reference: 'https://www.goes-r.gov/spacesegment/abi.html'
   },
   {
-    norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, sunlit: true,
-    swathNote: 'The sensor targets spots 9.7 km across. Even on a close pass, it may miss your pin.',
+    norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, spots: true, strips: [[-440,440]], sunlit: true,
+    swathNote: 'The sensor can point 35° to either side, about 440 km from its track. It measures single spots 9.7 km across, and the target plan decides whether your pin is one of them.',
     id: 'gosat_2', name: 'GOSAT-2', alias: 'Ibuki 2',
     agencies: {
       JAXA: 'https://global.jaxa.jp/projects/sat/gosat2/',
@@ -665,5 +665,5 @@ variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal
 export const products = missions.flatMap(m => variants[m.id] ? [m, {...m,...variants[m.id]}] : [m])
 export const productKey = m => missions.includes(m) ? m.id : m.id + ':' + m.product
 export const rowKey = m => m.family || m.id
-export const swath = m => m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.swath.toLocaleString('en-US') + ' km'
+export const swath = m => m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.spots ? m.pixel + ' spots' : m.swath.toLocaleString('en-US') + ' km'
 export const lighting = m => m.nightOnly ? 'Night only' : m.sunlit ? 'Daylight' : 'Day and night'

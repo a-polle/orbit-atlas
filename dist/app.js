@@ -29,11 +29,11 @@ function read(key) {
   catch { return new Set() }
 }
 const saved = read('saved'), compared = read('compare')
-function toast(text) {
+function toast(text, keep = false) {
   $('#notice').textContent = text
-  $('#notice').hidden = false
+  $('#notice').hidden = !text
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => $('#notice').hidden = true, 2400)
+  if (!keep) toastTimer = setTimeout(() => $('#notice').hidden = true, 2400)
 }
 function toggle(set, id) {
   if (set.has(id)) set.delete(id)
@@ -95,8 +95,7 @@ function render(keepScroll = false) {
     active = same || list[0]
     if (!same) { pinned = false; panel.classList.remove('sheet') }
   }
-  const ids = own => new Set([...groups.values()].flat().filter(m => Boolean(m.ended) === own).map(m => m.id)).size
-  const activeCount = ids(false), legacy = ids(true)
+  const legacy = result.retired, activeCount = result.count - legacy
   $('#total').textContent = activeCount || legacy
   $('#total').title = activeCount + ' active, ' + legacy + ' retired'
   $('h1').firstChild.textContent = savedOnly ? 'Saved ' : 'Satellites '
