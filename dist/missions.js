@@ -226,17 +226,17 @@ function moreMissions() {
       note:'The red and near-infrared bands help show changes in crops and forest cover. Four bands have 10 m pixels. The rest use 20 or 60 m pixels. The 10-day repeat is for Sentinel-2C alone.'
     },
     {
-      id:'sentinel_1c', family:'Sentinel-1C/D', norad:62261, name:'Sentinel-1C', alias:'S1C InSAR interferometry subsidence',
+      id:'sentinel_1c', family:'Sentinel-1C/D', norad:62261, name:'Sentinel-1C', alias:'S1C',
       agencies: { ESA: esaFacts('sentinel-1'), Copernicus: wiki + 's1-mission' },
       image:'s1.webp', credit:'ESA / Copernicus', launch:'2024-12-05', through:2034, altitude:693,
       artSource: copernicus + 'sentinel-1',
       sensor:'C-SAR', instrument:'C-band synthetic aperture radar', tech:'Radar',
-      measures:['flood','deformation','seaIce','forest','land','water'], swath:250, strips:[[344,617]], sunlit:false,
+      measures:['flood','seaIce','forest','land','water'], swath:250, strips:[[344,617]], sunlit:false,
       swathNote:'The radar looks to the right of its path and takes images only where a scan is scheduled.',
-      pixel:'5 × 20 m', km:0.02, interval:288, frequency:'12 days', cycle:'Track repeat', coverage:'Selected regions',
-      product:'IW SLC', provider:'Copernicus Data Space', data:copernicus+'1',
+      pixel:'20 × 22 m', km:0.022, interval:288, frequency:'12 days', cycle:'Track repeat', coverage:'Selected regions',
+      product:'IW GRDH', provider:'Copernicus Data Space', data:copernicus+'1',
       source:wiki+'s1-products', reference:wiki+'s1-mission',
-      note:'Radar can map floods even under cloud cover. Pairs of images can also show ground movement. The resolution shown here applies to a single look in Interferometric Wide mode.'
+      note:'Radar can map floods even under cloud cover, because calm water looks dark in the image. The pixels are 10 m apart, but details smaller than about 20 m blur together.'
     },
     {
       id:'landsat_9', family:'Landsat 8/9', norad:49260, name:'Landsat 9', alias:'L9 Landsat-9 NDVI NBR',
@@ -362,11 +362,11 @@ function moreMissions() {
     }),
     sentinel1,
     sister(sentinel1, {
-      id:'sentinel_1d', norad:66315, name:'Sentinel-1D', alias:'S1D InSAR interferometry subsidence', launch:'2025-11-04', through:2035,
-      note:'Sentinel-1D carries the same radar as Sentinel-1C and flies half an orbit away, so the pair covers the same track every six days. The resolution shown here applies to a single look in Interferometric Wide mode.'
+      id:'sentinel_1d', norad:66315, name:'Sentinel-1D', alias:'S1D', launch:'2025-11-04', through:2035,
+      note:'Sentinel-1D carries the same radar as Sentinel-1C and flies half an orbit away, so the pair covers the same track every six days.'
     }),
     {
-      id:'nisar', norad:65053, name:'NISAR', alias:'NASA-ISRO Synthetic Aperture Radar L-band biomass InSAR',
+      id:'nisar', norad:65053, name:'NISAR', alias:'NASA-ISRO Synthetic Aperture Radar L-band biomass',
       agencies: { NASA: nasa('nisar'), ISRO: 'https://www.isro.gov.in/Mission_GSLVF16_NISAR_Home.html' },
       image:'nisar.webp', credit:'NASA / JPL-Caltech', launch:'2025-07-30', through:2028, altitude:747,
       artSource: nasa('nisar'),
@@ -522,14 +522,14 @@ function legacyMissions(sentinel1, landsat) {
       note:'Terra recorded fires for more than 26 years, usually in the late morning and evening. Aqua passes in the afternoon and at night, so do not mix the two when you compare years. NASA turned off MODIS on Terra on 1 December 2026.'
     },
     sister(sentinel1, {
-      ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A InSAR interferometry subsidence',
+      ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A',
       launch:'2014-04-03', ended:'2026-06-29',
-      note:'Sentinel-1A recorded more than twelve years of radar images with the same geometry. That makes it a good choice for slow ground movement and for forests before and after a change.'
+      note:'Sentinel-1A recorded more than twelve years of radar images with the same geometry. That makes it a good choice for comparing coasts, forests and lakes over many years.'
     }),
     sister(sentinel1, {
-      ...old, id:'sentinel_1b', family:'Sentinel-1A/B', norad:41456, name:'Sentinel-1B', alias:'S1B InSAR interferometry subsidence',
+      ...old, id:'sentinel_1b', family:'Sentinel-1A/B', norad:41456, name:'Sentinel-1B', alias:'S1B',
       launch:'2016-04-25', ended:'2021-12-23',
-      note:'Sentinel-1B stopped sending images after a power failure on 23 December 2021. Until then it flew six days apart from Sentinel-1A, so pairs of the two show ground movement over six days.'
+      note:'Sentinel-1B stopped sending images after a power failure on 23 December 2021. Until then it flew six days apart from Sentinel-1A, so together they show changes from week to week.'
     }),
     sister(landsat, {
       ...old, id:'landsat_7', family:'Landsat 5/7', norad:25682, name:'Landsat 7', alias:'L7 Landsat-7 NDVI NBR',
@@ -558,7 +558,7 @@ function legacyMissions(sentinel1, landsat) {
       note:'MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight tonnes it is one of the largest pieces of debris in orbit.'
     },
     {
-      id:'alos', norad:28931, name:'ALOS', alias:'Daichi PALSAR InSAR interferometry L-band subsidence',
+      id:'alos', norad:28931, name:'ALOS', alias:'Daichi PALSAR L-band',
       agencies: { JAXA: 'https://global.jaxa.jp/projects/sat/alos/' },
       image:'alos.jpg', credit:'JAXA', launch:'2006-01-24', ended:'2011-04-22', altitude:692,
       artSource: 'https://global.jaxa.jp/projects/sat/alos/',
@@ -695,6 +695,11 @@ const variants = {
   }
 }
 
+// The files with the phase of the signal, for ground movement only.
+for (const id of ['sentinel_1a','sentinel_1b','sentinel_1c','sentinel_1d']) variants[id] = {
+  measures:['deformation'], product:'IW SLC', pixel:'5 × 20 m', km:0.02,
+  note:'Two images of the same place, taken on different days, show how far the ground moved, for example after an earthquake or above a mine. Both must come from the same track. The resolution applies before any averaging.'
+}
 variants.noaa_20 = { ...variants.noaa_21, product:'VJ146A1_NRT', data:earthdata+'VJ146A1_NRT', source:laads+'VJ146A1_NRT' }
 variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
 

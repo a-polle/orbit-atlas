@@ -29,7 +29,9 @@ test('each sister satellite searches its own files', async t => {
     assert.equal(JSON.parse(request.mock.calls.at(-1).arguments[1].body).query.platform.eq, name)
   }
   await newest(access.sentinel_1d, place)
-  assert.match(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter'), /S1D_IW_SLC/)
+  assert.match(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter'), /S1D_IW_GRDH.*contains\(Name,'_COG'\)/)
+  await newest(access['sentinel_1d:IW SLC'], place)
+  assert.match(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('$filter'), /S1D_IW_SLC'\) and ContentDate/)
   await newest(access.earthcare, place)
   assert.equal(new URL(request.mock.calls.at(-1).arguments[0]).searchParams.get('productType'), 'ATL_EBD_2A')
   await newest(access.biomass, place)
@@ -46,6 +48,8 @@ test('retired satellites are searched in their last months, narrow tracks by are
   const sent = () => new URL(request.mock.calls.at(-1).arguments[0]).searchParams
   const place = { lat: 43.06, lon: 141.35 }
   await newest(access.sentinel_1b, place)
+  assert.match(sent().get('$filter'), /S1B_IW_GRDH.*gt 2021-08-26T/)
+  await newest(access['sentinel_1b:IW SLC'], place)
   assert.match(sent().get('$filter'), /S1B_IW_SLC.*gt 2021-08-26T/)
   await newest(access.calipso, place)
   assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51')

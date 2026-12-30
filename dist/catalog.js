@@ -26,7 +26,7 @@ export const measures = {
   land: ['land', 'Land cover', 'Land cover', 'urban growth cities land use mapping'],
   soil: ['land', 'Soil moisture', 'Soil moisture', 'soil water irrigation'],
   drought: ['land', 'Drought', 'Drought', 'dryness soil drought monitoring'],
-  deformation: ['land', 'Ground motion', 'Deformation', 'deformation landslide earthquake subsidence insar'],
+  deformation: ['land', 'Ground motion', 'Deformation', 'deformation landslide earthquake subsidence insar interferometry'],
   heat: ['land', 'Surface heat', 'Heat', 'temperature urban heat island lst thermal'],
   lights: ['land', 'Night lights', 'Night lights', 'nighttime nightlight cities outages black marble dnb'],
   storage: ['water', 'Groundwater and ice mass', 'Water storage', 'groundwater aquifer gravity terrestrial water storage mass depletion'],

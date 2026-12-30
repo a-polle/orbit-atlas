@@ -62,6 +62,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | Sensor coverage, viewing cones and ground tracks | `dist/coverage.js` |
 | Orbit records, validation and position estimates | `dist/elements.json`, `dist/orbit-data.js`, `dist/orbits.js` |
 | Instruments, measurements, filters and sources | `dist/missions.js`, `dist/catalog.js`, `dist/filters.js` |
+| Other sensors on each satellite, shown in the sensor details | `dist/aboard.js` |
 | Pass calculations, timeline and city search | `dist/passes.js`, `dist/planner.js`, `dist/places.json` |
 | File formats, archive queries and downloads | `dist/access.js` and `dist/dataview.js` |
 | Maps, spacecraft artwork, fonts and libraries | `dist/art/`, `dist/fonts/` and `dist/lib/`. See [credits and licenses](CREDITS.md). |
