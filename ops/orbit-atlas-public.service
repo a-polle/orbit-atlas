@@ -1,0 +1,10 @@
+[Unit]
+Description=Upload fresh orbital elements to the public Orbit Atlas
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/Work/orbit-atlas/ops/cloudflare.sh orbits
+TimeoutStartSec=300
+NoNewPrivileges=yes
