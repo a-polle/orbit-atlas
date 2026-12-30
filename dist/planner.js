@@ -1,7 +1,7 @@
 import { passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
 
 const span = 3, reachDays = 13, hour = 3600000, day = 24 * hour
-const memory = 'atlas.place'
+const memory = 'atlas.place', zoneMemory = 'atlas.zone'
 const zones = { utc: 'UTC', local: undefined }
 const degrees = (value, letters) => Math.abs(value).toFixed(2) + '° ' + letters[value < 0 ? 1 : 0]
 const position = p => degrees(p.lat, 'NS') + ', ' + degrees(p.lon, 'EW')
@@ -16,8 +16,12 @@ function stored() {
   } catch { return null }
 }
 
+function storedZone() {
+  try { return localStorage.getItem(zoneMemory) === 'utc' ? 'utc' : 'local' } catch { return 'local' }
+}
+
 export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters = m => [m], nameOf = m => m.name, refresh, notify, turn = () => {}, initialPlace = stored() }) {
-  let place = initialPlace, after = null, zone = 'local', only = '', picking = false, names, cache = new Map()
+  let place = initialPlace, after = null, zone = storedZone(), only = '', picking = false, names, cache = new Map()
 
   const time = (date, options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) =>
     date.toLocaleString('en-GB', { ...options, timeZone: zones[zone] })
@@ -76,7 +80,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const pass = list?.find(usable) || later
     const text = fixed ? (!fixed.visible ? 'Out of view' : m.sunlit ? 'In view by day' : 'Always in view') :
       pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') + (pass.by && pass.by !== m ? ' <small>' + pass.by.name + '</small>' : '') :
-        !light && possible(m, result) || (!light ? 'None' : m.nightOnly ? 'Only in daylight' : 'Only in the dark') + ' before ' + time(until, { day: 'numeric', month: 'short' })
+        !light && possible(m, result) || (!light ? 'None before ' : m.nightOnly ? 'Only daytime passes until ' : 'Only night passes until ') + time(until, { day: 'numeric', month: 'short' })
     return `<div class="nextPass"><span>${fixed ? '' : 'Next over '}${escape(place.name)}</span><b>${text}</b></div>`
   }
 
@@ -108,7 +112,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     if (!result.passes) return 'No orbit data'
     if (result.passes.some(usable)) return ''
     if (result.later) return 'Next ' + time(result.later.time)
-    if (result.light) return `${m.nightOnly ? 'Only in daylight' : 'Only in the dark'} before ${time(result.until, { day: 'numeric', month: 'short' })}`
+    if (result.light) return `${m.nightOnly ? 'Only daytime passes' : 'Only night passes'} until ${time(result.until, { day: 'numeric', month: 'short' })}`
     const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
     const maybe = possible(m, result)
     if (maybe) return `${maybe}<span> · Passes close to the edge of the scan</span>`
@@ -203,7 +207,11 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       results()
       modal.querySelector('.placeform input').focus()
     }
-    box.querySelector('#zone').onchange = e => { zone = e.target.value; results(); refresh(); box.querySelector('#zone').focus() }
+    box.querySelector('#zone').onchange = e => {
+      zone = e.target.value
+      try { localStorage.setItem(zoneMemory, zone) } catch {}
+      results(); refresh(); box.querySelector('#zone').focus()
+    }
     box.querySelector('#only').onchange = e => { only = e.target.value; results(); box.querySelector('#only').focus() }
     box.querySelector('#csv').onclick = () => save(file('.csv'), 'text/csv', csv(list))
     box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
@@ -258,7 +266,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const exact = [], prefixes = []
     for (const row of await places()) {
       const [name, country, , , alias] = row
-      const words = [plain(name).replace(/^the /, ''), plain(alias || '')]
+      const words = [plain(name).replace(/^the /, ''), ...plain(alias || '').split('|')]
       if (words.includes(wanted)) exact.push(row)
       else if ((forPasses || !country) && words.some(word => word.startsWith(wanted))) prefixes.push(row)
     }
@@ -299,7 +307,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     cancel()
     after = done
     show('Satellite passes', `<div class="content planner">
-      <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City, country or coordinates" aria-label="City, country or coordinates" autocomplete="off"></label>
+      <form class="placeform"><label class="search">${icon('search')}<input type="search" placeholder="City, region or coordinates" aria-label="City, country, region or coordinates" autocomplete="off"></label>
         <button type="button" class="outline" id="here">${icon('crosshair')}My location</button>
         <button type="button" class="outline" id="pick">${icon('globe')}Pick on globe</button>
         <div id="found" role="listbox" hidden></div></form>
@@ -323,7 +331,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       picking = true
       document.body.classList.add('picking')
       modal.close()
-      notify('Choose a place on the globe')
+      notify('Click a place on the globe', true)
     }
     const here = modal.querySelector('#here')
     here.hidden = !navigator.geolocation || !isSecureContext
@@ -342,6 +350,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         found.hidden = false
       }, { timeout: 10000 })
     }
+    // Close suggestions and messages with a click anywhere else.
+    modal.querySelector('.planner').onpointerdown = e => { if (!e.target.closest('.placeform')) found.hidden = true }
     results()
   }
 
@@ -354,6 +364,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     return true
   }
   function cancel() {
+    if (picking) notify('')
     picking = false
     document.body.classList.remove('picking')
   }

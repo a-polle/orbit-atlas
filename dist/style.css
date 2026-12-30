@@ -186,6 +186,7 @@ thead th{position:sticky;top:0;background:#111d2d;z-index:1}
 thead th:first-child{z-index:2}
 th img.craft{width:85px;height:48px;transform:none!important;border-radius:6px;margin-bottom:6px}
 td a{font-size:.82rem}
+body.picking #notice{top:calc(var(--header) + 66px)}
 #notice{position:fixed;z-index:6;top:calc(var(--header) + 14px);left:50%;transform:translateX(-50%);padding:9px 17px;font-size:.875rem;border-radius:12px;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center}
 @media(max-width:1360px){
   .top{padding:16px 14px 12px}
@@ -452,3 +453,6 @@ input[type=checkbox]{accent-color:var(--bright)}
 .family button:hover{color:white}
 .family button[aria-pressed=true]{background:#ffffff14;color:white}
 .nextPass small{display:block;color:var(--muted);font-size:.8125rem;font-weight:400;text-align:right}
+.nextPass{gap:12px}
+.nextPass span{flex:1 1 50%}
+.nextPass b{flex:0 1 auto;white-space:normal;text-align:right}
