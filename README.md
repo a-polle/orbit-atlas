@@ -29,7 +29,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Reading the results
 
-The catalog covers 27 active and 10 retired satellites with 44 data products as of 30 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Seven of them still circle Earth, so the globe shows where they are.
+The catalog covers 31 active and 11 retired satellites with 51 data products as of 31 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Eight of them still circle Earth, so the globe shows where they are.
 
 A satellite can repeat its orbit without observing every location along the way. For example, Sentinel-1C only collects radar images in scheduled areas. Resolution and frequency filters use the larger pixel dimension and the longer interval when a range is given. Delivery times come from provider estimates or the median delay for recent files sampled on 30 December 2026.
 
@@ -45,7 +45,7 @@ We compared 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026 wi
 
 A pass is a chance to observe a location. The planner checks the sensor’s field of view and whether the selected product needs daylight or darkness. It looks ahead three days. If it finds no suitable pass, it checks up to 13 days ahead, subject to the age of the orbit data. Clouds, instrument pointing and acquisition schedules can still leave gaps.
 
-The ground track is the path directly below the satellite. Sensor coverage can extend farther to one side. Sentinel-1 radar looks to the right, NISAR to the left, Sentinel-3’s ocean color camera tilts away from the Sun, and SWOT leaves a gap between its two strips. The catalog stores approximate strip edges in kilometers from the track, with positive values to the right of travel. The NISAR and EMIT edges come from image outlines of 18–28 December 2026. Sentinel-6B and EarthCARE measure only below their track, so the planner lists them when the track comes within 10 km.
+The ground track is the path directly below the satellite. Sensor coverage can extend farther to one side. Sentinel-1 radar looks to the right, NISAR to the left, Sentinel-3’s ocean color camera tilts away from the Sun, and SWOT leaves a gap between its two strips. The catalog stores approximate strip edges in kilometers from the track, with positive values to the right of travel. The NISAR and EMIT edges come from image outlines of 18–28 December 2026. Biomass looks to the left as well. Its near edge comes from image outlines of 20 November to 29 December 2026 and its far edge from the 35° limit of its viewing angle. It records one strip about 60 km wide at a time within that range. GRACE-FO delivers monthly maps, so **Passes** leaves it out. Sentinel-6B and EarthCARE measure only below their track, so the planner lists them when the track comes within 10 km.
 
 ### Location and downloads
 
@@ -70,7 +70,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 
 Run `node --test test/*.mjs` with Node 22.12 or newer. The pass tests compare predictions with recorded observations from 13–29 December 2026 in `test/acquisitions.json`. The time tolerance is 20 seconds, or 60 seconds for Sentinel-2C.
 
-When editing the catalog, keep units, dates and measurements with their sources. Distinguish projected mission lifetimes from confirmed end dates. Check that **Archive only** finds all ten retired satellites. Envisat should have a position and Suomi NPP should have none. **Active fires** with a one-hour observation cycle should find GOES-19.
+When editing the catalog, keep units, dates and measurements with their sources. Distinguish projected mission lifetimes from confirmed end dates. Check that **Archive only** finds all eleven retired satellites. Envisat should have a position and Suomi NPP should have none. **Active fires** with a one-hour observation cycle should find GOES-19 and Meteosat-12.
 
 After interface changes, check hover, keyboard focus, pinning and comparisons. On a touch screen, tap a marker, open **Get data** and return to the catalog. Compare the WebGL 2 and 2D views if you change how Earth is drawn.
 

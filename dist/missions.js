@@ -396,6 +396,58 @@ function moreMissions() {
       note:'The laser shows how high smoke, dust and thin clouds are and how thick each layer is. Its pulses are about 140 m apart along the track, with a value every 103 m in height. Thick clouds block everything below them.'
     },
     {
+      id:'meteosat_12', norad:54743, name:'Meteosat-12', alias:'MTG-I1 Meteosat Third Generation Europe Africa thunderstorm cloud top temperature',
+      agencies: { EUMETSAT: 'https://www.eumetsat.int/meteosat-third-generation', ESA: 'https://www.esa.int/about-us/directorates/earth-observation-programmes/meteorological-missions' },
+      image:'mtg.webp', credit:'EUMETSAT', launch:'2022-12-13', through:2033, altitude:35786, geo:true,
+      artSource: 'https://www-cdn.eumetsat.int/files/2020-06/ASpot_MTG.jpg',
+      sensor:'FCI', instrument:'Flexible Combined Imager', tech:'Thermal',
+      measures:['cloud','storm'], swath:null, sunlit:false, pixel:'2 km', km:2,
+      interval:1/6, frequency:'10 min', cycle:'Full-disk scan', coverage:'Europe and Africa',
+      product:'FCI Level 1c FDHSI', provider:'EUMETSAT Data Store', data:'https://data.eumetsat.int/product/EO:EUM:DAT:0662',
+      source:'https://space.oscar.wmo.int/instruments/view/fci', reference:'https://www.eumetsat.int/meteosat-third-generation',
+      note:'Meteosat-12 watches clouds and storms over Europe, Africa and the Atlantic, day and night. The 2 km pixels are for the infrared channels directly below the satellite. Visible channels have 1 km pixels.'
+    },
+    {
+      id:'grace_fo', wmo:'grace_c_grace_fo', norad:43476, name:'GRACE-FO', alias:'Gravity Recovery and Climate Experiment Follow-On aquifer mascon',
+      agencies: { NASA: nasa('grace-fo'), GFZ: 'https://www.gfz.de/en/section/global-geomonitoring-and-gravity-field/projects/grace-fo-gravity-recovery-and-climate-experiment-follow-on-mission' },
+      image:'gracefo.webp', credit:'NASA', launch:'2018-05-22', through:2029, altitude:500, inclined:true,
+      artSource: nasa('grace-fo'),
+      sensor:'MWI', instrument:'Microwave Instrument, measures the distance between the two satellites', tech:'Gravity',
+      measures:['storage','ice','drought'], swath:20, nadir:true, monthly:true, sunlit:false,
+      swathNote:'GRACE-FO takes no pictures. Two satellites about 220 km apart measure the distance between them, which changes with the gravity below. The marker shows the first of the two.',
+      pixel:'≈ 300 km', km:300, interval:720, frequency:'Monthly', cycle:'Global map', coverage:'Global',
+      product:'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4', provider:'NASA Earthdata', data:earthdata+'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4',
+      source:'https://www.earthdata.nasa.gov/data/catalog/pocloud-tellus-grac-grfo-mascon-cri-grid-rl06.3-v4-rl06.3mv04',
+      reference:'https://www.eoportal.org/satellite-missions/grace-fo',
+      note:'GRACE-FO weighs water. Its maps show where ice sheets, groundwater, soil and lakes together gained or lost mass. To get groundwater alone, subtract the other parts with a model. The map cells are 0.5° wide, but details smaller than about 300 km are not real.'
+    },
+    {
+      id:'biomass', norad:63772, name:'Biomass', alias:'Earth Explorer P-band SAR carbon stock tree height rainforest',
+      agencies: { ESA: 'https://earth.esa.int/eogateway/missions/biomass' },
+      image:'biomass.webp', credit:'ESA', launch:'2025-04-29', through:2030, altitude:660,
+      artSource: 'https://earth.esa.int/eogateway/missions/biomass',
+      sensor:'P-SAR', instrument:'P-band synthetic aperture radar', tech:'Radar',
+      measures:['forest'], swath:60, strips:[[-410,-249]], sunlit:false,
+      swathNote:'The radar looks to the left of its path. It records one strip about 60 km wide at a time and moves between three neighboring strips, so many passes bring no image of your place.',
+      pixel:'50–60 m', km:0.06, interval:null, frequency:'Variable', cycle:'Series of 3-day repeats', coverage:'Selected regions',
+      product:'Biomass Level-1b DGM', provider:'ESA Biomass', data:'https://earth.esa.int/eogateway/missions/biomass/biomass-data',
+      source:'https://space.oscar.wmo.int/instruments/view/sar_p', swathSource:'https://www.eoportal.org/satellite-missions/biomass',
+      reference:'https://www.eoportal.org/satellite-missions/biomass',
+      note:'Biomass is the first radar in space with waves about 70 cm long. They pass through leaves and reflect from trunks and large branches, where most of the carbon is. There are no images of Europe or North America. ESA plans to release maps of forest biomass in 2027.'
+    },
+    {
+      id:'gosat_gw', norad:64694, name:'GOSAT-GW', alias:'Ibuki GW AMSR-E AMSR2 Arctic Antarctic',
+      agencies: { JAXA: 'https://www.satnavi.jaxa.jp/files/project/gosat-gw/en/', MOE: 'https://www.env.go.jp/en/' },
+      image:'gosatgw.webp', credit:'JAXA', launch:'2025-06-28', through:2032, altitude:666,
+      artSource: 'https://www.satnavi.jaxa.jp/ja/project/gosat-gw/',
+      sensor:'AMSR3', instrument:'Advanced Microwave Scanning Radiometer 3', tech:'Radiometer',
+      measures:['seaIce'], swath:1535, sunlit:false, pixel:'15 km', km:15,
+      interval:24, frequency:'Daily', cycle:'Global coverage', coverage:'Polar seas',
+      product:'GOSAT-GW_AMSR3_L2_SIC', provider:'JAXA G-Portal', data:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html',
+      source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html', reference:'https://space.oscar.wmo.int/instruments/view/amsr3',
+      note:'AMSR3 maps how much of the sea is covered by ice, through clouds and in the polar night. JAXA has offered its data since 30 June 2026. The satellite also carries TANSO-3 for greenhouse gases, which is not listed here yet.'
+    },
+    {
       id:'tempo', norad:56174, name:'TEMPO', alias:'Tropospheric Emissions Monitoring of Pollution Intelsat 40e',
       agencies: { NASA: nasa('tempo'), SAO: 'https://tempo.si.edu/instrument.html' },
       image:'tempo.jpg', credit:'NASA', pictured:'Intelsat 40e, TEMPO’s host', launch:'2023-04-07', through:2029, altitude:35786, geo:true,
@@ -415,6 +467,18 @@ function moreMissions() {
 function legacyMissions(sentinel1, landsat) {
   const old = { through:undefined, swathNote:undefined, swathSource:undefined }
   return [
+    {
+      id:'terra', norad:25994, name:'Terra', alias:'EOS AM-1 MOD14',
+      agencies: { NASA: nasa('terra') },
+      image:'terra.webp', credit:'NASA', launch:'1999-12-18', ended:'2026-12-01', altitude:690,
+      artSource: nasa('terra'),
+      sensor:'MODIS', instrument:'Moderate Resolution Imaging Spectroradiometer', tech:'Thermal',
+      measures:['fire'], swath:2330, sunlit:false, pixel:'1 km', km:1,
+      interval:48, frequency:'1–2 days', cycle:'Global coverage', coverage:'Global',
+      product:'MOD14', provider:'NASA FIRMS', data:firms+'download/',
+      source:laads+'MOD14', reference:'https://mcst.gsfc.nasa.gov/news/terra-modis-end-science',
+      note:'Terra recorded fires for more than 26 years, usually in the late morning and evening. Aqua passes in the afternoon and at night, so do not mix the two when you compare years. NASA turned off MODIS on Terra on 1 December 2026.'
+    },
     sister(sentinel1, {
       ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A InSAR interferometry subsidence',
       launch:'2014-04-03', ended:'2026-06-29',
@@ -523,6 +587,17 @@ const variants = {
     source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/ECOL2_User_Guide_V3.pdf',
     swathSource:'https://ecostress.jpl.nasa.gov/downloads/atbd/ECOSTRESS_L1_ATBD_Geolocation_2018-03-08.pdf',
     note:'ECOSTRESS measures how hot the ground and plants are. The station passes at a different local time on each visit, so you can compare morning, afternoon and night. The launch date is the instrument’s.'
+  },
+  meteosat_12: {
+    measures:['fire'], product:'LSA-509 MTFRPPIXEL', provider:'LSA SAF', pixel:'1 km', km:1,
+    data:'https://lsa-saf.eumetsat.int/en/data/products/fire-products/',
+    source:'https://lsa-saf.eumetsat.int/en/news/news/release-of-mtg-fire-radiative-power-product-as-demonstration/',
+    note:'The 10-minute steps show how a large fire grows and fades through the day. This is a demonstration product. Its checks are not finished and files can be missing. The 1 km pixels are directly below the satellite and grow toward the edge of the view.'
+  },
+  gosat_gw: {
+    measures:['soil','drought'], product:'GOSAT-GW_AMSR3_L2_SMC', pixel:'50 km', km:50, coverage:'Global land',
+    data:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html', source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html',
+    note:'The map shows how wet the soil is near the surface. The method does not work near coasts, large lakes and dense forest.'
   },
   sentinel_5p: {
     measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, source:wiki+'s5p-products',

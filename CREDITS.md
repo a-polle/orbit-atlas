@@ -35,6 +35,11 @@ The satellite cards use published photographs and illustrations. Sentinel-1, Sen
 | trmm.jpg | NASA, [TRMM](https://science.nasa.gov/mission/trmm/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/trmm-in-space-large-jpg.webp)) |
 | icesat1.webp | NASA / Ball Aerospace, [ICESat](https://commons.wikimedia.org/wiki/File:Icesat.jpg), public domain |
 | earthcare.webp | ESA, [EarthCARE](https://earth.esa.int/eogateway/missions/earthcare) |
+| terra.webp | NASA, [Terra](https://science.nasa.gov/mission/terra/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/terra-auto11-jpeg.webp)) |
+| mtg.webp | EUMETSAT, [Meteosat Third Generation](https://www.eumetsat.int/meteosat-third-generation) ([image](https://www-cdn.eumetsat.int/files/2020-06/ASpot_MTG.jpg)), cropped and brightened |
+| gracefo.webp | NASA, [GRACE-FO](https://science.nasa.gov/mission/grace-fo/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/grace-fo-in-orbit-jpeg.webp)) |
+| biomass.webp | ESA, [Biomass](https://earth.esa.int/eogateway/missions/biomass) ([image](https://earth.esa.int/eogateway/documents/20142/885837/Biomass_orbit_510x300.jpg)) |
+| gosatgw.webp | JAXA, [GOSAT-GW](https://www.satnavi.jaxa.jp/ja/project/gosat-gw/) ([image](https://www.satnavi.jaxa.jp/ja/wp-content/uploads/sites/3/2021/08/gosat-gw_top-2.png)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
 | night.webp | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
