@@ -11,7 +11,7 @@ const find = id => missions.find(m => m.id === id)
 const close = (x,y) => assert.ok(Math.abs(x-y) < 1e-6, x + ' vs ' + y)
 
 test('swath edges follow each product along the ground track', () => {
-  for (const m of products.filter(m => !m.ended && !m.geo)) {
+  for (const m of products.filter(m => !m.ended && !m.geo && !m.monthly)) {
     const rows = groundTrack(m,when,locate)
     assert.equal(rows[0].seconds,-60*minutes)
     assert.equal(rows.at(-1).seconds,60*minutes)

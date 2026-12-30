@@ -33,7 +33,7 @@ test('every product has an identifier, use cases, artwork and source links', () 
   for (const m of products) {
     assert.ok(m.measures.length && m.measures.every(key => measures[key]))
     assert.equal(typeof m.sunlit,'boolean')
-    if (!m.geo) assert.ok(m.swath > 0)
+    if (!m.geo && !m.monthly) assert.ok(m.swath > 0)
     assert.ok(statSync(new URL('../dist/art/' + m.image, import.meta.url)).size > 1000)
     assert.ok(Object.keys(m.agencies).length)
     assert.ok(credits.some(row => row.startsWith('| ' + m.image + ' |') && row.includes(m.artSource)))

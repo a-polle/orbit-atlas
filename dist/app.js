@@ -274,7 +274,7 @@ function orbitInfo() {
     : `The bright line marks the estimated scan now. The shaded strip shows possible coverage by ${m.sensor} over the last ${minutes} minutes and the next ${minutes}. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position is less certain.':''}</p>
-    ${point && !m.ended ? `<p>${area} The cone shows the viewing direction. What the sensor records depends on its aim, lighting and schedule.</p>` : ''}
+    ${point && m.monthly ? `<p>${m.swathNote}</p>` : point && !m.ended ? `<p>${area} The cone shows the viewing direction. What the sensor records depends on its aim, lighting and schedule.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     ${point ? `<p class="fine">${m.geo?'The globe draws this satellite closer to Earth to fit the screen. ':'The gold line shows the estimated ground track over the past 24 hours. '}Positions use CelesTrak data, the SGP4 model and your device’s clock. Drag and maneuvers can change an orbit between updates.</p>` : ''}
     <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${m.reentered?link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + m.norad,'Re-entry · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>

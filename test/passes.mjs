@@ -75,6 +75,13 @@ test('a sensor with a fixed scan area sees only that area', () => {
   for (const [lat, lon] of [[4.7,-74.1],[43.06,141.35],[64.1,-21.9],[-33.4,-70.7]]) assert.equal(fixedView(tempo, { lat, lon }, host).visible, false, lat + ', ' + lon)
 })
 
+test('a monthly gravity map has no viewing swath or next observation time', () => {
+  const grace = products.find(m => m.id === 'grace_fo')
+  assert.equal(grace.swath, null)
+  const planner = initPlanner({ initialPlace: { lat: 53, lon: 9 } })
+  assert.equal(planner.next(grace), '')
+})
+
 test('the next pass can come from a sister satellite', t => {
   const when = new Date('2026-12-26T10:00:00Z')
   t.mock.timers.enable({ apis: ['Date'], now: +when })

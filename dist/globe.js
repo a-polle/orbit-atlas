@@ -241,11 +241,11 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
       }
     }
     viewArea.hidden = !selectedPoint
-    footprint.hidden = cone.hidden = Boolean(active?.ended)
+    footprint.hidden = cone.hidden = Boolean(active?.ended || active?.monthly)
     past.hidden = Boolean(active?.geo)
     if (selectedPoint) {
       drawLine(ctx,active,frame,now)
-      coverage(ctx,frame,active,now,selectedPoint,selected,!active.ended && enabled(footprint),!active.ended && enabled(cone),!active.geo && enabled(past))
+      coverage(ctx,frame,active,now,selectedPoint,selected,!footprint.hidden && enabled(footprint),!cone.hidden && enabled(cone),!active.geo && enabled(past))
       const ground = screen(selectedPoint.lat,selectedPoint.lon)
       if (ground.visible && selected.visible) {
         ctx.shadowBlur = 0
@@ -296,7 +296,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const inView = pos.visible && pos.depth > 0.55 && pos.x > 30 && pos.x < frame.w - 35 && pos.y < frame.h - 110 && pos.y > 65
     let target = p, offset = 0
     if (!center) {
-      if (inView && (active.ended || !enabled(cone) || (active.geo && pos.depth < 0.94))) return
+      if (inView && (cone.hidden || !enabled(cone) || (active.geo && pos.depth < 0.94))) return
       offset = (active.geo ? 36 : 13) / Math.max(1,zoom)
       if (!active.geo) {
         // Look along the track so the scan and the spacecraft appear apart.

@@ -188,7 +188,9 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button></div></div>
       ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th></tr></thead><tbody>
         ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
-        </tbody></table></div>` : '<p>No passes are expected for this selection.</p>'}
+        </tbody></table></div>` : !all.length && listed().some(m => m.monthly)
+          ? '<p>GRACE-FO provides monthly gravity maps. A single pass cannot measure water storage.</p>'
+          : '<p>No passes are expected for this selection.</p>'}
       ${notes.length ? `<details><summary>Where each sensor looks</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
       <p class="fine">A pass means the sensor could see this place. Clouds, viewing direction and schedules affect what it records. Times further ahead are less certain.</p>
       <p class="fine">The ground track runs directly below the satellite. At a view angle of 0° the satellite is overhead. For daylight observations, “low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`

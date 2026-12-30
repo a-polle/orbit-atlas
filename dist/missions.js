@@ -413,13 +413,13 @@ function moreMissions() {
       image:'gracefo.webp', credit:'NASA', launch:'2018-05-22', through:2029, altitude:500, inclined:true,
       artSource: nasa('grace-fo'),
       sensor:'MWI', instrument:'Microwave Instrument, measures the distance between the two satellites', tech:'Gravity',
-      measures:['storage','ice','drought'], swath:20, nadir:true, monthly:true, sunlit:false,
+      measures:['storage','ice','drought'], swath:null, monthly:true, sunlit:false,
       swathNote:'GRACE-FO takes no pictures. Two satellites about 220 km apart measure the distance between them, which changes with the gravity below. The marker shows the first of the two.',
       pixel:'≈ 300 km', km:300, interval:720, frequency:'Monthly', cycle:'Global map', coverage:'Global',
       product:'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4', provider:'NASA Earthdata', data:earthdata+'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4',
-      source:'https://www.earthdata.nasa.gov/data/catalog/pocloud-tellus-grac-grfo-mascon-cri-grid-rl06.3-v4-rl06.3mv04',
+      source:'https://grace.jpl.nasa.gov/data/get-data/jpl_global_mascons/',
       reference:'https://www.eoportal.org/satellite-missions/grace-fo',
-      note:'GRACE-FO weighs water. Its maps show where ice sheets, groundwater, soil and lakes together gained or lost mass. To get groundwater alone, subtract the other parts with a model. The map cells are 0.5° wide, but details smaller than about 300 km are not real.'
+      note:'Monthly maps show the combined change in water stored in ice, soil, lakes and aquifers. Estimating groundwater alone takes a model of the other sources. Grid points are 0.5° apart, but the maps resolve changes across regions about 300 km wide.'
     },
     {
       id:'biomass', norad:63772, name:'Biomass', alias:'Earth Explorer P-band SAR carbon stock tree height rainforest',
@@ -433,11 +433,11 @@ function moreMissions() {
       product:'Biomass Level-1b DGM', provider:'ESA Biomass', data:'https://earth.esa.int/eogateway/missions/biomass/biomass-data',
       source:'https://space.oscar.wmo.int/instruments/view/sar_p', swathSource:'https://www.eoportal.org/satellite-missions/biomass',
       reference:'https://www.eoportal.org/satellite-missions/biomass',
-      note:'Biomass is the first radar in space with waves about 70 cm long. They pass through leaves and reflect from trunks and large branches, where most of the carbon is. There are no images of Europe or North America. ESA plans to release maps of forest biomass in 2027.'
+      note:'Radar waves about 70 cm long pass through leaves and reflect from trunks and large branches. The archive contains radar images of selected regions. Check the archive for coverage before planning a study.'
     },
     {
       id:'gosat_gw', norad:64694, name:'GOSAT-GW', alias:'Ibuki GW AMSR-E AMSR2 Arctic Antarctic',
-      agencies: { JAXA: 'https://www.satnavi.jaxa.jp/files/project/gosat-gw/en/', MOE: 'https://www.env.go.jp/en/' },
+      agencies: { JAXA: 'https://www.satnavi.jaxa.jp/files/project/gosat-gw/en/', MOE: 'https://www.env.go.jp/en/earth/cc/gosat.html' },
       image:'gosatgw.webp', credit:'JAXA', launch:'2025-06-28', through:2032, altitude:666,
       artSource: 'https://www.satnavi.jaxa.jp/ja/project/gosat-gw/',
       sensor:'AMSR3', instrument:'Advanced Microwave Scanning Radiometer 3', tech:'Radiometer',
@@ -590,7 +590,7 @@ const variants = {
   },
   meteosat_12: {
     measures:['fire'], product:'LSA-509 MTFRPPIXEL', provider:'LSA SAF', pixel:'1 km', km:1,
-    data:'https://lsa-saf.eumetsat.int/en/data/products/fire-products/',
+    data:'https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/',
     source:'https://lsa-saf.eumetsat.int/en/news/news/release-of-mtg-fire-radiative-power-product-as-demonstration/',
     note:'The 10-minute steps show how a large fire grows and fades through the day. This is a demonstration product. Its checks are not finished and files can be missing. The 1 km pixels are directly below the satellite and grow toward the edge of the view.'
   },
@@ -618,5 +618,5 @@ variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal
 export const products = missions.flatMap(m => variants[m.id] ? [m, {...m,...variants[m.id]}] : [m])
 export const productKey = m => missions.includes(m) ? m.id : m.id + ':' + m.product
 export const rowKey = m => m.family || m.id
-export const swath = m => m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.swath.toLocaleString('en-US') + ' km'
+export const swath = m => m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.swath.toLocaleString('en-US') + ' km'
 export const lighting = m => m.nightOnly ? 'Night only' : m.sunlit ? 'Daylight' : 'Day and night'
