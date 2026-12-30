@@ -217,7 +217,12 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     box.querySelector('#ics').onclick = () => save(file('.ics'), 'text/calendar', calendar(list))
     box.querySelector('#link').onclick = e => shareLink(e.target, place, all.find(({ m }) => m.id === only)?.m)
     hover(box.querySelector('.timeline'), all, start, end)
-    if (jump) box.querySelector('.passhead').scrollIntoView()
+    if (jump) {
+      // Keep the place in view when the first pass already fits on screen.
+      const head = box.querySelector('.passhead')
+      const first = box.querySelector('tbody tr') || head.nextElementSibling
+      if (first.getBoundingClientRect().bottom > modal.getBoundingClientRect().bottom) head.scrollIntoView()
+    }
     jump = false
   }
 
