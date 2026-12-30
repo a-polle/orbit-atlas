@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Orbit Atlas · Satellite explorer</title>
+  <meta name="description" content="Explore Earth observation satellites and compare sensors, coverage and data for fire detection and greenhouse gas projects.">
+  <link rel="icon" href="./logo.svg">
+  <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header>
+    <div class="brand"><img src="./logo.svg" alt="">Orbit Atlas</div>
+    <nav aria-label="Workspace">
+      <button id="explore" aria-current="page"><i data-icon="globe"></i>Explore</button>
+      <button id="compare"><i data-icon="columns-2"></i>Compare<span class="count" hidden></span></button>
+      <button id="saved"><i data-icon="bookmark"></i>Saved<span class="count" hidden></span></button>
+    </nav>
+    <div class="utils"><time id="utc"></time><button id="help" aria-label="Explorer guide" title="Explorer guide"><i data-icon="circle-help"></i></button></div>
+  </header>
+  <main>
+    <section id="catalog" class="panel" aria-label="Missions">
+      <div class="top">
+        <div class="between">
+          <h1>Satellites <span class="count" id="total"></span></h1>
+          <button id="filter" class="outline"><i data-icon="sliders-horizontal"></i>Filters</button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search satellites or sensors" aria-label="Search satellites or sensors"><kbd>/</kbd></label>
+        <div id="categories" aria-label="Measurement">
+          <button data-type="all" aria-pressed="true">All</button>
+          <button data-type="gas"><i data-icon="cloud"></i>Greenhouse gas</button>
+          <button data-type="fire"><i data-icon="flame"></i>Fire detection</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+    <section id="stage" aria-label="Orbit preview">
+      <div id="space" tabindex="0" role="group" aria-label="Earth. Drag or use arrow keys to rotate, scroll to zoom.">
+        <div id="planet"><canvas id="earth"></canvas></div>
+        <canvas id="paths" aria-hidden="true"></canvas>
+        <div id="markers"></div>
+      </div>
+      <div id="controls">
+        <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        <em></em>
+        <button id="reset" title="Reset view" aria-label="Reset view"><i data-icon="rotate-ccw"></i></button>
+        <button id="orbits" title="Show other orbits" aria-label="Show other orbits" aria-pressed="true"><i data-icon="orbit"></i></button>
+        <em></em>
+        <button id="expand" title="Expand globe" aria-label="Expand globe"><i data-icon="maximize"></i></button>
+      </div>
+      <button id="about"><i data-icon="info"></i>Illustrative orbits</button>
+    </section>
+    <section id="details" class="panel" aria-label="Satellite preview"></section>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
