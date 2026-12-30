@@ -97,7 +97,7 @@ test('the next pass can come from a sister satellite', t => {
 
 test('places can be typed in several ways', () => {
   const sapporo = { lat: 43.06, lon: 141.35 }
-  for (const text of ['43.06, 141.35', '43.06 141.35', '43.06°N 141.35°E', '141.35E, 43.06N']) assert.deepEqual(parsePlace(text), sapporo)
+  for (const text of ['43.06, 141.35', '43.06 141.35', '43.06°N 141.35°E', '141.35E, 43.06N', '(43.06, 141.35)', '43°03\'36"N 141°21\'00"E', '43° 3.6′ N, 141° 21′ E']) assert.deepEqual(parsePlace(text), sapporo)
   assert.deepEqual(parsePlace('53.16S 70.91W'), { lat: -53.16, lon: -70.91 })
   for (const text of ['Sapporo', '', '43.06', '95, 10', '10, 190', '1 2 3', '10E 20E', '10N 20N']) assert.equal(parsePlace(text), null, text)
 })
@@ -113,6 +113,9 @@ test('the search finds countries by their first letters and cities by full name'
   assert.equal((await find('USA'))[0].title, 'United States of America')
   assert.equal((await find('central african'))[0].place.name, 'Central African Republic')
   assert.equal((await find('Sapporo'))[0].place.name, 'Sapporo')
+  for (const [query, name] of [['Hokkaido','Hokkaido'],['California','California'],['Scotland','Scotland'],['NYC','New York'],['Köln','Cologne'],
+    ['München','Munich'],['Wien','Vienna'],['Türkiye','Central Turkey'],['Copenhagen','København'],['Deutschland','Central Germany']])
+    assert.equal((await find(query))[0].place.name, name)
   // Ordinary satellite searches must not suggest a place.
   for (const text of ['no', 'sentinel', 'fire', 'aqua', 'methane', 'landsat', 'radar', 'sappor']) assert.deepEqual(await find(text), [], text)
   for (const [name, , lat, lon] of list) assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, name)
