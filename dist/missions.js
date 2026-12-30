@@ -38,7 +38,7 @@ const tanager = {
 
 const nier = 'https://nesc.nier.go.kr/en/html/'
 const gems = {
-  id:'geo_kompsat_2b', norad:45246, name:'GEO-KOMPSAT-2B', shortName:'GK-2B · GEMS', alias:'GK-2B GK2B Cheollian 2B air pollution',
+  id:'geo_kompsat_2b', norad:45246, name:'GEO-KOMPSAT-2B', shortName:'GK-2B GEMS', alias:'GK-2B GK2B Cheollian 2B air pollution',
   agencies:{ NIER:nier+'cntnts/73/satellite/introduction.do' },
   image:'gk2b.png', credit:'NIER', artSource:nier+'cntnts/73/satellite/introduction.do',
   launch:'2020-02-18', through:2030, altitude:35786, geo:true, sunlit:true, swath:null,

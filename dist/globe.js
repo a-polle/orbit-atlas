@@ -246,7 +246,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     if (selectedPoint) {
       if (active.pointing) {
         const km = Math.round(strips(active, selectedPoint.altitude)[0][1])
-        const label = 'Reach · ±' + km + ' km'
+        const label = 'Reach ±' + km + ' km'
         const span = footprint.querySelector('span')
         if (span.textContent !== label) span.textContent = label
       }
@@ -450,7 +450,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     active = current
     past.title = current?.ended || current?.monthly ? pastTitle : pastTitle + '. Turn on the swath to shade what the sensor could see'
     if (current && !current.ended) {
-      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
+      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath ' + swath(current)
       footprint.title = current.pointing ? 'How far ' + current.sensor + ' can aim on either side of the track' :
         current.geo ? 'Estimated viewing area for ' + current.sensor :
         'Estimated coverage for ' + current.sensor + ' from ' + minutes + ' minutes ago to ' + minutes + ' minutes ahead'

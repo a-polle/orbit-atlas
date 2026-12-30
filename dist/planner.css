@@ -12,6 +12,11 @@
 #found small{color:var(--muted);font-weight:400}
 #found p{margin:0;padding:9px 10px;font-size:.86rem}
 #planned{margin-top:20px}
+/* Without a place the window is small, so the suggestions may reach past its edge. */
+#planned:empty{margin:0}
+dialog:has(#planned:empty){margin-top:6dvh;overflow:visible}
+dialog:has(#planned:empty) #found{max-height:50dvh;overflow-y:auto}
+dialog:has(#planned:empty) .heading{border-radius:18px 18px 0 0}
 .where{gap:12px;flex-wrap:wrap}
 .where>div span{font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .where label,.passhead>div{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
@@ -48,7 +53,8 @@
 }
 #tip{position:absolute;z-index:4;pointer-events:none;background:#0a1626;border:1px solid #64dbff88;border-radius:9px;padding:8px 11px;font-size:.8rem;line-height:1.45;color:#c7d5e5;white-space:nowrap;box-shadow:0 5px 20px #0008}
 #tip b{display:block;color:white;font-weight:600}
-.passhead{gap:10px;flex-wrap:wrap}
+.passhead>div{flex-wrap:wrap}
+.passhead{gap:10px;flex-wrap:wrap;scroll-margin-top:84px}
 .passhead .outline{min-height:35px}
 .planner .table{margin-top:12px;max-height:38vh}
 .planner td,.planner th{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -64,6 +70,9 @@ button:disabled{opacity:.45;cursor:default}
   .line>span{font-size:.75rem}
   .line em{font-size:.7rem;padding:0 4px}
   .placeform .outline{flex:1;white-space:nowrap}
+  .passhead>div{width:100%}
+  .passhead label,.passhead label span{flex:1 0 100%}
+  .passhead .outline{flex:1}
   .planner .search{flex:1 0 100%}
   .line em span{display:none}
 }

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060b13">
-  <title>Orbit Atlas · Satellite explorer</title>
-  <meta name="description" content="See where Earth observation satellites are, when they pass over a place and where to get their data.">
+  <title>Orbit Atlas satellite explorer</title>
+  <meta name="description" content="Positions, pass times and data sources for Earth observation satellites.">
   <meta name="author" content="Alexander Polle, University of Bremen and Hokkaido University">
   <link rel="canonical" href="https://orbit-atlas-eo.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://orbit-atlas-eo.pages.dev/">
   <meta property="og:title" content="Orbit Atlas">
-  <meta property="og:description" content="See where Earth observation satellites are, when they pass over a place and where to get their data.">
+  <meta property="og:description" content="Positions, pass times and data sources for Earth observation satellites.">
   <meta property="og:image" content="https://orbit-atlas-eo.pages.dev/art/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,14 +43,14 @@
           <h1>Satellites <span class="count" id="total"></span></h1>
           <button id="filter" class="outline"><i data-icon="sliders-horizontal"></i>Filters</button>
         </div>
-        <p class="lead">Find one, see when it passes, get its data.</p>
+        <p class="lead">Earth observation missions and their data</p>
         <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Satellite or country" aria-label="Search satellites, sensors or countries"><kbd>/</kbd></label>
         <div id="categories" role="group" aria-label="Project area"></div>
         <div id="applied" hidden></div>
       </div>
       <div id="goto" hidden></div>
       <div id="list"></div>
-      <p id="maker">Maintained by <b>Alexander Polle</b><br>University of Bremen · Hokkaido University</p>
+      <p id="maker">Maintained by <b>Alexander Polle</b><br>University of Bremen, Hokkaido University<br><button class="textlink" data-action="cite">How to cite</button></p>
     </section>
     <section id="stage" aria-label="Orbit preview">
       <div id="space" tabindex="0" role="group" aria-label="Drag Earth or use the arrow keys to rotate it. Scroll to zoom.">

@@ -91,7 +91,7 @@ export const fields = [
   ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Fastest cycle'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
 ]
 
-const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),·]+/g,' ')
+const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),]+/g,' ')
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
 const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')

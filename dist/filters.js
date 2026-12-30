@@ -23,10 +23,10 @@ export function categories({icon, change}) {
     const active = fields.filter(([key]) => filters[key])
     const count = active.length + (grouped ? 0 : selected.length)
     trigger.classList.toggle('applied',!!count)
-    trigger.innerHTML = icon('sliders-horizontal') + 'Filters' + (count ? ' · ' + count : '')
+    trigger.innerHTML = icon('sliders-horizontal') + 'Filters' + (count ? ' (' + count + ')' : '')
     applied.hidden = !count
     if (!count) return
-    const labels = active.map(([id,title,choices]) => title + ' · ' + choices.find(([v]) => String(v) === filters[id])?.[1])
+    const labels = active.map(([id,title,choices]) => title + ': ' + choices.find(([v]) => String(v) === filters[id])?.[1])
     if (!grouped) labels.unshift(...selected.map(measureName))
     applied.innerHTML = `<button class="summary">${labels.join('  /  ')}</button><button class="remove" aria-label="Clear filters">${icon('x')}</button>`
     applied.firstChild.onclick = () => trigger.click()
