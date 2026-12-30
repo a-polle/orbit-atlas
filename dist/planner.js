@@ -169,7 +169,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       return
     }
     const start = Date.now(), end = start + ahead * day, all = rows()
-    if (only && !all.some(({ m }) => m.id === only)) only = ''
+    // Another satellite of the same row may stand for it now, for example Sentinel-2A for 2C.
+    if (only) only = all.find(({ m }) => m.id === only || sisters(m).some(x => x.id === only))?.m.id || ''
     const share = t => ((t - start) / (end - start) * 100).toFixed(2) + '%'
     const list = table(all)
     const excluded = all.filter(({ result }) => result.passes?.some(p => p.unfit))
