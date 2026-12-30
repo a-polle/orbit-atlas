@@ -38,3 +38,9 @@ Swath and lighting apply to the named product. Strip edges are approximate dista
 Run `node --test test/*.mjs` with Node 22.12 or newer. On desktop, check hover, focus, pinning and comparison. On a touch screen, tap a marker, open the data panel and return to the catalog. Confirm that the archive filter shows Suomi NPP and the hourly fire filter shows GOES-19.
 
 Serve only `dist/` on the private host. The source checkout remains on hw. The static preview on mm11 uses Tailscale Serve on HTTPS port 9445 with the document root `~/.local/share/orbit-atlas/dist`. Keep this route separate from public Funnel services.
+
+## Updating orbital elements
+
+The host keeps one shared copy of `dist/elements.json`. The user timer in `ops/` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC with up to five minutes of jitter while the user service manager runs. The refresh skips checks within ten hours and writes a new file only after validation. Keep the live copy if it is newer than the deployment. Serve the assets and JSON with standard MIME types.
+
+For a static mirror or a suspended host timer, the app can refresh directly from CelesTrak after the file is 24 hours old. Each browser origin limits attempts to one per 12 hours and keeps the latest valid elements. It sends public group names and catalog numbers. A failed request leaves cached records in place.
