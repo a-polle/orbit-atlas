@@ -58,7 +58,7 @@ export const missions = [
     altitude: 824, pixel: '5.5 × 7 km', km: 7, interval: 24, frequency: 'Daily',
     cycle: 'Daylight swath', coverage: 'Global',
     product: 'L2__CH4___', provider: 'Copernicus Data Space',
-    note: 'TROPOMI measures methane through the full column of air above each location. The pixel size shown here applies from August 2019 onward. Clouds and dark surfaces can leave gaps in the map.',
+    note: 'TROPOMI measures methane in the whole column of air above the ground. The pixel size shown here applies from August 2019 onward. Clouds and dark surfaces can leave gaps in the map.',
     source: 'https://sentinels.copernicus.eu/documents/247904/2474726/Sentinel-5P-Level-2-Product-User-Manual-Methane.pdf#page=79',
     reference: 'https://sentiwiki.copernicus.eu/web/s5p-mission',
     data: 'https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-5p'
@@ -100,7 +100,7 @@ export const missions = [
   },
   {
     norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, sunlit: true,
-    swathNote: 'The sensor can point to specific targets. Its 9.7 km footprint may miss your location even on a close pass.',
+    swathNote: 'The sensor can point to specific targets. Its 9.7 km footprint may miss your place even on a close pass.',
     id: 'gosat_2', name: 'GOSAT-2', alias: 'Ibuki 2',
     agencies: {
       JAXA: 'https://global.jaxa.jp/projects/sat/gosat2/',
@@ -113,7 +113,7 @@ export const missions = [
     altitude: 613, pixel: '9.7 km', km: 9.7, interval: 144, frequency: '6 days',
     cycle: 'Track repeat', coverage: 'Global samples',
     product: 'FTS-2 SWIR Level 2 SWFP', provider: 'NIES GOSAT-2',
-    note: 'GOSAT-2 measures methane and carbon dioxide at the same locations. Clouds and the choice of observation targets affect how often each location appears in the record.',
+    note: 'GOSAT-2 measures methane and carbon dioxide at the same locations. How often a place is measured depends on clouds and on the chosen targets.',
     data: 'https://prdct.gosat-2.nies.go.jp/',
     reference: 'https://www.gosat-2.nies.go.jp/about/observation/',
     swathSource: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/',
@@ -194,7 +194,7 @@ function moreMissions() {
       pixel:'5 × 20 m', km:0.02, interval:288, frequency:'12 days', cycle:'Track repeat', coverage:'Selected regions',
       product:'IW SLC', provider:'Copernicus Data Space', data:copernicus+'1',
       source:wiki+'s1-products', reference:wiki+'s1-mission',
-      note:'Radar can map floods even under cloud cover. Pairs of images can also reveal ground movement. The resolution shown here applies to a single look in Interferometric Wide mode.'
+      note:'Radar can map floods even under cloud cover. Pairs of images can also show ground movement. The resolution shown here applies to a single look in Interferometric Wide mode.'
     },
     {
       id:'landsat_9', family:'Landsat 8/9', norad:49260, name:'Landsat 9', alias:'L9 Landsat-9 NDVI NBR',
@@ -221,7 +221,7 @@ function moreMissions() {
       product:'GPM_2ADPR', provider:'NASA Earthdata', data:earthdata+'GPM_2ADPR',
       source:'https://gpm.nasa.gov/sites/default/files/2024-09/ATBD_DPR_L2.pdf#page=19',
       reference:'https://eolp.jaxa.jp/GPM_DPR_L2_DD2.html',
-      note:'The radar shows how rain and snow vary with height inside a storm. The footprint directly below the satellite and the scan width reflect the 442 km orbit reached in November 2023. The time between passes varies by location. Half-hourly global maps combine several satellites.'
+      note:'The radar shows how rain and snow vary with height inside a storm. Pixel and swath are for the 442 km orbit it has flown since November 2023. How often it passes depends on the place. Half-hourly global maps combine several satellites.'
     },
     {
       id:'smap', norad:40376, name:'SMAP', alias:'Soil Moisture Active Passive drought irrigation',
@@ -234,7 +234,7 @@ function moreMissions() {
       product:'SPL2SMP', provider:'NSIDC', data:'https://nsidc.org/data/spl2smp/versions/9',
       source:'https://nsidc.org/sites/default/files/documents/user-guide/spl2smp-v009-userguide.pdf#page=10',
       reference:'https://science.nasa.gov/mission/smap/',
-      note:'A 36 km cell can span many fields, so SMAP is most useful for regional soil moisture patterns. Frozen ground and dense vegetation can obscure the signal.'
+      note:'A 36 km cell can span many fields, so SMAP is most useful for regional soil moisture patterns. Frozen ground and dense plants can hide the signal.'
     },
     {
       id:'sentinel_3b', family:'Sentinel-3A/B', norad:43437, name:'Sentinel-3B', alias:'S3B algae phytoplankton turbidity',
@@ -247,7 +247,7 @@ function moreMissions() {
       pixel:'300 m', km:0.3, interval:91.2, frequency:'< 3.8 days', cycle:'Equatorial revisit', coverage:'Global waters',
       product:'OL_2_WFR', provider:'Copernicus Data Space', data:copernicus+'3',
       source:wiki+'olci-products', reference:wiki+'s3-mission',
-      note:'Water color helps reveal chlorophyll and particles suspended near the coast and offshore. The revisit time is for Sentinel-3B alone at the equator, excluding sun glint. Clouds can block the view.'
+      note:'Water color shows how much chlorophyll and floating matter is in the sea. The revisit time is for Sentinel-3B alone at the equator, without areas lost to sun glint. Clouds can block the view.'
     },
     {
       id:'swot', norad:54754, name:'SWOT', alias:'Surface Water and Ocean Topography rivers lakes',
@@ -261,7 +261,7 @@ function moreMissions() {
       product:'SWOT_L2_HR_Raster_100m_D', provider:'NASA Earthdata', data:earthdata+'SWOT_L2_HR_Raster_100m_D',
       source:'https://podaac.jpl.nasa.gov/dataset/SWOT_L2_HR_Raster_100m_D',
       reference:'https://science.nasa.gov/science-research/earth-science/summary-of-the-10th-swot-applications-workshop/',
-      note:'The 100 m spacing is the distance between grid points on the map. The accuracy of the water level depends on the size of the water body and the quality of the measurements.'
+      note:'The 100 m spacing is the distance between grid points on the map. The accuracy of the water level depends on the size of the lake or river and on the data quality.'
     },
     {
       id:'icesat_2', norad:43613, name:'ICESat-2', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
@@ -290,7 +290,7 @@ function moreMissions() {
       source:'https://ntrs.nasa.gov/api/citations/20260001700/downloads/STI_Caplan_Huemmrich_OCI_Land_20250212.pdf#page=2',
       reference:'https://science.nasa.gov/mission/pace/',
       swathSource:'https://ntrs.nasa.gov/api/citations/20230009869/downloads/OCI%20Imaging%20and%20Detection%20System%20Presentation%20for%20IGARSS2023.pdf#page=2',
-      note:'PACE measures ocean color across many wavelengths to study phytoplankton. Each pixel spans about 1.2 km directly below the satellite and widens toward the edge of the scan.'
+      note:'PACE measures ocean color in many wavelengths to study phytoplankton. Each pixel spans about 1.2 km directly below the satellite and widens toward the edge of the scan.'
     },
     {
       id:'himawari_9', norad:41836, name:'Himawari-9', alias:'Himawari 9 typhoon cyclone cloud top temperature Japan',
@@ -365,7 +365,7 @@ function moreMissions() {
     sentinel3,
     sister(sentinel3, {
       id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A algae phytoplankton turbidity', launch:'2016-02-16', through:2027,
-      note:'Sentinel-3A carries the same camera as Sentinel-3B. Together they cover the equator in less than two days, excluding sun glint. Clouds can block the view.'
+      note:'Sentinel-3A carries the same camera as Sentinel-3B. Together they cover the equator in less than two days, without areas lost to sun glint. Clouds can block the view.'
     }),
     {
       id:'sentinel_6b', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves',
@@ -507,7 +507,7 @@ const variants = {
     measures:['lights'], tech:'Low-light', product:'VJ246A1_NRT', frequency:'Nightly', interval:24,
     pixel:'≈ 460 m', km:0.464, nightOnly:true, cycle:'Night pass', coverage:'Global land',
     data:earthdata+'VJ246A1_NRT', provider:'NASA Earthdata', source:laads+'VJ246A1_NRT',
-    note:'Night lights can reveal power outages or changes in urban areas. The grid spacing is 15 arcseconds, about 460 m at the equator. Clouds, moonlight and snow also affect brightness.'
+    note:'Night lights show power cuts and growing cities. The grid spacing is 15 arcseconds, about 460 m at the equator. Clouds, moonlight and snow also affect brightness.'
   },
   nisar: {
     measures:['deformation'], product:'NISAR_L2_GUNW_V1', pixel:'80 m', km:0.08,
@@ -526,7 +526,7 @@ const variants = {
   },
   sentinel_5p: {
     measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, source:wiki+'s5p-products',
-    note:'TROPOMI measures nitrogen dioxide through the lower atmosphere. Estimating concentrations at street level requires a separate model.'
+    note:'TROPOMI measures nitrogen dioxide through the lower atmosphere. Values at street level need a separate model.'
   },
   landsat_9: {
     measures:['heat'], sensor:'TIRS-2', instrument:'Thermal Infrared Sensor 2', tech:'Thermal',

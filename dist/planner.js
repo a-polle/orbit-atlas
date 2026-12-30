@@ -180,8 +180,8 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
         </tbody></table></div>` : '<p>No passes are expected for this selection.</p>'}
       ${notes.length ? `<details><summary>Where each sensor looks</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
-      <p class="fine">A pass shows when the sensor could see this location. Clouds, viewing direction and scheduling can all affect what it records. Predictions become less certain further ahead.</p>
-      <p class="fine">The ground track runs directly below the satellite. A view angle of 0° means the satellite is overhead. For daylight observations, “low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`
+      <p class="fine">A pass means the sensor could see this place. Clouds, pointing and schedules decide what it really records. Times further ahead are less certain.</p>
+      <p class="fine">The ground track is the line directly below the satellite. At a view angle of 0° the satellite is overhead. “Low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`
     box.querySelector('#forget').onclick = () => {
       place = null
       only = ''
@@ -225,7 +225,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     cache.clear()
     place = { name: p.name || position(p), lat: p.lat, lon: p.lon }
     try { localStorage.setItem(memory, JSON.stringify(place)) }
-    catch { notify('Your browser can’t save this location. It’ll clear when you reload.') }
+    catch { notify('Your browser can’t save this place. It will be gone after a reload.') }
     refresh()
     turn(place)
   }
@@ -311,7 +311,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       picking = true
       document.body.classList.add('picking')
       modal.close()
-      notify('Select a location on the globe')
+      notify('Click a place on the globe')
     }
     const here = modal.querySelector('#here')
     here.hidden = !navigator.geolocation || !isSecureContext
