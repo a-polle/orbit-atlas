@@ -327,7 +327,9 @@ modal.onclick = e => {
 }
 document.addEventListener('click',e => {
   const action = e.target.closest('[data-action]')?.dataset.action
-  if (mobile.matches && pinned && !modal.open && !e.target.closest('#details, #modal, #viewArea, #controls button:not(#expand), .row, .marker') && !action) pin(active)
+  // Switching spacecraft redraws the panel before this click reaches the document.
+  if (mobile.matches && pinned && !modal.open && !action && !e.composedPath().includes(panel) &&
+      !e.target.closest('#modal, #viewArea, #controls button:not(#expand), .row, .marker')) pin(active)
   if (!action || e.target.closest('.row')) return
   if (action === 'dismiss') modal.close()
   if (action === 'clear') { if (!saved.size || e.target.closest('.empty')) savedOnly = false; clear() }

@@ -276,10 +276,13 @@ td a{font-size:.82rem}
 }
 @media(max-width:930px) and (min-height:550px){
   body:not(.expanded,.picking) main:has(#details.sheet){--map:clamp(202px,100% - 480px,48%)}
+  body:not(.expanded,.picking) main:has(#details.sheet .family){--map:clamp(202px,100% - 525px,48%)}
   body:not(.expanded,.picking) #stage:has(~#details.sheet){height:var(--map);min-height:0}
   body:not(.expanded,.picking) #catalog:has(~#details.sheet){visibility:hidden}
   body:not(.expanded,.picking) #details.sheet{position:absolute;top:var(--map);max-height:none;box-shadow:0 -12px 36px #0003}
   .sheet .hero{height:clamp(110px,15dvh,137px)}
+  .sheet:has(.family) .hero{height:clamp(110px,14dvh,132px)}
+  .sheet .family{margin-top:6px}
   .sheet .payload{margin:9px 0}
   .sheet .metrics,.sheet .dates{padding:10px 0;row-gap:8px}
   .sheet .body{padding:4px 18px 12px}
@@ -394,6 +397,9 @@ input[type=checkbox]{accent-color:var(--bright)}
 @media(max-height:810px) and (max-width:930px){
   #controls{bottom:7px}
   #controls button{height:27px}
+}
+@media(max-height:850px) and (max-width:930px){
+  #stage:has(~#details.sheet .family) #controls button{height:27px}
 }
 @media(max-height:715px) and (max-width:930px){
   #categories button{min-height:27px}
