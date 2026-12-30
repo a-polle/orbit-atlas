@@ -59,7 +59,7 @@ test('archived mission age stops at the instrument end date', () => {
 
 test('combine topics and sensor characteristics on the same product', () => {
   const ids = f => select(f).list.map(m => m.id)
-  assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p'])
+  assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p','tanager_1'])
   assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19','meteosat_12'])
   assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar','sentinel_1a','alos'])
   assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_7','landsat_9','nisar','sentinel_2c'])

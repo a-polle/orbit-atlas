@@ -61,7 +61,8 @@ const group = values => [...new Set(values)].sort().map(name => [name, name])
 // The home of each agency. A joint mission belongs to every partner's country,
 // and French missions count as European too.
 const homes = {
-  'United States': ['NASA','NOAA','USGS','JPL','SAO'],
+  'United States': ['NASA','NOAA','USGS','JPL','SAO','Planet'],
+  'South Korea': ['NIER'],
   Europe: ['ESA','Copernicus','EUMETSAT','CNES','GFZ'],
   Japan: ['JAXA','JMA','NIES','MOE'],
   France: ['CNES'],

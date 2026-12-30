@@ -22,6 +22,37 @@ const northAmerica = [[57.3,-163.9],[54.5,-152.9],[50.3,-143],[43.8,-133.9],[35.
 // and archive entry, so only the differences are listed.
 const sister = (base, changes) => ({ ...base, ...changes })
 
+// Tanager altitudes approximate the orbits in the December 2026 CelesTrak catalog.
+const tanager = {
+  family:'Tanager-1/2', through:2029, image:'tanager.png', credit:'Planet Labs PBC',
+  artSource:'https://www.jpl.nasa.gov/news/nasa-designed-greenhouse-gas-detection-instrument-launches/',
+  alias:'Carbon Mapper hyperspectral plume leak point source', sensor:'Tanager', instrument:'Tanager imaging spectrometer',
+  tech:'Spectrometer', measures:['methane','carbon'], sunlit:true, pixel:'30 m', km:0.03, swath:18.6,
+  interval:null, frequency:'Variable', cycle:'Targeted observations', coverage:'Selected regions',
+  product:'L3B plume images', provider:'Carbon Mapper', data:'https://data.carbonmapper.org/',
+  source:'https://carbonmapper.org/articles/product-guide',
+  swathSource:'https://docs.planet.com/guides/tanager-linestring-tasking/',
+  swathNote:'The sensor can point up to 30° to either side. A single image spans about 18.6 km directly below the satellite. Only selected sites get an image.',
+  note:'Look for individual methane or carbon dioxide plumes from landfills, mines and industrial sites. A plume shows where gas was detected on that pass. Wind, cloud cover and the brightness of the ground affect what is visible.'
+}
+
+const nier = 'https://nesc.nier.go.kr/en/html/'
+const gems = {
+  id:'geo_kompsat_2b', norad:45246, name:'GEO-KOMPSAT-2B', alias:'GK-2B GK2B Cheollian 2B air pollution',
+  agencies:{ NIER:nier+'cntnts/73/satellite/introduction.do' },
+  image:'gk2b.png', credit:'NIER', artSource:nier+'cntnts/73/satellite/introduction.do',
+  launch:'2020-02-18', through:2030, altitude:35786, geo:true, sunlit:true, swath:null,
+  sensor:'GEMS', instrument:'Geostationary Environment Monitoring Spectrometer', tech:'Spectrometer',
+  // Outer limits of the field of regard, in latitude and longitude. Individual scans vary.
+  area:[[-5,75],[-5,145],[45,145],[45,75]], coverage:'East Asia',
+  interval:1, frequency:'Hourly', cycle:'Daylight scans', provider:'NIER', data:nier+'datasvc/index.do',
+  reference:nier+'cntnts/72/satellite/payload.do',
+  swathNote:'The outline shows the full region GEMS can see. Daylight scans shift east or west with the season and time of day.',
+  measures:['air'], pixel:'7 × 8 km', km:8, product:'GEMS L2 NO2_Trop',
+  source:nier+'cntnts/68/outputs/no2.do',
+  note:'Follow nitrogen dioxide over East Asia through the day. The instrument measures the column of air in the lower atmosphere. Street-level concentrations require a model.'
+}
+
 // Launch, nominal altitude and the lower bound on the expected end year come
 // from the linked OSCAR entries, except for Sentinel-2A, where Copernicus has
 // announced the last day. Strip offsets are approximate km to the right of travel.
@@ -136,6 +167,17 @@ export const missions = [
     source: laads + 'MYD14'
   },
   ...recent,
+  {
+    ...tanager, id:'tanager_1', norad:60507, name:'Tanager-1', launch:'2024-08-16', altitude:435, strips:[[-254,254]],
+    agencies:{ Planet:'https://docs.planet.com/data/imagery/tanager/', JPL:tanager.artSource },
+    reference:'https://carbonmapper.org/articles/new-tanager-1-methane-data'
+  },
+  {
+    ...tanager, id:'tanager_2', norad:100886, name:'Tanager-2', launch:'2026-10-01', altitude:475, strips:[[-278,278]],
+    agencies:{ Planet:'https://www.planet.com/pulse/sharing-first-light-images-from-tanager-2-and-superdove-flock-4j/' },
+    reference:'https://carbonmapper.org/articles/Tanager-2_Data_Added'
+  },
+  gems,
   {
     ...viirs, id: 'snpp', norad:37849, name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.webp',
     agencies: {
@@ -567,6 +609,11 @@ function legacyMissions(sentinel1, landsat) {
 }
 
 const variants = {
+  geo_kompsat_2b: {
+    measures:['aerosol'], pixel:'3.5 × 8 km', product:'GEMS L2 AOD',
+    source:nier+'cntnts/60/outputs/aerosol.do',
+    note:'Aerosol optical depth tells you how much light airborne particles block. Follow dust or smoke across the region. The amount near the ground depends on the height of the layer.'
+  },
   noaa_21: {
     measures:['lights'], tech:'Low-light', product:'VJ246A1_NRT', frequency:'Nightly', interval:24,
     pixel:'≈ 460 m', km:0.464, nightOnly:true, cycle:'Night pass', coverage:'Global land',

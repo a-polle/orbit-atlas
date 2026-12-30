@@ -75,6 +75,18 @@ test('a sensor with a fixed scan area sees only that area', () => {
   for (const [lat, lon] of [[4.7,-74.1],[43.06,141.35],[64.1,-21.9],[-33.4,-70.7]]) assert.equal(fixedView(tempo, { lat, lon }, host).visible, false, lat + ', ' + lon)
 })
 
+test('GEMS covers East Asia in daylight within the instrument limits', () => {
+  const host = () => ({ lat:0, lon:128.2, altitude:35786 })
+  const scans = products.filter(m => m.sensor === 'GEMS')
+  assert.equal(scans.length, 2)
+  for (const m of scans) {
+    assert.equal(m.sunlit, true)
+    assert.equal(fixedView(m, {lat:37.57,lon:126.98}, host).visible, true)
+    assert.equal(fixedView(m, {lat:-33.86,lon:151.2}, host).visible, false)
+    assert.equal(fixedView(m, {lat:51,lon:128.2}, host).visible, false)
+  }
+})
+
 test('a monthly gravity map has no viewing swath or next observation time', () => {
   const grace = products.find(m => m.id === 'grace_fo')
   assert.equal(grace.swath, null)

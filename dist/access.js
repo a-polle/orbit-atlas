@@ -10,8 +10,24 @@ const fireMap = p => firms + 'map/' + (p ? `#d:24hrs;@${p.lon.toFixed(2)},${p.la
 const python = ['Python']
 const gis = ['Map software', ...python]
 const table = ['Spreadsheet', ...gis]
+const gems = {
+  kind:'Map', format:'NetCDF', opens:python, account:'None',
+  files:[['Open NIER downloads','https://nesc.nier.go.kr/en/html/datasvc/index.do']],
+  map:() => 'https://nesc.nier.go.kr/en/html/satellite/viewer/index.do'
+}
 
 const records = {
+  tanager_1: {
+    kind:'Image', gives:'Plume images come with a table of source coordinates, observation times and estimated emission rates. In the portal, choose Planet Tanager under Instrument.',
+    format:'GeoTIFF, CSV, GeoJSON', opens:table, account:'None', accountNote:'Accept the portal terms to view data. An account is needed for the API.',
+    hours:720, arrives:'30 days', since:'2024', files:[['Open Carbon Mapper','https://data.carbonmapper.org/']]
+  },
+  geo_kompsat_2b: {
+    ...gems, gives:'Maps show the amount of nitrogen dioxide in the lower atmosphere. Choose Data, Level 2 and Tropospheric NO2.'
+  },
+  'geo_kompsat_2b:GEMS L2 AOD': {
+    ...gems, gives:'Maps show how strongly particles in the air scatter and absorb sunlight. Choose Data, Level 2 and Aerosol Optical Depth (443 nm).'
+  },
   noaa_21: {
     kind: 'Points', gives: 'Each row gives the location, time, brightness and radiative power of a fire detection.',
     format: 'CSV, Shapefile, KML', opens: table, account: 'None', hours: 3, arrives: 'Within 3 hours', size: '5 MB per day, worldwide',
@@ -217,6 +233,7 @@ const like = (key, changes) => ({ ...records[key], ...changes })
 const recent = name => [['Last 24 hours', fires + name + '_24h.csv'], ['Last 7 days', fires + name + '_7d.csv']]
 export const access = {
   ...records,
+  tanager_2: like('tanager_1', { since:'October 2026' }),
   noaa_20: like('noaa_21', { files: recent('noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global') }),
   'noaa_20:VJ146A1_NRT': like('noaa_21:VJ246A1_NRT', { since: 'Past week. Older nights are in VJ146A1.', files: [['Search Earthdata', search('VJ146A1_NRT')]], newest: ['nasa', 'VJ146A1_NRT'] }),
   terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', since: 'November 2000 to December 2026' }),

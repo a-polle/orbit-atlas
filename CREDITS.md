@@ -4,6 +4,8 @@ The satellite cards use published photographs and illustrations. Sentinel-1, Sen
 
 | File | Source |
 | --- | --- |
+| tanager.png | Planet Labs PBC, [Tanager satellite family, NASA JPL](https://www.jpl.nasa.gov/news/nasa-designed-greenhouse-gas-detection-instrument-launches/) ([illustration](https://d2pn8kiwq2w21t.cloudfront.net/images/1-PIA26411_Tanager-Rendering.width-640.png)) |
+| gk2b.png | National Institute of Environmental Research, [GEO-KOMPSAT-2B](https://nesc.nier.go.kr/en/html/cntnts/73/satellite/introduction.do) ([illustration](https://nesc.nier.go.kr/resources/assets/images/satellite/satellite-02.png)) |
 | jpss2.webp | NOAA NESDIS, [JPSS-2](https://www.nesdis.noaa.gov/s3/2023-07/jpss2-beauty-thumbnail.png) |
 | s5b.webp | ESA, [Sentinel-5P operations](https://www.esa.int/articles/about-us/directorates/operations/sentinel-5p-operations) ([image](https://media.esa.int/legacy/web/images/esa_multimedia/images/2017/06/sentinel-5p/17040705-1-eng-GB/201383/image-thumb__201383__fit_large/Sentinel-5P.695133d1.webp)) |
 | oco2b.webp | NASA JPL, [OCO-2](https://ocov2.jpl.nasa.gov/media/images/artists-rendering-shows-NASA-Orbi.2e16d0ba.fill-1200x630.jpg) |
