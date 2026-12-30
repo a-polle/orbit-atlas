@@ -230,22 +230,29 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     turn(place)
   }
 
-  async function cities() {
+  async function places() {
     names ||= fetch('./places.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { names = null; return [] })
     return names
   }
 
-  // Countries have no parent in the list. Their pin sits near the middle.
+  // Country rows have no parent. Passes use the coordinates of a single pin.
   const target = ([name, country, lat, lon]) =>
     ({ name: country || name.startsWith('Central') ? name : 'Central ' + name.replace(/^The /, ''), lat, lon })
-  const begins = wanted => ([name, , , , other]) => plain(name).startsWith(wanted) || plain(other || '').startsWith(wanted)
 
-  // For the satellite search: countries by their first letters, cities by their full name.
-  async function find(query) {
-    const wanted = plain(query.trim())
-    if (wanted.length < 3) return []
-    return (await cities()).filter(p => p[1] ? [p[0], p[4]].some(name => name && plain(name) === wanted) : begins(wanted)(p))
-      .slice(0, 2).map(p => ({ title: p[0], place: target(p) }))
+  // Prefer exact names over prefixes, so Enter on Niger never selects Nigeria.
+  async function find(query, forPasses = false) {
+    const wanted = plain(query.trim()).replace(/^the /, '').replace(/^us$/, 'usa').replace(/^uk$/, 'united kingdom')
+    if (wanted.length < (forPasses ? 2 : 3)) return []
+    const exact = [], prefixes = []
+    for (const row of await places()) {
+      const [name, country, , , alias] = row
+      const words = [plain(name).replace(/^the /, ''), plain(alias || '')]
+      if (words.includes(wanted)) exact.push(row)
+      else if ((forPasses || !country) && words.some(word => word.startsWith(wanted))) prefixes.push(row)
+    }
+    return [...exact, ...prefixes].slice(0, forPasses ? 6 : 2).map(row => ({
+      title: row[0], country: row[1], place: target(row), exact: exact.includes(row)
+    }))
   }
 
   async function suggest(input, list) {
@@ -254,13 +261,11 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       list.innerHTML = `<button type="button" role="option">${icon('crosshair')}${position(point)}</button>`
       list.firstChild.onclick = () => take(point)
     } else {
-      const wanted = plain(query)
-      const all = wanted.length > 1 ? await cities() : []
-      if (input.value.trim() !== query) return
-      const match = all.filter(begins(wanted)).slice(0, 6)
-      list.innerHTML = match.map(([name, country]) => `<button type="button" role="option">${icon('map-pin')}${escape(name)}<small>${escape(country || 'Country or region')}</small></button>`).join('') ||
-        (wanted.length > 1 ? '<p>No matching place. Try coordinates such as 43.06, 141.35.</p>' : '')
-      list.querySelectorAll('button').forEach((b, i) => b.onclick = () => take(target(match[i])))
+      const match = await find(query, true)
+      if (input.value.trim() !== query || !input.isConnected) return
+      list.innerHTML = match.map(({title, country}) => `<button type="button" role="option">${icon('map-pin')}${escape(title)}<small>${escape(country || 'Country or region')}</small></button>`).join('') ||
+        (query.length > 1 ? '<p>No matching place. Try coordinates such as 43.06, 141.35.</p>' : '')
+      list.querySelectorAll('button').forEach((b, i) => b.onclick = () => take(match[i].place))
     }
     list.hidden = !list.innerHTML
     function take(p) {
@@ -298,8 +303,9 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     }
     modal.querySelector('.placeform').onsubmit = async e => {
       e.preventDefault()
+      const query = input.value
       await suggest(input, found)
-      found.querySelector('button')?.click()
+      if (input.value === query && input.isConnected && modal.open) found.querySelector('button')?.click()
     }
     modal.querySelector('#pick').onclick = () => {
       picking = true

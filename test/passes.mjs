@@ -104,3 +104,17 @@ test('the search finds countries by their first letters and cities by full name'
   for (const text of ['no', 'sentinel', 'fire', 'aqua', 'methane', 'landsat', 'radar', 'sappor']) assert.deepEqual(await find(text), [], text)
   for (const [name, , lat, lon] of list) assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, name)
 })
+
+test('Explore and Passes agree on exact country names and aliases', async t => {
+  const list = JSON.parse(readFileSync(new URL('../dist/places.json', import.meta.url), 'utf8'))
+  t.mock.method(globalThis, 'fetch', async () => Response.json(list))
+  const { find } = initPlanner({ initialPlace: null })
+  for (const [query, name] of [['Niger','Niger'],['Dominica','Dominica'],['Bahamas','The Bahamas'],
+    ['US','United States of America'],['UK','United Kingdom'],['Armenia','Armenia']]) {
+    const [result] = await find(query)
+    assert.equal(result.title, name)
+    assert.equal(result.country, '')
+    assert.equal(result.exact, true)
+    assert.deepEqual((await find(query,true))[0], result)
+  }
+})

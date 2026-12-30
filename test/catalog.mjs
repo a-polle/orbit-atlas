@@ -18,6 +18,8 @@ test('the country filter lists a joint mission under each partner', () => {
   assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GPM Core','Himawari-9','TRMM'])
   assert.ok(names('Europe').includes('EarthCARE') && !names('Europe').includes('NISAR'))
   assert.equal(select({},'india').list[0].id,'nisar')
+  assert.deepEqual(select({},'USA').list, select({country:'United States'}).list)
+  assert.deepEqual(select({country:'Japan', account:'None'}).list.map(m=>m.id), ['himawari_9'])
   // A new agency needs a home, or its satellites would drop out of the filter.
   for (const m of missions) for (const agency of Object.keys(m.agencies)) {
     assert.ok(countries({agencies:{[agency]:''}}).length, agency)

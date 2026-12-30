@@ -105,7 +105,8 @@ export function matches(m, f, query) {
   const keys = f.measures || []
   if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
     : !keys.some(key => m.measures.includes(key)))) return false
-  return normalize(query).trim().split(/\s+/).every(term => index.get(m).includes(term))
+  const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
+  return text.split(/\s+/).every(term => index.get(m).includes(term))
     && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 

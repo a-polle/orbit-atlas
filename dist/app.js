@@ -129,17 +129,24 @@ function render(keepScroll = false) {
 }
 
 // Offer to turn the globe when the search text is also the name of a place.
-async function suggestPlaces() {
+async function suggestPlaces(submit = false) {
   const box = $('#goto'), text = query(), found = await planner.find(text)
   if (query() !== text) return
   box.hidden = !found.length
-  box.innerHTML = found.map(({title}) => `<button>${icon('map-pin')}<span>Go to <b>${title}</b> on the map</span>${icon('chevron-right')}</button>`).join('')
-  for (const [i,b] of [...box.children].entries()) b.onclick = () => {
-    $('#search').value = ''
-    render()
-    planner.choose(found[i].place)
-    toast(found[i].place.name + ' is marked for Passes')
+  box.replaceChildren()
+  for (const { title, country, place } of found) {
+    const button = document.createElement('button')
+    button.innerHTML = `${icon('map-pin')}<span>Go to <b></b> on the map</span>${icon('chevron-right')}`
+    button.querySelector('b').textContent = country ? title + ', ' + country : title
+    button.onclick = () => {
+      $('#search').value = ''
+      render()
+      planner.choose(place)
+      toast(place.name + ' is marked for Passes')
+    }
+    box.append(button)
   }
+  if (submit && (found[0]?.exact || !list.length)) box.firstChild?.click()
 }
 
 // Switch between satellites that carry the same sensor.
@@ -325,7 +332,7 @@ function clear() {
   render()
 }
 $('#search').oninput = () => render()
-$('#search').onkeydown = e => { if (e.key === 'Enter' && !list.length) $('#goto button')?.click() }
+$('#search').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) suggestPlaces(true) }
 $('#explore').onclick = () => { savedOnly = false; clear() }
 $('#saved').onclick = () => { savedOnly = !savedOnly; clear() }
 $('#compare').onclick = comparison
