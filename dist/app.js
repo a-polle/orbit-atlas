@@ -230,7 +230,7 @@ function update() {
       <div class="between"><h2>${m.name}</h2><span class="tools">${button('Copy link to ' + m.name,'link','link-2')}${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</span></div>
       <p class="agency">${agencies(m)}</p>
       ${family(m)}
-      <div class="payload"><span>${icon('radio')}<i>Sensor</i>${m.sensor}${moreSensors(m)}</span>${chip(m)}</div>
+      <div class="payload"><span>${icon('radio')}<i>Sensor</i>${m.sensor}${moreSensors(m)}</span><span class="topic"><i>Measures</i>${chip(m)}</span></div>
       <div class="metrics">
         ${metric('refresh-cw',m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
         ${metric('scan','Resolution',m.pixel)}

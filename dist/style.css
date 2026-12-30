@@ -110,6 +110,17 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .payload i{font-style:normal;font-weight:400;color:var(--muted)}
 .more{padding:4px 0;border:0;background:none;color:var(--bright);font:inherit;font-weight:400;cursor:pointer}
 .more:hover{text-decoration:underline}
+.topic>i{display:none}
+/* On a wide screen every card has the sensor on one line and its measurement below. */
+@media(min-width:931px){
+  .payload{display:grid;justify-content:start;gap:8px}
+  .payload>span>.icon{display:none}
+  .payload>span>i{display:block;min-width:66px}
+  /* In a low window the picture gives way, so that the buttons stay in view. */
+  #details:not([hidden]){display:flex;flex-direction:column}
+  #details .hero{flex-shrink:1;min-height:84px}
+  #details .body{flex-shrink:0}
+}
 .payload .chip{border-radius:6px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:.8rem;padding:5px 8px}
 .metrics,.dates{border-top:1px solid var(--line);padding:20px 0}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:21px 10px}
