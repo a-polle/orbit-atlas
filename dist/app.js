@@ -9,7 +9,7 @@ import { epoch, locate, freshness } from './orbits.js'
 import { gpLink } from './orbit-data.js'
 import { minutes } from './coverage.js'
 import { fullDiskLimit } from './passes.js'
-import { viewLink, readLink, citation, bibtex, edition } from './links.js'
+import { viewLink, readLink } from './links.js'
 
 const $ = selector => document.querySelector(selector)
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="./lib/icons.svg#' + name + '"/></svg>'
@@ -357,20 +357,8 @@ function guide() {
     <p>Your browser saves bookmarks, comparisons and your last place. Select × beside the place in <b>Passes</b> to clear it.</p>
     <h3>Who runs this</h3>
     <p>Maintained by Alexander Polle (University of Bremen and Hokkaido University). Orbit Atlas is independent of the space agencies.</p>
-    <p>${edition}. <button class="textlink" data-action="cite">How to cite</button></p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. Cities and countries from ${link('https://www.naturalearthdata.com/','Natural Earth')}. Icons from ${link('./lib/lucide.txt','Lucide')}, typeface ${link('./fonts/inter.txt','Inter')}.</p>
   </div>`)
-}
-function cite() {
-  show('How to cite',`<div class="content cite">
-    <p>If you use Orbit Atlas in a paper, report or class, you can cite it like this:</p>
-    <blockquote></blockquote>
-    <div class="actions"><button class="primary" id="citeText">Copy citation</button><button class="outline" id="citeBib">Copy BibTeX</button></div>
-    <p class="fine">Orbits and pass times change with every orbit update, so keep the date you used them. Satellite data have their own citation, usually given on the product page of the provider.</p>
-  </div>`)
-  $('.cite blockquote').textContent = citation()
-  $('#citeText').onclick = e => copy(citation(),e.target)
-  $('#citeBib').onclick = e => copy(bibtex(),e.target)
 }
 // Open the view that a link describes.
 function follow() {
@@ -444,7 +432,6 @@ document.addEventListener('click',e => {
   if (action === 'data') data(active)
   if (action === 'save') toggle(saved,active.id)
   if (action === 'link') copy(viewLink(page,{product:active}),e.target)
-  if (action === 'cite') cite()
   if (action === 'compare') {
     toggle(compared,productKey(active))
     toast(active.name + (compared.has(productKey(active)) ? ' added to Compare' : ' removed from Compare'))

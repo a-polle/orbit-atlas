@@ -1,24 +1,6 @@
 import { products, productKey } from './missions.js'
 import { byKey, fields, measures } from './catalog.js'
 
-export const home = 'https://orbit-atlas-eo.pages.dev'
-// Raise the version and set the date with every public release that changes results or features.
-export const version = '1.0', released = '2026-12-31'
-
-const long = date => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-export const edition = `Version ${version}, ${long(released + 'T00:00:00')}`
-export const citation = (today = new Date()) =>
-  `Polle, A. (${released.slice(0, 4)}). Orbit Atlas (version ${version}) [Web application]. Accessed ${long(today)}, ${home}`
-export const bibtex = (today = new Date()) => `@misc{orbitatlas,
-  author = {Polle, Alexander},
-  title = {{Orbit Atlas}},
-  year = {${released.slice(0, 4)}},
-  howpublished = {Web application},
-  note = {Version ${version}, accessed ${long(today)}},
-  url = {${home}}
-}
-`
-
 // Everything stands after the #, which browsers keep to themselves. A shared
 // place therefore never reaches the web server.
 export function viewLink(page, { product, place, passes, search, filters = {} }) {
