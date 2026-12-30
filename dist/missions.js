@@ -273,8 +273,8 @@ function moreMissions() {
     {
       id:'himawari_9', norad:41836, name:'Himawari-9', alias:'Himawari 9 typhoon cyclone cloud top temperature Japan',
       agencies: { JMA: 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html' },
-      image:'himawari.jpg', credit:'Mitsubishi Electric, Himawari-8/9 series', launch:'2016-11-02', through:2034, altitude:35786, geo:true,
-      artSource: 'https://www.mitsubishielectric.com/bu/space/satellite/observation/himawari_8_9.html',
+      image:'himawari8.jpg', photo:true, credit:'Japan Meteorological Agency, Himawari-8 before launch', launch:'2016-11-02', through:2034, altitude:35786, geo:true,
+      artSource: 'https://www.jma.go.jp/jma/jma-eng/satellite/himawari89.html',
       sensor:'AHI', instrument:'Advanced Himawari Imager', tech:'Thermal',
       measures:['cloud','storm'], swath:null, sunlit:false, pixel:'2 km', km:2,
       interval:1/6, frequency:'10 min', cycle:'Full-disk scan', coverage:'Asia-Pacific',
