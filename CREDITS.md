@@ -1,6 +1,6 @@
 # Image credits
 
-The spacecraft views are mission artwork. Each link identifies the source of the corresponding file in `dist/art/`.
+The table lists the sources for the spacecraft illustrations and Earth maps in `dist/art/`.
 
 | File | Source |
 | --- | --- |
@@ -28,4 +28,4 @@ The spacecraft views are mission artwork. Each link identifies the source of the
 
 [Inter](dist/fonts/inter.txt), [Lucide](dist/lib/lucide.txt) and [Satellite.js 6.0.2](dist/lib/satellite.txt) are distributed with their license notices. Orbital elements come from [CelesTrak](https://celestrak.org/NORAD/elements/). See its [usage policy](https://celestrak.org/usage-policy.php) before changing the refresh interval.
 
-City names and positions: Made with [Natural Earth](https://www.naturalearthdata.com/), public domain.
+City names and coordinates come from [Natural Earth](https://www.naturalearthdata.com/), in the public domain.
