@@ -1,0 +1,10 @@
+[Unit]
+Description=Check orbital elements twice a day for Orbit Atlas
+
+[Timer]
+OnCalendar=*-*-* 00,12:40:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
