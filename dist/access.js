@@ -26,13 +26,13 @@ export const access = {
   },
   sentinel_5p: {
     kind: 'Map', gives: 'Methane in the air column for every pixel, with a quality value.',
-    format: 'NetCDF', opens: python, account: 'None', hours: 1, arrives: 'About 1 hour. Final version after 2 days', size: '4 MB, final version 60 MB', since: 'November 2018',
-    files: [['Open archive', 'https://meeo-s5p.s3.amazonaws.com/index.html']], map: copernicus, newest: ['s5p', 'L2__CH4___']
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour. Final version after 2 days', size: '4 to 6 MB, final version 60 MB', since: 'November 2018',
+    files: [['Search files', search('S5P_L2__CH4____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__CH4____HiR_NRT']
   },
   'sentinel_5p:L2__NO2___': {
     kind: 'Map', gives: 'Nitrogen dioxide in the lower air for every pixel, with a quality value.',
-    format: 'NetCDF', opens: python, account: 'None', hours: 1, arrives: 'About 1 hour', size: '70 MB', since: 'June 2018',
-    files: [['Open archive', 'https://meeo-s5p.s3.amazonaws.com/index.html']], map: copernicus, newest: ['s5p', 'L2__NO2___']
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour', size: '70 MB', since: 'June 2018',
+    files: [['Search files', search('S5P_L2__NO2____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__NO2____HiR_NRT']
   },
   oco_2: {
     kind: 'Points', gives: 'Carbon dioxide values along the track, corrected and quality checked. Each file holds one day worldwide.',
@@ -46,7 +46,7 @@ export const access = {
   },
   gosat_2: {
     kind: 'Points', gives: 'Carbon dioxide and methane values for single spots.',
-    opens: python, account: 'Free',
+    format: 'HDF5', opens: python, account: 'Free',
     files: [['Open product archive', 'https://prdct.gosat-2.nies.go.jp/']]
   },
   aqua: {
@@ -56,7 +56,7 @@ export const access = {
     files: [['Last 24 hours', fires + 'modis-c6.1/csv/MODIS_C6_1_Global_24h.csv'], ['Last 7 days', fires + 'modis-c6.1/csv/MODIS_C6_1_Global_7d.csv']]
   },
   sentinel_2c: {
-    kind: 'Image', gives: 'A true color picture at 10 m and 12 further color and infrared bands.',
+    kind: 'Image', gives: 'A 10 m true color image made from three of the 12 visible and infrared bands.',
     format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for the files below', hours: 4, arrives: 'About 4 hours', size: '160 MB per picture', since: 'October 2024',
     files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2']
   },
@@ -128,7 +128,7 @@ export const dataFields = key => {
     ['kind', 'You get', [['Image', 'Images'], ['Map', 'Maps of values'], ['Points', 'Points with values']], test((a, v) => a.kind === v)],
     ['opens', 'Opens in', values('opens').map(v => [v, v]), test((a, v) => a.opens.includes(v))],
     ['account', 'Account', [['None', 'No account needed']], test((a, v) => a.account === v)],
-    ['hours', 'Data arrives', [[1, 'Within 1 hour'], [3, 'Within 3 hours'], [24, 'Within 1 day'], [168, 'Within 1 week']], test((a, v) => a.hours <= Number(v))]
+    ['hours', 'Typical delay', [[1, 'Within 1 hour'], [3, 'Within 3 hours'], [24, 'Within 1 day'], [168, 'Within 1 week']], test((a, v) => a.hours <= Number(v))]
   ]
 }
 
@@ -138,6 +138,12 @@ const json = async (url, body) => {
   return response.json()
 }
 const megabytes = n => n >= 1000 ? (n / 1000).toFixed(1) + ' GB' : Math.max(1, Math.round(n)) + ' MB'
+function archiveUrl(value, domain) {
+  if (!URL.canParse(value)) return
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return
+  if (url.hostname === domain || url.hostname.endsWith('.' + domain)) return url.href
+}
 const stac = (url, collection, platform, p) => json(url + '/search', {
   collections: [collection], intersects: { type: 'Point', coordinates: [p.lon, p.lat] }, limit: 3,
   query: { platform: { eq: platform } }, sortby: [{ field: 'properties.datetime', direction: 'desc' }]
@@ -156,47 +162,46 @@ const sources = {
     const query = new URLSearchParams({ short_name: name, point: p.lon + ',' + p.lat, sort_key: '-start_date', page_size: 3 })
     const { feed } = await json('https://cmr.earthdata.nasa.gov/search/granules.json?' + query)
     return feed.entry.map(g => {
-      const links = (g.links || []).filter(l => !l.inherited && /^https:/.test(l.href))
+      const links = (g.links || []).filter(l => !l.inherited && archiveUrl(l.href, 'nasa.gov'))
       return {
         time: g.time_start, size: g.granule_size && megabytes(Number(g.granule_size)),
-        link: links.find(l => /\/data#$/.test(l.rel) && /\.(nc4?|h5|hdf)$/.test(l.href))?.href,
+        link: links.find(l => /\/data#$/.test(l.rel) && /\.(nc4?|h5|hdf5?)(\?|$)/i.test(l.href))?.href,
         preview: links.find(l => /browse#$/.test(l.rel) && /\.(png|jpe?g)(\?|$)/.test(l.href) && !/protected/.test(l.href))?.href
       }
     })
   },
   async sentinel2(p) {
     return (await stac('https://earth-search.aws.element84.com/v1', 'sentinel-2-c1-l2a', 'sentinel-2c', p)).map(f => ({
-      time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], link: f.assets.visual?.href, preview: f.assets.thumbnail?.href
+      time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'],
+      link: archiveUrl(f.assets.visual?.href, 'amazonaws.com'), preview: archiveUrl(f.assets.thumbnail?.href, 'amazonaws.com')
     }))
   },
   async landsat(p, band) {
     const host = 'https://planetarycomputer.microsoft.com/api/'
-    return (await stac(host + 'stac/v1', 'landsat-c2-l2', 'landsat-9', p)).filter(f => f.assets[band]).map(f => ({
+    return (await stac(host + 'stac/v1', 'landsat-c2-l2', 'landsat-9', p)).filter(f => archiveUrl(f.assets[band]?.href, 'blob.core.windows.net')).map(f => ({
       time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], sign: host + 'sas/v1/sign?href=' + encodeURIComponent(f.assets[band].href),
       preview: f.assets.red && host + 'data/v1/item/preview.png?' + new URLSearchParams([['collection', 'landsat-c2-l2'], ['item', f.id], ['assets', 'red'], ['assets', 'green'], ['assets', 'blue'],
         ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'], ['max_size', '256']])
     }))
   },
-  // The open copy on Amazon needs no account and uses the same file names.
-  async s5p(p, name) {
-    return (await catalogue('SENTINEL-5P', 'S5P_NRTI_' + name, p)).map(f => {
-      const [, year, month, day] = f.Name.slice(20).match(/^(\d{4})(\d\d)(\d\d)/)
-      return { time: f.ContentDate.Start, size: megabytes(f.ContentLength / 1e6), link: `https://meeo-s5p.s3.amazonaws.com/NRTI/${name}/${year}/${month}/${day}/${f.Name}` }
-    })
-  },
   async copernicus(p, collection, name) {
     return (await catalogue(collection, name, p)).map(f => ({
       time: f.ContentDate.Start, size: megabytes(f.ContentLength / 1e6), name: f.Name, page: copernicus(p),
-      preview: f.Assets?.find(a => a.Type === 'QUICKLOOK')?.DownloadLink
+      preview: archiveUrl(f.Assets?.find(a => a.Type === 'QUICKLOOK')?.DownloadLink, 'dataspace.copernicus.eu')
     }))
   }
 }
 
-export function newest(record, place) {
+export async function newest(record, place) {
   const [source, ...options] = record.newest
   // Two decimals are about 1 km. The archives do not need the exact position.
-  return sources[source]({ lat: Number(place.lat.toFixed(2)), lon: Number(place.lon.toFixed(2)) }, ...options)
+  const files = await sources[source]({ lat: Number(place.lat.toFixed(2)), lon: Number(place.lon.toFixed(2)) }, ...options)
+  return files.filter(f => f.link || f.sign || f.page)
 }
 
 // Landsat links are signed for a short time when the user asks for the file.
-export const signed = async url => (await json(url)).href
+export async function signed(url) {
+  const result = archiveUrl((await json(url)).href, 'blob.core.windows.net')
+  if (!result) throw new Error('No Landsat download available')
+  return result
+}

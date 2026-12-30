@@ -70,11 +70,12 @@ export const missions = [
      image: 'gosat2.jpg', credit: 'JAXA', launch: '2018-10-29', through: 2027,
     altitude: 613, pixel: '9.7 km', km: 9.7, interval: 144, frequency: '6 days',
     cycle: 'Track repeat', coverage: 'Global samples',
-    product: 'FTS-2 Level 2', provider: 'NIES GOSAT-2',
+    product: 'FTS-2 SWIR Level 2 SWFP', provider: 'NIES GOSAT-2',
     note: 'Compare methane and carbon dioxide from the same instrument. Each sounding samples a spot about 9.7 km across. Target selection and clouds affect repeat observations.',
     data: 'https://prdct.gosat-2.nies.go.jp/',
     reference: 'https://www.gosat-2.nies.go.jp/about/observation/',
-    source: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/'
+    swathSource: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/',
+    source: 'https://prdct.gosat-2.nies.go.jp/documents/pdf/Vol.5_FTS-2_L2_SWFP_ver0220_en_05.pdf#page=6'
   },
   {
     norad: 27424, measures: ['fire'], tech: 'Thermal', swath: 2330, sunlit: false,

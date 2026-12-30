@@ -43,7 +43,9 @@ Swath and lighting apply to the named product. Strip edges are approximate dista
 
 A pass counts when the place lies inside the view strip of the sensor. Sensors that need daylight or darkness skip the other passes. The search covers three days, and up to 13 days when a narrow sensor has no usable pass before that. It stops where the orbit data ends. In tests with acquisitions from 13 to 29 December 2026 the predicted times agreed within 20 seconds, or 60 seconds for Sentinel-2C. A pass does not guarantee an image.
 
-Find files sends the coordinates, rounded to 0.01 degrees, to NASA CMR, Copernicus Data Space, Earth Search or Planetary Computer. The app sends nothing before the user selects it.
+The browser stores the place until you clear it beside its name. Passes run locally. Find files sends coordinates rounded to 0.01 degrees to NASA CMR, Copernicus Data Space, Earth Search or Planetary Computer. External maps centered on the place use the same rounding. Products covering the point can still contain clouds or missing pixels.
+
+Sentinel-5P methane and nitrogen dioxide downloads use the links returned by NASA CMR for `S5P_L2__CH4____HiR_NRT` and `S5P_L2__NO2____HiR_NRT`. These require a free Earthdata account. The public mirror can omit some scenes.
 
 ## Checks and deployment
 
