@@ -1,3 +1,5 @@
+import { groundDistance, heading, travel } from './geodesic.js'
+
 // locate(mission, date) gives the point directly below the satellite.
 // Coordinates are in degrees and distances in kilometers.
 const rad = Math.PI / 180
@@ -16,7 +18,8 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const length = a => Math.hypot(...a)
 
-// atan2 avoids loss of precision near 0° and 180°.
+// On a sphere, for a quick search and for geostationary views. atan2 avoids
+// loss of precision near 0° and 180°.
 export function distance(a, b) {
   const p = vector(a), q = vector(b)
   return earth * Math.atan2(length(cross(p, q)), dot(p, q))
@@ -63,31 +66,30 @@ export function diskAngle(altitude) {
   return limit - Math.asin(earth / (earth + altitude) * Math.sin(limit))
 }
 
-// Follow a great circle perpendicular to the direction of flight. The
-// cross product points right even on a southbound pass or near a pole.
+// Follow the shortest path on the ground, at a right angle to the flight.
 export function scanAt(m, here, next, { date, spacing = 120 } = {}) {
-  const base = vector(here), right = cross(vector(next), base)
-  const norm = length(right)
-  if (norm < 1e-12) return []
+  const ahead = heading(here, next)
+  if (ahead === null) return []
   const sun = date && (m.sunlit || m.nightOnly) ? vector(sunPoint(date)) : null
-  function point(km) {
-    const along = Math.cos(km / earth), across = Math.sin(km / earth) / norm
-    const [x,y,z] = base.map((v,i) => v * along + right[i] * across)
-    return {lat:Math.atan2(z,Math.hypot(x,y)) / rad, lon:Math.atan2(y,x) / rad}
-  }
+  const point = km => travel(here, ahead + Math.PI / 2, km)
   return strips(m, here.altitude).map(([a,b]) => {
     if (sun) {
-      // Across a scan, the sine of solar elevation is x cos(angle) + y sin(angle).
-      // If the two ends have different light, cut the strip at its zero.
-      const x = dot(base,sun), y = dot(right,sun) / norm
-      const unfit = km => wrongLight(m, x * Math.cos(km / earth) + y * Math.sin(km / earth))
-      const left = unfit(a), rightEdge = unfit(b)
-      if (left && rightEdge) return []
-      if (left) a = earth * Math.atan(-x / y)
-      if (rightEdge) b = earth * Math.atan(-x / y)
-      if (a >= b) return []
+      const unfit = km => wrongLight(m, dot(vector(point(km)), sun))
+      const left = unfit(a), right = unfit(b)
+      if (left && right) return []
+      if (left !== right) {
+        // Halve the interval until the edge of daylight is exact to a millimeter.
+        let low = a, high = b
+        while (high - low > 1e-6) {
+          const middle = (low + high) / 2
+          if (unfit(middle) === left) low = middle
+          else high = middle
+        }
+        if (left) a = high
+        else b = low
+      }
     }
-    const count = Math.ceil((b - a) / spacing)
+    const count = Math.max(1, Math.ceil((b - a) / spacing))
     return Array.from({length:count + 1}, (_,i) => point(a + (b - a) * i / count))
   })
 }
@@ -104,13 +106,13 @@ function offsetAt(m, place, time, locate) {
   const here = locate(m, new Date(time)), next = locate(m, new Date(time + 1000))
   if (!here || !next) return null
   const side = dot(cross(vector(here), vector(next)), vector(place)) > 0 ? -1 : 1
-  return { here, offset: side * distance(here, place) }
+  return { here, offset: side * (groundDistance(here, place) ?? distance(here, place)) }
 }
 
 function closest(m, place, low, high, locate) {
   const at = time => {
     const point = locate(m, new Date(time))
-    return point ? distance(point, place) : Infinity
+    return point ? groundDistance(point, place) ?? distance(point, place) : Infinity
   }
   while (high - low > 500) {
     const a = low + (high - low) / 3, b = high - (high - low) / 3

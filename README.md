@@ -38,7 +38,7 @@ A satellite can repeat its orbit without observing every location along the way.
 
 The globe uses the browser clock and [CelesTrak orbit records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) to estimate positions once a second with the SGP4 orbit model. The card shows estimated altitude when available and nominal altitude otherwise. An age warning appears after 72 hours. Predictions stop 14 days from the orbit record’s reference time.
 
-The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Day and night follow the real position of the Sun. The clouds are illustrative. **Past 24 h** estimates the ground track for the past day from the current orbit record. With the swath on, a transparent gold band shows the possible coverage along that path. Sensors that need daylight have no band at night, and night light images have none by day. Swaths too narrow to see are drawn 6 pixels wide. The line and the band fade with age. Labels show recent hours in UTC.
+The globe draws up to five other orbits alongside the selected one. Geostationary satellites appear closer to Earth to fit the screen. Day and night follow the real position of the Sun. The clouds are illustrative. Swath edges and passes use distances on the WGS 84 ellipsoid, not on a sphere. **Past 24 h** estimates the ground track for the past day from the current orbit record. With the swath on, a transparent gold band shows the possible coverage along that path. Sensors that need daylight have no band at night, and night light images have none by day. Swaths too narrow to see are drawn 6 pixels wide. The line and the band fade with age. Labels show recent hours in UTC.
 
 We compared 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026 with 25 [Copernicus orbit files](https://registry.opendata.aws/s1-orbits/) (`AUX_RESORB`). The median distance between the estimates and the reported positions was 0.48 km. The largest was 1.48 km. These figures apply only to those satellites and dates. Drag and maneuvers can change a spacecraft’s path between updates.
 
@@ -72,7 +72,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | Orbit records, validation and position estimates | `dist/elements.json`, `dist/orbit-data.js`, `dist/orbits.js` |
 | Instruments, measurements, filters and sources | `dist/missions.js`, `dist/catalog.js`, `dist/filters.js` |
 | Other sensors on each satellite, shown in the sensor details | `dist/aboard.js` |
-| Pass calculations, timeline and city search | `dist/passes.js`, `dist/planner.js`, `dist/places.json` |
+| Pass calculations, timeline and city search | `dist/passes.js`, `dist/geodesic.js`, `dist/planner.js`, `dist/places.json` |
 | File formats, archive queries and downloads | `dist/access.js` and `dist/dataview.js` |
 | Shared links | `dist/links.js` |
 | Maps, spacecraft artwork, fonts and libraries | `dist/art/`, `dist/fonts/` and `dist/lib/`. See [credits and licenses](CREDITS.md). |

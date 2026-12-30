@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { missions, products } from '../dist/missions.js'
 import { diskAngle, distance, fullDiskLimit, scanAt, strips, sunElevation, viewZenith } from '../dist/passes.js'
+import { groundDistance, heading, travel } from '../dist/geodesic.js'
 import { diskRim, groundTrack, minutes, pastPath, pastSwath, pathHours } from '../dist/coverage.js'
 import { epoch, locate } from '../dist/orbits.js'
 import seed from '../dist/elements.json' with {type:'json'}
@@ -20,9 +21,9 @@ test('swath edges follow each product along the ground track', () => {
       assert.equal(scans.length,strips(m,p.altitude).length)
       for (const [i,[a,b]] of strips(m,p.altitude).entries()) {
         const start = scans[i][0], end = scans[i].at(-1)
-        close(distance(p,start),Math.abs(a))
-        close(distance(p,end),Math.abs(b))
-        close(distance(start,end),b-a)
+        close(groundDistance(p,start),Math.abs(a))
+        close(groundDistance(p,end),Math.abs(b))
+        close(groundDistance(start,end),b-a)
       }
     }
   }
@@ -49,11 +50,11 @@ test('Sentinel-1 points right on both legs and crosses the date line', () => {
 test('the two SWOT strips remain separate and Sentinel-3 reaches farther right', () => {
   const here = {lat:89.95,lon:0}, next = {lat:89.96,lon:0}
   const [left,right] = scanAt(find('swot'),here,next)
-  close(distance(left.at(-1),right[0]),20)
+  close(groundDistance(left.at(-1),right[0]),20)
   const [camera] = scanAt(find('sentinel_3b'),here,next)
   assert.ok(camera[0].lon < 0 && camera.at(-1).lon > 0)
-  close(distance(here,camera[0]),327)
-  close(distance(here,camera.at(-1)),947)
+  close(groundDistance(here,camera[0]),327)
+  close(groundDistance(here,camera.at(-1)),947)
 })
 
 test('geostationary coverage uses the pass limit and clips to the visible hemisphere', () => {
@@ -114,17 +115,33 @@ test('the past swath keeps its width and leaves out the wrong light', () => {
         const left = suitable(full[i][0]), right = suitable(full[i].at(-1))
         if (!left && !right) { assert.equal(scan.length,0); continue }
         const [a,b] = strips(m,p.altitude)[i]
-        if (left && right) close(distance(scan[0],scan.at(-1)),b-a)
+        if (left && right) close(groundDistance(scan[0],scan.at(-1)),b-a)
         else {
           crossings.add(m.nightOnly ? 'night' : 'day')
           close(sunElevation(left ? scan.at(-1) : scan[0],date),0)
-          assert.ok(distance(scan[0],scan.at(-1)) < b-a)
+          assert.ok(groundDistance(scan[0],scan.at(-1)) < b-a)
         }
-        if (left) close(distance(scan[0],full[i][0]),0)
-        if (right) close(distance(scan.at(-1),full[i].at(-1)),0)
+        if (left) close(groundDistance(scan[0],full[i][0]),0)
+        if (right) close(groundDistance(scan.at(-1),full[i].at(-1)),0)
         assert.ok(scan.slice(1,-1).every(suitable))
       }
     }
   }
   assert.deepEqual(crossings,new Set(['day','night']))
+})
+
+test('ground distances match GeographicLib on the WGS 84 ellipsoid', () => {
+  // Start, direction in degrees, distance in km and the end point from GeographicLib.
+  for (const [lat,lon,direction,km,toLat,toLon] of [
+    [0,179,90,1530,0,-167.2557762], [45,10,0,1530,58.7511090,10], [43.06,141.35,102,617,41.6719931,148.6053973],
+    [89.95,0,90,947,81.5207074,89.6645861], [-75,-60,250,1300,-74.5616570,-105.4243911]
+  ]) {
+    const from = {lat,lon}, to = travel(from,direction*Math.PI/180,km)
+    close(to.lat,toLat)
+    close(to.lon,toLon)
+    close(groundDistance(from,to),km)
+    close(Math.cos(heading(from,travel(from,direction*Math.PI/180,0.1)) - direction*Math.PI/180),1)
+  }
+  assert.equal(groundDistance({lat:5,lon:5},{lat:5,lon:5}),0)
+  assert.equal(groundDistance({lat:0,lon:0},{lat:0.1,lon:179.9}),null)
 })
