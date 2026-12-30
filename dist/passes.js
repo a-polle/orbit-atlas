@@ -97,8 +97,11 @@ export function scanAt(m, here, next, { date, spacing = 120 } = {}) {
 // Some sensors need daylight and night light images need darkness.
 const wrongLight = (m, sun) => m.nightOnly ? sun > 0 : Boolean(m.sunlit) && sun <= 0
 
-const gap = (offset, m, altitude) => Math.min(...strips(m, altitude).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
-const reach = m => Math.max(...strips(m).flat().map(Math.abs))
+// A nearby commercial orbit is a distance search. It says nothing about the sensor's aim.
+export const nearbyKm = 500
+const gap = (offset, m, altitude) => m.commercial ? Math.max(0, Math.abs(offset) - nearbyKm) :
+  Math.min(...strips(m, altitude).map(([a, b]) => Math.max(a - offset, offset - b, 0)))
+const reach = m => m.commercial ? nearbyKm : Math.max(...strips(m).flat().map(Math.abs))
 
 // Distance from the track with its sign. Compares two moments one second apart
 // in the frame that turns with the Earth, as the ground track does.

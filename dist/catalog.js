@@ -1,5 +1,7 @@
 import { missions, products, productKey, rowKey, orbit, status, lighting } from './missions.js'
 import { dataFields } from './access.js'
+import { fleets } from './fleets.js'
+import { launches } from './launches.js'
 
 // Labels appear on the map and cards. Search also matches common synonyms.
 export const topics = {
@@ -57,7 +59,8 @@ export const measureName = key => measures[key][1]
 export const label = (m, key = m.measures[0]) =>
   m.measures.length === 2 && topic(key) === 'gas' ? 'CO₂ + CH₄' : measures[key][2]
 export const color = key => topics[topic(key)][2]
-export const byKey = id => products.find(m => productKey(m) === id)
+export const allProducts = [...products,...fleets]
+export const byKey = id => allProducts.find(m => productKey(m) === id)
 
 const group = values => [...new Set(values)].sort().map(name => [name, name])
 // The home of each agency. A joint mission belongs to every partner's country,
@@ -70,7 +73,7 @@ const homes = {
   France: ['CNES'],
   India: ['ISRO']
 }
-export const countries = m => Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
+export const countries = m => m.commercial ? [m.country] : Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
 export const mainFilters = [
   ...dataFields(productKey),
   ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
@@ -91,13 +94,25 @@ export const fields = [
   ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Fastest cycle'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
 ]
 
-const normalize = s => s.toLowerCase().replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),]+/g,' ')
+const fleetFields = [
+  ['tech','Sensor type',group(fleets.map(m=>m.tech)), (m,v) => m.tech === v],
+  ['km','Image detail',[[0.0003,'Up to 30 cm'],[0.0005,'Up to 50 cm'],[0.001,'Up to 1 m'],[0.003,'Up to 3 m']], (m,v) => m.km <= Number(v)],
+  ['samples','Sample data',[['yes','Free samples']], m => !!m.samples],
+  ['agency','Provider',group(fleets.map(m=>m.provider)), (m,v) => m.provider === v],
+  ['country','Mission country',group(fleets.map(m=>m.country)), (m,v) => m.country === v],
+  ['sort','Sort by',[['fine','Finest detail'],['name','Name A to Z'],['recent','Newest launch'],['old','Oldest launch']]]
+]
+export const fieldsFor = collection => collection === 'commercial' ? fleetFields : fields
+export const keysFor = collection => Object.keys(measures).filter(key =>
+  collection !== 'commercial' || fleets.some(m => m.measures.includes(key)))
+
+const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),]+/g,' ')
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
 const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
-const names = new Set(missions.map(m => normalize(m.name)))
-const index = new Map(products.map(m => [
-  m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
+const names = new Set(allProducts.map(m => normalize(m.name)))
+const index = new Map(allProducts.map(m => [
+  m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.craft, m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' ')) + ' '
 ]))
 
@@ -116,7 +131,7 @@ export function matches(m, f, query) {
   // A complete mission name should not match longer words such as "terrain" for Terra.
   const match = names.has(text) ? index.get(m).includes(' ' + text + ' ') : split(text).every(term => index.get(m).includes(' ' + term))
   return match
-    && fields.every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
+    && (m.commercial ? fleetFields : fields).every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 
 const sorts = {
@@ -130,8 +145,17 @@ const sorts = {
 
 // Sister satellites share one row, and retired ones come last. Keep every qualifying product available
 // so the user can change sensors without losing the search or comparison.
-export function select(filters = {}, query = '', saved = null, preferences = new Map()) {
-  const matching = products.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
+export function select(filters = {}, query = '', saved = null, preferences = new Map(), collection = 'open') {
+  if (collection === 'upcoming') {
+    const terms = split(query)
+    const list = launches.filter(m => {
+      const text = ' ' + normalize([m.name,m.name.replace(/[- ]/g,''),m.topic].join(' '))
+      return terms.every(term => text.includes(' ' + term))
+    })
+    return {list, count:list.length, retired:0}
+  }
+  const source = collection === 'commercial' ? fleets : products
+  const matching = source.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
   // Put satellites whose name starts with the search text first, then other names such as "ISS".
   const wanted = normalize(query).trim()
   const named = m => !wanted ? 0 : normalize(m.name).startsWith(wanted) ? 2 : (' ' + normalize(m.alias || '')).includes(' ' + wanted) ? 1 : 0
@@ -148,6 +172,15 @@ export function select(filters = {}, query = '', saved = null, preferences = new
   list.sort((a,b) => Boolean(a.ended) - Boolean(b.ended))
   const ids = own => new Set(own.map(m => m.id)).size
   return {list, groups, count:ids(matching), retired:ids(matching.filter(m => m.ended))}
+}
+
+// Keep the search when changing catalogs. Filters belong to the current catalog.
+export function otherMatches(collection, query, saved = null) {
+  if (query.trim().length < 2) return []
+  const others = saved ? ['open','commercial'] : ['open','commercial','upcoming']
+  return others.filter(key => key !== collection).map(key => ({
+    key, count:select({},query,saved,undefined,key).list.length
+  })).filter(match => match.count)
 }
 
 // The same kind of product from every satellite in the row.

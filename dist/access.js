@@ -18,7 +18,7 @@ const gems = {
 
 const records = {
   tanager_1: {
-    kind:'Image', gives:'Plume images come with a table of source coordinates, observation times and estimated emission rates. In the portal, choose Planet Tanager under Instrument.',
+    kind:'Image', gives:'Planet operates Tanager. Carbon Mapper makes these plume images and emission estimates free for non-commercial use. In the portal, choose Planet Tanager under Instrument.',
     format:'GeoTIFF, CSV, GeoJSON', opens:table, account:'None', accountNote:'Accept the portal terms to view data. An account is needed for the API.',
     hours:720, arrives:'30 days', since:'2024', files:[['Open Carbon Mapper','https://data.carbonmapper.org/']]
   },

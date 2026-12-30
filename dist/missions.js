@@ -204,7 +204,7 @@ export function age(m) {
     end.getUTCMonth() - start.getUTCMonth() - Number(end.getUTCDate() < start.getUTCDate())
   return Math.floor(months / 12) + ' yr ' + (months % 12) + ' mo'
 }
-export const sunset = m => m.ended ? date(m.ended) : m.through + ' or later'
+export const sunset = m => m.ended ? date(m.ended) : m.through ? m.through + ' or later' : 'Unknown'
 export const status = m => m.ended ? 'Archive' : 'Active'
 export const today = m => m.reentered ? 'Re-entered ' + date(m.reentered) : 'Still in orbit'
 export const orbit = m => m.geo ? 'Geostationary' : m.inclined ? 'Inclined LEO' : 'Sun-synchronous'
@@ -708,7 +708,7 @@ export const products = missions.flatMap(m => {
   const extra = variants[m.id] || []
   return [m, ...(Array.isArray(extra) ? extra : [extra]).map(product => ({...m,...product}))]
 })
-export const productKey = m => missions.includes(m) ? m.id : m.id + ':' + m.product
+export const productKey = m => m.commercial || missions.includes(m) ? m.id : m.id + ':' + m.product
 export const rowKey = m => m.family || m.id
-export const swath = m => m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.spots ? m.pixel + ' spots' : m.swath.toLocaleString('en-US') + ' km'
+export const swath = m => m.commercial ? 'Varies by scene' : m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'Full disk' : m.nadir ? 'Track only' : m.spots ? m.pixel + ' spots' : m.swath.toLocaleString('en-US') + ' km'
 export const lighting = m => m.nightOnly ? 'Night only' : m.sunlit ? 'Daylight' : 'Day and night'

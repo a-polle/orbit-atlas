@@ -1,4 +1,5 @@
 import { access, accountText, newest, signed } from './access.js'
+import { accessLabel, catalogRecord } from './fleets.js'
 
 const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const when = value => new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
@@ -7,7 +8,29 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
   const outside = (url, text, symbol, kind = 'outline') =>
     `<a class="${kind} go" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${icon(symbol)}${text}</a>`
 
+  function imagery(m) {
+    show(m.name + ' imagery', `<div class="content dataview">
+      <p class="gives">${m.note}</p>
+      <div class="actions">${outside(m.data,m.provider + ' ordering','external-link','primary')}
+        ${m.trialSamples ? outside(m.trialSamples,'Trial samples','external-link') :
+          m.samples ? outside(m.samples,'Free samples','download') : ''}</div>
+      ${m.terms ? `<p class="terms">${m.terms} Paid imagery has separate terms.</p>` : ''}
+      <dl class="facts">
+        <div><dt>Access</dt><dd>${accessLabel(m)}</dd></div>
+        <div><dt>Product</dt><dd>${m.product}</dd></div>
+        <div><dt>Sensor</dt><dd>${m.instrument}</dd></div>
+        <div><dt>Orbit shown</dt><dd>${m.craft}</dd></div>
+      </dl>
+      <div class="sources">
+        ${m.research ? outside(m.research,'Scientific use through DLR','external-link','') : ''}
+        ${outside(m.source,'Product details','external-link','')}
+        ${outside(catalogRecord(m),'Spacecraft at CelesTrak','external-link','')}
+      </div>
+    </div>`)
+  }
+
   function open(m) {
+    if (m.commercial) return imagery(m)
     const a = access[productKey(m)], place = planner.place()
     const facts = [['File format', a.format], ['Software', a.opens.join(', ')], ['Sign-up', a.accountNote || accountText[a.account]],
       ['Typical delay', a.arrives], ['Typical file size', a.size], [m.ended || a.format?.startsWith('CSV') ? 'Archive' : 'Data since', a.since]].filter(([, value]) => value)

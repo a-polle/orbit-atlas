@@ -236,12 +236,12 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
       node.setAttribute('aria-pressed',m === active && locked)
       const symbol = locked && m === active ? 'pin' : 'satellite'
       if (node.dataset.symbol !== symbol) {
-        node.querySelector('span').innerHTML = icon(symbol) + m.name
+        node.querySelector('span').innerHTML = icon(symbol) + (m.craft || m.name)
         node.dataset.symbol = symbol
       }
     }
     viewArea.hidden = !selectedPoint
-    footprint.hidden = cone.hidden = Boolean(active?.ended || active?.monthly)
+    footprint.hidden = cone.hidden = Boolean(active?.ended || active?.monthly || active?.commercial)
     past.hidden = Boolean(active?.geo)
     if (selectedPoint) {
       if (active.pointing) {
@@ -448,8 +448,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const changed = current?.id !== active?.id
     if (changed) stopFollow()
     active = current
-    past.title = current?.ended || current?.monthly ? pastTitle : pastTitle + '. Turn on the swath to shade what the sensor could see'
-    if (current && !current.ended) {
+    past.title = current?.ended || current?.monthly || current?.commercial ? pastTitle : pastTitle + '. Turn on the swath to shade what the sensor could see'
+    if (current && !current.ended && !current.commercial) {
       footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath ' + swath(current)
       footprint.title = current.pointing ? 'How far ' + current.sensor + ' can aim on either side of the track' :
         current.geo ? 'Estimated viewing area for ' + current.sensor :
@@ -464,7 +464,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         const node = document.createElement('button')
         node.className = 'marker'
         node.style.setProperty('--tone', color(measure(m)))
-        node.setAttribute('aria-label', m.name + ' orbit')
+        node.setAttribute('aria-label', (m.craft || m.name) + ' orbit')
         node.innerHTML = '<i></i><span></span>'
         // A short wait, so crossing a marker on the way to a button changes nothing.
         let wait

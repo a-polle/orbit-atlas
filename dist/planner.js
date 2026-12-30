@@ -1,4 +1,4 @@
-import { passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
+import { nearbyKm, passes, fixedView, usable, sunElevation, parsePlace } from './passes.js'
 
 const span = 3, reachDays = 13, hour = 3600000, day = 24 * hour
 const memory = 'atlas.place', zoneMemory = 'atlas.zone'
@@ -68,7 +68,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   // Positions get less certain with the age of the orbit record. A miss within
   // this cautious margin (2 km plus 0.5 km per day) counts as possible.
   function possible(m, { miss }) {
-    if (!miss) return ''
+    if (!miss || m.commercial) return ''
     const days = Math.max(0, miss.time - epoch(m)) / day
     return miss.missed <= 2 + days / 2 ? 'Possible ' + time(miss.time, { day: 'numeric', month: 'short' }) : ''
   }
@@ -81,7 +81,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const text = fixed ? (!fixed.visible ? 'Out of view' : m.sunlit ? 'In view by day' : 'Always in view') :
       pass ? time(pass.time) + (zone === 'utc' ? ' UTC' : ' your time') + (pass.by && pass.by !== m ? ' <small>' + pass.by.name + '</small>' : '') :
         !light && possible(m, result) || (!light ? 'None before ' : m.nightOnly ? 'Only daytime passes until ' : 'Only night passes until ') + time(until, { day: 'numeric', month: 'short' })
-    return `<div class="nextPass"><span>${fixed ? '' : 'Next over '}${escape(place.name)}</span><b>${text}</b></div>`
+    return `<div class="nextPass"><span>${fixed ? '' : m.commercial ? 'Pass near ' : 'Next over '}${escape(place.name)}</span><b>${text}</b></div>`
   }
 
   function shade(start, end) {
@@ -116,11 +116,11 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
     const near = result.miss, none = 'None before ' + time(result.until, { day: 'numeric', month: 'short' })
     const maybe = possible(m, result)
     if (maybe) return `${maybe}<span>, passes close to the edge of the scan</span>`
-    return near ? `${none}<span>, closest pass misses by ${Math.round(near.missed)} km</span>` : none
+    return near && !m.commercial ? `${none}<span>, closest pass misses by ${Math.round(near.missed)} km</span>` : none
   }
 
   function rows() {
-    return listed().filter(m => !m.ended && !m.monthly).map(m => ({ m, name: nameOf(m), result: together(m) }))
+    return listed().filter(m => !m.ended && !m.monthly).map(m => ({ m, name: m.craft || nameOf(m), result: together(m) }))
   }
 
   function table(all) {
@@ -137,14 +137,22 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
   }
   const file = end => 'passes-' + place.lat.toFixed(2) + '_' + place.lon.toFixed(2) + end
   const stamp = date => date.toISOString().replace(/[-:]|\.\d+/g, '')
-  const csv = list => ['satellite,sensor,product,time_utc,track_distance_km,track_side,view_zenith_deg,sun_elevation_deg',
-    ...list.map(({ m, pass }) => [m.name, m.sensor, m.product, pass.time.toISOString(), pass.km.toFixed(3), pass.side,
-      pass.zenith.toFixed(3), pass.sun.toFixed(3)].map(v => '"' + String(v).replaceAll('"', '""') + '"').join(','))].join('\r\n') + '\r\n'
+  const csv = list => {
+    const nearby = list.some(({m}) => m.commercial)
+    const header = 'satellite,sensor,product,time_utc,track_distance_km,track_side,view_zenith_deg,sun_elevation_deg'
+    const rows = list.map(({ m, pass }) => {
+      const fields = [m.craft || m.name, m.sensor, m.product, pass.time.toISOString(), pass.km.toFixed(3), pass.side,
+        pass.zenith.toFixed(3), pass.sun.toFixed(3)]
+      if (nearby) fields.push(m.commercial ? `Within ${nearbyKm} km. No image confirmed.` : '')
+      return fields.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')
+    })
+    return [header + (nearby ? ',pass_note' : ''), ...rows].join('\r\n') + '\r\n'
+  }
   const calendar = list => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orbit Atlas//Passes//EN',
     ...list.flatMap(({ m, pass }) => ['BEGIN:VEVENT', 'UID:' + m.id + '-' + stamp(pass.time) + '-' + place.lat.toFixed(2) + place.lon.toFixed(2) + '@orbit-atlas',
       'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(pass.time), 'DURATION:PT1M',
-      'SUMMARY:' + m.name + ' over ' + place.name.replace(/([,;\\])/g, '\\$1'),
-      'DESCRIPTION:' + m.sensor + '\\, view angle ' + Math.round(pass.zenith) + '°\\, sun ' + Math.round(pass.sun) + '°', 'END:VEVENT']),
+      'SUMMARY:' + (m.craft ? m.craft + ' near ' : m.name + ' over ') + place.name.replace(/([,;\\])/g, '\\$1'),
+      'DESCRIPTION:' + (m.commercial ? 'Nearby pass only. No image confirmed. ' : '') + m.sensor + '\\, view angle ' + Math.round(pass.zenith) + '°\\, sun ' + Math.round(pass.sun) + '°', 'END:VEVENT']),
     'END:VCALENDAR'].join('\r\n') + '\r\n'
 
   function results() {
@@ -191,12 +199,12 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         <label><span><select id="only" aria-label="Satellite"><option value="">All satellites</option>${all.filter(({ result }) => result.passes).map(({ m, name }) => `<option value="${m.id}" ${m.id === only ? 'selected' : ''}>${name}</option>`).join('')}</select>${icon('chevron-down')}</span></label>
         <button class="outline" id="csv" ${list.length ? '' : 'disabled'}>CSV</button><button class="outline" id="ics" ${list.length ? '' : 'disabled'}>Calendar</button><button class="outline" id="link" title="Copy a link to this place and selection">Copy link</button></div></div>
       ${list.length ? `<div class="table"><table><thead><tr><th>Time, ${zoneName()}</th><th>Satellite</th><th>From ground track</th><th>View angle</th><th>Sun elevation</th></tr></thead><tbody>
-        ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
+        ${list.map(({ m, pass }) => `<tr><th>${time(pass.time)}</th><td>${m.craft || m.name}</td><td>${Math.round(pass.km)} km ${pass.side}</td><td>${Math.round(pass.zenith)}°</td><td>${Math.round(pass.sun)}°${pass.low ? ' <small>low</small>' : ''}</td></tr>`).join('')}
         </tbody></table></div>` : !all.length && listed().some(m => m.monthly)
           ? '<p>GRACE-FO provides monthly gravity maps. A single pass cannot measure water storage.</p>'
           : '<p>No passes are expected for this selection.</p>'}
       ${notes.length ? `<details><summary>Where each sensor looks</summary><dl>${notes.map(m => `<div><dt>${m.name}</dt><dd>${m.swathNote}</dd></div>`).join('')}</dl></details>` : ''}
-      <p class="fine">A pass means the sensor could see this place. Clouds, viewing direction and schedules affect what it records. Times further ahead are less certain.</p>
+      <p class="fine">${all.some(({m}) => m.commercial) ? 'Check the provider’s archive or order a scene to confirm coverage.' : 'A pass means the sensor could see this place. Clouds, viewing direction and schedules affect what it records.'} Times further ahead are less certain.</p>
       <p class="fine">The ground track runs directly below the satellite. At a view angle of 0° the satellite is overhead. For daylight observations, “low” means the Sun is less than 20° above the horizon.${old ? ' The oldest orbit record is from ' + old.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC.' : ''}</p>`
     box.querySelector('#forget').onclick = () => {
       place = null
@@ -239,7 +247,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
       const fixed = entry?.result.fixed
       tip.hidden = !pass && !fixed?.visible
       if (tip.hidden) return
-      tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${(pass.by || entry.m).name}<br>${Math.round(pass.km)} km ${pass.side} of the ground track<br>View angle ${Math.round(pass.zenith)}°, Sun ${Math.round(pass.sun)}°` :
+      tip.innerHTML = pass ? `<b>${time(pass.time)}</b>${entry.m.craft || (pass.by || entry.m).name}<br>${Math.round(pass.km)} km ${pass.side} of the ground track<br>View angle ${Math.round(pass.zenith)}°, Sun ${Math.round(pass.sun)}°` :
         `<b>${entry.m.sunlit ? 'In view by day' : 'Always in view'}</b>${entry.m.name}<br>View angle ${Math.round(fixed.zenith)}°<br>${entry.m.frequency} between scans`
       const base = line.getBoundingClientRect()
       const at = track.left - base.left + (pass ? (pass.time - start) / (end - start) * track.width : x)
@@ -323,6 +331,7 @@ export function initPlanner({ locate, epoch, icon, show, modal, listed, sisters 
         <button type="button" class="outline" id="here">${icon('crosshair')}My location</button>
         <button type="button" class="outline" id="pick">${icon('globe')}Pick on globe</button>
         <div id="found" role="listbox" hidden></div></form>
+      ${listed().some(m => m.commercial) ? `<p class="nearby">One satellite per fleet. A pass brings its ground track within ${nearbyKm} km of the pin. It does not mean the sensor can see the site or that an image was taken.</p>` : ''}
       <div id="planned"></div></div>`, true)
     const input = modal.querySelector('.placeform input'), found = modal.querySelector('#found')
     input.oninput = () => suggest(input, found)

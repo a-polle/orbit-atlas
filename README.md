@@ -18,8 +18,13 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Using the atlas
 
+- Start with **Open data** for freely accessible products. Check each provider’s terms before reuse. For example, Planet operates Tanager and [Carbon Mapper](https://carbonmapper.org/articles/product-guide) makes its plume data available for non-commercial use.
+- Choose **Commercial** to compare eight imagery fleets. Use **Data access** for paid orders and sample links. The **Samples** filter shows five fleets with free examples. PlanetScope and SkySat offer trial samples through [Planet Sandbox](https://docs.planet.com/data/planet-sandbox-data/), which requires a trial or subscription with monitoring credits.
+- **Upcoming** lists launch estimates and recent launches. Each card has a share link, an agency source and the date of the last check. An expired estimate needs review. Only a confirmed launch report can move a mission into **In orbit**.
+- Search in any tab. If another tab has matches, select the result count above the list to open that tab with the same search.
+
 - In **Explore**, hover over a satellite or move to it with Tab. Click, tap or press Enter to pin the preview. Select it again to unpin it.
-- Select an agency name under the satellite to open its official mission page. **Get data** includes the instrument references and illustration credit under **Sensor details and sources**.
+- In **Open data**, select an agency name to open its official mission page. **Get data** includes the instrument references and illustration credit under **Sensor details and sources**.
 - Drag the **globe** or use the arrow keys to rotate Earth. The crosshair follows the selected satellite. Select the coordinates to see where the orbit data came from and how old it is.
 - In **Filters**, pick any combination of measurements. **Agency country or region** lists the satellites that agencies from there run or help to run. **Match all** keeps only products that cover every selection. If a satellite has several matching products, use the arrow beside the sensor to switch between them.
 - Select **Compare** on two satellite cards to see coverage, resolution and observation frequency side by side. Bookmarks and comparisons stay in your browser.
@@ -30,11 +35,13 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Reading the results
 
-The catalog covers 34 active and 11 retired missions with 65 data products as of 31 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Eight of them still circle Earth, so the globe shows where they are.
+**Open data** covers 34 active and 11 retired missions with 65 data products as of 31 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Eight of them still circle Earth, so the globe shows where they are.
 
 A satellite can repeat its orbit without observing every location along the way. For example, Sentinel-1C only collects radar images in scheduled areas. Resolution and frequency filters use the larger pixel dimension and the longer interval when a range is given. Delivery times come from provider estimates or the median delay for recent files sampled on 30 December 2026.
 
 ### Positions and passes
+
+For a commercial fleet, the globe and launch date refer to one spacecraft listed by [CelesTrak](https://celestrak.org/pub/satcat.csv). **Passes** finds times when its ground track comes within 500 km of the pin. This is a search radius. The sensor’s actual aim and the orders for that day determine whether the site gets an image. The past track remains available without a coverage band. The **Image detail** filter uses the product described on the card. A processed pixel size can differ from the smallest detail the sensor resolves.
 
 The globe uses the browser clock and [CelesTrak orbit records](https://celestrak.org/NORAD/documentation/gp-data-formats.php) to estimate positions once a second with the SGP4 orbit model. The card shows estimated altitude when available and nominal altitude otherwise. An age warning appears after 72 hours. Predictions stop 14 days from the orbit record’s reference time.
 
@@ -71,6 +78,7 @@ For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catal
 | Sensor coverage, viewing cones and ground tracks | `dist/coverage.js` |
 | Orbit records, validation and position estimates | `dist/elements.json`, `dist/orbit-data.js`, `dist/orbits.js` |
 | Instruments, measurements, filters and sources | `dist/missions.js`, `dist/catalog.js`, `dist/filters.js` |
+| Commercial imagery and launch schedules | `dist/fleets.js`, `dist/launches.js` |
 | Other sensors on each satellite, shown in the sensor details | `dist/aboard.js` |
 | Pass calculations, timeline and city search | `dist/passes.js`, `dist/geodesic.js`, `dist/planner.js`, `dist/places.json` |
 | File formats, archive queries and downloads | `dist/access.js` and `dist/dataview.js` |

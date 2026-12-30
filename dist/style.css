@@ -510,3 +510,69 @@ input[type=checkbox]{accent-color:var(--bright)}
   #details h2{font-size:1.17rem}
   #about{font-size:.69rem}
 }
+
+/* Choose the catalog before searching or setting filters. */
+#collections{display:flex;gap:2px;padding:3px;margin-top:18px;border:1px solid var(--border);border-radius:11px;background:#060b13}
+#collections button{flex:1 1 auto;min-height:32px;color:#a7b6c9;font-size:.815rem;letter-spacing:-.015em;border-radius:7px;padding:0 5px}
+#collections button:hover{color:#e8faff}
+#collections button[aria-pressed=true]{background:#19394d;color:#a9edff;box-shadow:inset 0 0 0 1px #77d8ff30}
+#collections+.search{margin:10px 0}
+body[data-collection=upcoming] #collections+.search{margin-bottom:0}
+.otherMatch{display:flex;width:100%;justify-content:space-between;min-height:41px;padding:6px 12px;margin-bottom:6px;color:#96e7ff;background:#14304988;border:1px solid #77d8ff38;border-radius:10px;text-align:left}
+.otherMatch:hover{background:#153e54}
+.otherMatch svg{width:16px}
+#passes:disabled{opacity:.5;cursor:default}
+body[data-collection=upcoming] :is(#about,#orbits,#fix,#controls em:last-of-type){display:none}
+#categories[data-collection=commercial]{grid-template-columns:.65fr 1fr .9fr 1.13fr}
+.price{display:inline-block;margin-left:10px;padding:2px 7px;border-radius:6px;background:#ffcd7214;color:#ffd490;font-size:.78rem}
+.dataview .terms,.planner .nearby{margin:14px 0 0;color:#b6c8d8;font-size:.88rem}
+.dataview .sources .go{padding:0;color:var(--bright);font-weight:500;min-height:25px;white-space:normal}
+.dataview .sources .go:hover{text-decoration:underline}
+/* A symbol represents a fleet or a launch, without depicting a specific spacecraft. */
+.missionIcon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:#8bddff;border:1px solid #67b9ff38;background:#66c5ff10;flex-shrink:0}
+.missionIcon .icon{width:23px;height:23px}
+.thumb:has(.missionIcon){width:44px;height:44px;background:none;border:0;border-radius:13px}
+th .missionIcon{width:60px;height:48px;margin-bottom:6px}
+.missionIcon.radar{color:#a68aff;border-color:#b998ff4d;background:#ac82ff13}
+.launch .mission>.icon{margin-left:auto;color:var(--muted);width:16px}
+.symbolHero{display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 0,#194362,#0b1929 72%)}
+.symbolHero .missionIcon{position:relative;width:74px;height:74px;border-radius:50%;background:#183e58;box-shadow:0 0 28px #54daff24}
+.symbolHero:has(.radar){background:radial-gradient(ellipse at 50% 0,#362b5b,#121629 72%)}
+.symbolHero .radar{color:#d0bcff;background:#362d58;box-shadow:0 0 28px #9875ff30}
+.symbolHero .missionIcon:before,.symbolHero .missionIcon:after{content:"";position:absolute;inset:-30% -110%;border:1px solid #7dcff54a;border-radius:50%;transform:rotate(-20deg);z-index:-1}
+.symbolHero .missionIcon:after{inset:-65% -176%;border-color:#7dcff52e}
+.symbolHero .radar:before,.symbolHero .radar:after{border-color:#b3a2ff40}
+.symbolHero .missionIcon .icon{width:34px;height:34px}
+.launchBody{color:#c6d3e3;font-size:.92rem;line-height:1.55}
+.launchBody .phase{font-size:.84rem;font-weight:520;color:var(--teal);margin-bottom:6px}
+.launchBody h2,.launchBody h3{color:#f4f7fb}
+.launchBody .window{display:flex;gap:9px;align-items:center;margin:12px 0 17px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.window .icon{color:var(--bright)}
+.launchBody h3{font-size:1rem;margin-bottom:6px}
+.launchBody .checked{font-size:.82rem;color:var(--muted)}
+@media(max-width:610px){
+  th .missionIcon{height:38px;width:46px}
+  .symbolHero .missionIcon{height:58px;width:58px}
+  .symbolHero .missionIcon .icon{height:28px;width:28px}
+}
+
+@media(min-width:931px) and (max-height:820px), (max-width:930px){
+  .lead{display:none}
+  #collections{margin-top:10px}
+}
+@media(max-width:1120px){
+  #collections button{font-size:.78rem;padding:0 3px}
+}
+@media(min-width:931px) and (max-width:1290px), (max-width:359px){
+  body[data-collection=commercial] #details h2{font-size:1.28rem}
+}
+@media(max-height:720px) and (max-width:930px){
+  #collections{margin-top:6px;padding:2px}
+  #collections button{min-height:28px}
+  #collections+.search{margin:6px 0}
+  .top .search input{height:33px}
+}
+@media(max-height:620px) and (max-width:930px){
+  #categories{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #categories button{min-height:28px;flex:none;padding:0 8px}
+}
