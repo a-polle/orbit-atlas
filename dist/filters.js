@@ -37,10 +37,10 @@ export function categories({icon, change}) {
 export function filterDialog({filters, icon, query, saved, show, change, modal}) {
   const selected = filters.measures || []
   const sensorFields = fields.filter(field => !mainFilters.includes(field))
-  const inputs = (list, hint = '') => `<div class="fields">${list.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
+  const inputs = list => `<div class="fields">${list.map(([key,title,choices])=>`<label>${title}<span><select name="${key}">
           <option value="">${key==='sort'?'Default order':'Any'}</option>
           ${choices.map(([v,name])=>`<option value="${v}" ${String(v)===filters[key]?'selected':''}>${name}</option>`).join('')}
-        </select>${icon('chevron-down')}</span></label>`).join('')}${hint}</div>`
+        </select>${icon('chevron-down')}</span></label>`).join('')}</div>`
   show('Filters', `<form id="options">
     <div class="filterBody">
       <div class="between"><h3>What do you want to measure?</h3>
@@ -50,7 +50,7 @@ export function filterDialog({filters, icon, query, saved, show, change, modal})
         return `<label style="--tone:${tone}" title="${title}"><input type="checkbox" name="measure" value="${key}" ${selected.includes(key)?'checked':''}>
           <span>${icon(symbolFor(key))}${measureName(key)}</span></label>`
       }).join('')}</div>
-      <h3 class="dataHead">Data and country</h3>${inputs(mainFilters, '<small>Filters by where the mission’s agencies are based.</small>')}
+      <h3 class="dataHead">Data and country</h3>${inputs(mainFilters)}
       <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
         ${inputs(sensorFields)}
         <p class="fine">Filters use the longest interval and the larger pixel dimension. A repeat pass may yield no image. End years for active missions are estimates.</p>
