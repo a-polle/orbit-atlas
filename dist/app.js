@@ -1,5 +1,6 @@
 import { missions, products, date, age, status, orbit, sunset, today, altitude, wmo, productKey, rowKey, swath, lighting } from './missions.js'
 import { symbolFor, measureName, select, matchingMeasure, byKey, color, label, sisters, rowName } from './catalog.js'
+import { aboard } from './aboard.js'
 import { filterDialog, categories } from './filters.js'
 import { initGlobe, projectPlace, turnTo } from './globe.js'
 import { initPlanner } from './planner.js'
@@ -234,7 +235,7 @@ function show(title, content, wide = false) {
 }
 
 const details = m => `<p>${m.note}${m.swathNote ? ' ' + m.swathNote : ''}</p>
-  <dl>${[['Instrument',m.instrument],['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
+  <dl>${[['Instrument',m.instrument],...(aboard[m.id] ? [[m.ended ? 'Also carried' : 'Also on board',aboard[m.id].join(', ')]] : []),['Product',m.product],['Uses',m.measures.map(measureName).join(', ')],['Coverage',m.coverage],
     ['Swath width',swath(m)],['Lighting',lighting(m)],['Frequency',m.frequency + ' · ' + m.cycle],
     ['Orbit',orbit(m)],['Launched',date(m.launch)],[m.ended?'Observations ended':'Expected end',sunset(m)]]
       .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>

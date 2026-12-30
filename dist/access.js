@@ -76,9 +76,9 @@ const records = {
     files: [['Open Copernicus Browser', copernicus]], newest: ['sentinel2', 'sentinel-2c']
   },
   sentinel_1c: {
-    kind: 'Image', gives: 'Radar images of the ground, even at night or through clouds. The files retain the phase of the radar signal so you can measure ground movement.',
-    format: 'SAFE with GeoTIFF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours', size: '8 GB', since: 'January 2025',
-    files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-1', 'S1C_IW_SLC']
+    kind: 'Image', gives: 'Radar images that show how strongly the ground reflects, even at night or through clouds.',
+    format: 'SAFE with GeoTIFF', opens: ['SNAP', ...gis], account: 'Free', hours: 3, arrives: 'About 2 hours', size: '1–2 GB', since: 'January 2025',
+    files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-1', 'S1C_IW_GRDH']
   },
   landsat_9: {
     kind: 'Image', gives: 'Surface reflectance in seven visible and infrared bands, each in a separate file. The download below is for the red band.',
@@ -102,7 +102,7 @@ const records = {
   },
   sentinel_3b: {
     kind: 'Map', gives: 'Maps of ocean color, chlorophyll and particles suspended in the water.',
-    format: 'SAFE with NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours for the first release', size: '300 MB', since: 'May 2018',
+    format: 'SAFE with NetCDF', opens: ['SNAP', ...python], account: 'Free', hours: 3, arrives: 'About 2 hours for the first release', size: '300 MB', since: 'May 2018',
     files: [['Open Copernicus Browser', copernicus]], newest: ['copernicus', 'SENTINEL-3', 'S3B_OL_2_WFR']
   },
   swot: {
@@ -239,13 +239,22 @@ export const access = {
   terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', since: 'November 2000 to December 2026' }),
   sentinel_2a: like('sentinel_2c', { since: 'July 2015', newest: ['sentinel2', 'sentinel-2a'] }),
   sentinel_2b: like('sentinel_2c', { since: 'July 2017', newest: ['sentinel2', 'sentinel-2b'] }),
-  sentinel_1d: like('sentinel_1c', { since: 'April 2026', newest: ['copernicus', 'SENTINEL-1', 'S1D_IW_SLC'] }),
-  sentinel_1a: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'October 2014 to June 2026', newest: ['copernicus', 'SENTINEL-1', 'S1A_IW_SLC', '2026-06-30'] }),
-  sentinel_1b: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'September 2016 to December 2021', newest: ['copernicus', 'SENTINEL-1', 'S1B_IW_SLC', '2021-12-24'] }),
+  sentinel_1d: like('sentinel_1c', { since: 'April 2026', newest: ['copernicus', 'SENTINEL-1', 'S1D_IW_GRDH'] }),
+  sentinel_1a: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'October 2014 to June 2026', newest: ['copernicus', 'SENTINEL-1', 'S1A_IW_GRDH', '2026-06-30'] }),
+  sentinel_1b: like('sentinel_1c', { hours: undefined, arrives: undefined, since: 'September 2016 to December 2021', newest: ['copernicus', 'SENTINEL-1', 'S1B_IW_GRDH', '2021-12-24'] }),
   landsat_5: like('landsat_7', { since: 'March 1984 to May 2012', newest: ['landsat', 'red', 'Red band', 'landsat-5'] }),
   sentinel_3a: like('sentinel_3b', { since: 'April 2016', newest: ['copernicus', 'SENTINEL-3', 'S3A_OL_2_WFR'] }),
   landsat_8: like('landsat_9', { since: 'March 2013', newest: ['landsat', 'red', 'Red band', 'landsat-8'] }),
   'landsat_8:LC08 Level-2 ST': like('landsat_9:LC09 Level-2 ST', { since: 'March 2013', newest: ['landsat', 'lwir11', 'Temperature', 'landsat-8'] })
+}
+
+// Radar files that keep the phase of the signal.
+for (const [letter, end] of [['a', '2026-06-30'], ['b', '2021-12-24'], ['c'], ['d']]) {
+  access[`sentinel_1${letter}:IW SLC`] = like('sentinel_1c', {
+    ...(end && { hours: undefined, arrives: undefined }), since: access['sentinel_1' + letter].since,
+    gives: 'Radar images that keep the phase of the signal, which you need to measure ground movement between two dates.',
+    opens: ['SNAP', ...python], size: '8 GB', newest: ['copernicus', 'SENTINEL-1', `S1${letter.toUpperCase()}_IW_SLC`, end]
+  })
 }
 
 export const accountText = { None: 'Not needed', Free: 'Free account', Email: 'Email code or free account' }
@@ -282,7 +291,9 @@ const stac = (url, collection, platform, p) => json(url + '/search', {
 // have crossed a place less often in its last weeks, so look back further.
 async function catalogue(collection, name, p, end) {
   const since = new Date(end ? Date.parse(end) - 120 * 864e5 : Date.now() - 40 * 864e5).toISOString()
-  const filter = `Collection/Name eq '${collection}' and startswith(Name,'${name}') and ContentDate/Start gt ${since} and OData.CSC.Intersects(area=geography'SRID=4326;POINT(${p.lon} ${p.lat})')`
+  // Each GRD image is stored twice. The cloud-optimized copy is smaller.
+  const copy = name.includes('GRDH') ? " and contains(Name,'_COG')" : ''
+  const filter = `Collection/Name eq '${collection}' and startswith(Name,'${name}')${copy} and ContentDate/Start gt ${since} and OData.CSC.Intersects(area=geography'SRID=4326;POINT(${p.lon} ${p.lat})')`
   const query = new URLSearchParams({ $filter: filter, $orderby: 'ContentDate/Start desc', $top: 3, $expand: 'Assets' })
   return (await json('https://catalogue.dataspace.copernicus.eu/odata/v1/Products?' + query)).value
 }
