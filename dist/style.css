@@ -152,7 +152,7 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 #about{bottom:9px;padding:4px 9px;border-radius:7px;background:#080e18c9;color:#8d9db1;font-size:.78rem;gap:6px;white-space:nowrap}
 #about svg{width:14px;height:14px}
 .expanded #stage{left:0;right:0}
-.expanded .panel{display:none}
+.expanded .panel,.expanded #catalog{display:none}
 dialog{width:min(490px,94vw);padding:0;background:#0d1420;max-height:88dvh;overscroll-behavior:contain}
 dialog.wide{width:min(900px,94vw)}
 dialog::backdrop{background:#000812ad;backdrop-filter:blur(8px)}
@@ -186,8 +186,7 @@ thead th{position:sticky;top:0;background:#111d2d;z-index:1}
 thead th:first-child{z-index:2}
 th img.craft{width:85px;height:48px;transform:none!important;border-radius:6px;margin-bottom:6px}
 td a{font-size:.82rem}
-body.picking #notice{top:calc(var(--header) + 66px)}
-#notice{position:fixed;z-index:6;top:calc(var(--header) + 14px);left:50%;transform:translateX(-50%);padding:9px 17px;font-size:.875rem;border-radius:12px;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center}
+#notice{position:fixed;z-index:6;top:calc(var(--header) + 66px);left:50%;transform:translateX(-50%);padding:9px 17px;font-size:.875rem;border-radius:12px;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center}
 @media(max-width:1360px){
   .top{padding:16px 14px 12px}
   #categories{gap:5px}
@@ -453,6 +452,13 @@ input[type=checkbox]{accent-color:var(--bright)}
 .family button:hover{color:white}
 .family button[aria-pressed=true]{background:#ffffff14;color:white}
 .nextPass small{display:block;color:var(--muted);font-size:.8125rem;font-weight:400;text-align:right}
-.nextPass{gap:12px}
-.nextPass span{flex:1 1 50%}
-.nextPass b{flex:0 1 auto;white-space:normal;text-align:right}
+
+/* Low windows, such as a phone on its side, keep room for the list. */
+@media(max-height:560px){
+  .lead,#maker{display:none}
+  .top{padding:8px 12px}
+  .search{margin:7px 0}
+  .search input{height:34px}
+  #categories{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #categories button{flex:none;min-height:30px;padding:0 10px}
+}

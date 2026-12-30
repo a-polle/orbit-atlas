@@ -62,8 +62,22 @@ function pin(m) {
   if (mobile.matches) {
     panel.classList.toggle('sheet', pinned)
     panel.scrollTop = 0
+    if (pinned) layer()
   }
 }
+// Back closes an open window or card first. One history entry covers all of them.
+function layer() {
+  if (!history.state?.layer) history.pushState({layer:true},'')
+}
+addEventListener('popstate',e => {
+  if (e.state?.layer) return
+  if (modal.open) modal.close()
+  else if (document.body.classList.contains('picking')) planner.cancel()
+  else if (document.body.classList.contains('expanded')) expand()
+  else if (panel.classList.contains('sheet')) pin(active)
+  else return history.back()
+  if (panel.classList.contains('sheet')) layer()
+})
 const query = () => $('#search').value
 const measure = m => matchingMeasure(m, filters, query())
 const globe = initGlobe({preview, pin, icon, measure, onPlace:(lat,lon) => planner.clicked(lat,lon)})
@@ -231,6 +245,7 @@ function show(title, content, wide = false) {
   modal.classList.toggle('wide',wide)
   modal.innerHTML = `<div class="between heading"><h2 id="dialogTitle">${title}</h2><button class="square" aria-label="Close" data-action="dismiss">${icon('x')}</button></div>` + content
   if (!modal.open) modal.showModal()
+  layer()
   modal.scrollTop = 0
 }
 
@@ -345,6 +360,7 @@ $('#help').onclick = guide
 $('#about').onclick = orbitInfo
 function expand() {
   const on = document.body.classList.toggle('expanded')
+  if (on) layer()
   const b = $('#expand')
   b.setAttribute('aria-label',b.title = on ? 'Exit expanded view' : 'Expand globe')
   b.innerHTML = icon(on ? 'minimize' : 'maximize')

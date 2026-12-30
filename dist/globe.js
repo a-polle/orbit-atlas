@@ -3,7 +3,7 @@ import { color } from './catalog.js'
 import { initEarth } from './earth-gl.js'
 import { coverageLayer, minutes, pathHours } from './coverage.js'
 import { swath } from './missions.js'
-import { sunPoint } from './passes.js'
+import { sunPoint, strips } from './passes.js'
 
 let project = () => null
 export const projectPlace = (lat, lon) => project(lat, lon)
@@ -368,7 +368,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
 
   function resize() {
     const compact = matchMedia('(max-width: 930px)').matches
-    size = zoom * Math.min(stage.clientWidth * (compact ? 0.76 : 0.925), (stage.clientHeight - (compact ? 0 : 30)) * (compact ? 0.73 : 0.76))
+    const tall = compact ? 0.73 : document.body.classList.contains('expanded') ? 0.88 : 0.76
+    size = zoom * Math.min(stage.clientWidth * (compact ? 0.76 : 0.925), (stage.clientHeight - (compact ? 0 : 30)) * tall)
     panel.style.width = size + 'px'
     tracks()
     schedule()
@@ -442,7 +443,8 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     if (changed) stopFollow()
     active = current
     if (current && !current.ended) {
-      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' : 'Swath · ' + swath(current)
+      footprint.querySelector('span').textContent = current.area || current.nadir ? swath(current) : current.geo ? 'Disk view' :
+        current.spots ? 'Can point · ' + strips(current)[0][1] + ' km each side' : 'Swath · ' + swath(current)
       footprint.title = current.geo ? 'Estimated viewing area for ' + current.sensor :
         'Estimated coverage for ' + current.sensor + ' from ' + minutes + ' minutes ago to ' + minutes + ' minutes ahead'
     }
@@ -457,7 +459,10 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
         node.style.setProperty('--tone', color(measure(m)))
         node.setAttribute('aria-label', m.name + ' orbit')
         node.innerHTML = '<i></i><span></span>'
-        node.onpointermove = e => { if (e.pointerType === 'mouse') preview(m) }
+        // A short wait, so crossing a marker on the way to a button changes nothing.
+        let wait
+        node.onpointerenter = e => { if (e.pointerType === 'mouse') wait = setTimeout(() => preview(m),250) }
+        node.onpointerleave = () => clearTimeout(wait)
         node.onfocus = () => preview(m)
         node.onclick = () => pin(m)
         nodes.set(m.id,node)
