@@ -73,7 +73,7 @@ const homes = {
 export const countries = m => Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
 export const mainFilters = [
   ...dataFields(productKey),
-  ['country','Country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
+  ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
 ]
 export const fields = [
   ...mainFilters,
