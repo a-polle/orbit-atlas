@@ -1,5 +1,7 @@
 .dates .nextPass span{overflow-wrap:anywhere}
-.dates .nextPass b{text-align:right;flex-shrink:0}
+.dates .nextPass{gap:12px}
+.dates .nextPass span{flex:1 1 50%}
+.dates .nextPass b{flex:0 1 auto;text-align:right}
 .planner .search{margin:0;flex:1 1 220px}
 .planner .search input{height:38px}
 .placeform{position:relative;display:flex;flex-wrap:wrap;gap:8px}
@@ -39,7 +41,11 @@
 .key{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 24px;font-size:.78rem;color:var(--muted)}
 .key span{display:flex;align-items:center;gap:7px}
 .key i{position:static;margin:0;flex-shrink:0}
-.key .night{width:14px;height:14px;border-radius:3px;background:#0a101a;border:1px solid var(--border)}
+.key .day{width:14px;height:14px;border-radius:3px;background:#17273a;border:1px solid var(--border)}
+/* A shadow on the right edge shows that the table continues. */
+@media(max-width:610px){
+  .planner .table{background:linear-gradient(90deg,#0c121d00,#0c121d 70%) right/36px 100% no-repeat local,linear-gradient(270deg,#66dcff38,#66dcff00) right/18px 100% no-repeat scroll}
+}
 #tip{position:absolute;z-index:4;pointer-events:none;background:#0a1626;border:1px solid #64dbff88;border-radius:9px;padding:8px 11px;font-size:.8rem;line-height:1.45;color:#c7d5e5;white-space:nowrap;box-shadow:0 5px 20px #0008}
 #tip b{display:block;color:white;font-weight:600}
 .passhead{gap:10px;flex-wrap:wrap}
