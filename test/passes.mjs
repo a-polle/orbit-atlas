@@ -111,6 +111,8 @@ test('places can be typed in several ways', () => {
   const sapporo = { lat: 43.06, lon: 141.35 }
   for (const text of ['43.06, 141.35', '43.06 141.35', '43.06°N 141.35°E', '141.35E, 43.06N', '(43.06, 141.35)', '43°03\'36"N 141°21\'00"E', '43° 3.6′ N, 141° 21′ E']) assert.deepEqual(parsePlace(text), sapporo)
   assert.deepEqual(parsePlace('53.16S 70.91W'), { lat: -53.16, lon: -70.91 })
+  assert.equal(parsePlace('43°61′N, 141°21′E'), null)
+  assert.equal(parsePlace('43°03′60″N, 141°21′E'), null)
   for (const text of ['Sapporo', '', '43.06', '95, 10', '10, 190', '1 2 3', '10E 20E', '10N 20N']) assert.equal(parsePlace(text), null, text)
 })
 

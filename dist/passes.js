@@ -165,7 +165,7 @@ export function inside({ lat, lon }, outline) {
 // Accepts "43.06, 141.35", "43.06 141.35", "43.06N 141.35E" and "141.35E, 43.06N".
 // 43°03'36"N becomes 43.06N.
 const decimal = text => text.replace(/(\d+)\s*[°º]\s*(\d+(?:\.\d+)?)\s*['’′]\s*(?:(\d+(?:\.\d+)?)\s*(?:"|”|″|''))?/g,
-  (_, d, m, s = 0) => (Number(d) + m / 60 + s / 3600).toFixed(6) + ' ')
+  (_, d, m, s = 0) => m >= 60 || s >= 60 ? 'invalid' : (d * 3600 + m * 60 + Number(s)) / 3600 + ' ')
 
 export function parsePlace(text) {
   text = decimal(String(text).trim().replace(/^\((.*)\)$/, '$1'))
