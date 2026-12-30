@@ -137,7 +137,7 @@ export const missions = [
   },
   ...recent,
   {
-    ...viirs, id: 'snpp', name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.jpg',
+    ...viirs, id: 'snpp', norad:37849, name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.jpg',
     agencies: {
       NOAA: 'https://www.nesdis.noaa.gov/news/noaa-deorbit-the-suomi-npp-satellite-after-more-15-years-service',
       NASA: nasa('suomi-npp')
@@ -164,7 +164,7 @@ export function age(m) {
 }
 export const sunset = m => m.ended ? date(m.ended) : m.through + ' or later'
 export const status = m => m.ended ? 'Archive' : 'Active'
-export const today = m => m.reentered ? 'Burned up ' + date(m.reentered) : 'Still in orbit'
+export const today = m => m.reentered ? 'Re-entered ' + date(m.reentered) : 'Still in orbit'
 export const orbit = m => m.geo ? 'Geostationary' : m.inclined ? 'Inclined LEO' : 'Sun-synchronous'
 export const altitude = m => m.altitude.toLocaleString('en-US') + ' km'
 export const wmo = m => 'https://space.oscar.wmo.int/satellites/view/' + (m.wmo || m.id)
@@ -476,7 +476,7 @@ function legacyMissions(sentinel1, landsat) {
       note:'CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthCARE now carries a similar laser. The 5 km length applies along the track, and the repeat to the orbit before 2018.'
     },
     {
-      id:'trmm', name:'TRMM', alias:'Tropical Rainfall Measuring Mission typhoon hurricane',
+      id:'trmm', norad:25063, name:'TRMM', alias:'Tropical Rainfall Measuring Mission typhoon hurricane',
       agencies: { NASA: nasa('trmm'), JAXA: 'https://global.jaxa.jp/projects/sat/trmm/' },
       image:'trmm.jpg', credit:'NASA', launch:'1997-11-27', ended:'2015-04-01', reentered:'2015-06-16', altitude:402, inclined:true,
       artSource: nasa('trmm'),
@@ -488,7 +488,7 @@ function legacyMissions(sentinel1, landsat) {
       note:'TRMM carried the first rain radar in space and covered the tropics and subtropics. GPM Core continues the record. The swath and pixel size apply after the orbit was raised in August 2001.'
     },
     {
-      id:'icesat', name:'ICESat', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
+      id:'icesat', norad:27642, name:'ICESat', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
       agencies: { NASA: nasa('icesat') },
       image:'icesat1.jpg', credit:'NASA / Ball Aerospace', launch:'2003-01-13', ended:'2009-10-11', reentered:'2010-08-30', altitude:600, inclined:true,
       artSource: 'https://commons.wikimedia.org/wiki/File:Icesat.jpg',

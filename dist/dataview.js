@@ -35,7 +35,7 @@ export function initData({ icon, show, modal, planner, productKey, details }) {
     catch { files = null }
     if (!box.isConnected) return
     if (!files?.length) {
-      box.innerHTML = `<p>${files ? (m.ended ? 'No files cover this location.' : 'No recent files cover this location.') : 'We couldn’t reach the archive. Try again or open the archive directly.'}</p><button class="outline">Try again</button>`
+      box.innerHTML = `<p>${files ? (m.ended ? 'No matching files found here. Try the full archive.' : 'No recent files cover this location.') : 'We couldn’t reach the archive. Try again or open the archive directly.'}</p><button class="outline">Try again</button>`
       box.querySelector('button').onclick = () => list(m, a, place)
       return
     }

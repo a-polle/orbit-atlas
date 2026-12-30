@@ -36,8 +36,7 @@ test('archived mission age stops at the instrument end date', () => {
   assert.equal(archive[0].id, 'snpp')
   for (const m of archive) {
     assert.ok(m.ended > m.launch && (!m.reentered || m.reentered > m.ended), m.id)
-    // A satellite still in orbit needs a catalog number for its position.
-    assert.equal(Boolean(m.norad), !m.reentered, m.id)
+    assert.ok(Number.isInteger(m.norad), m.id)
   }
   assert.equal(age(archive[0]), '15 yr 0 mo')
   assert.equal(age({launch: '2024-04-25', ended: '2025-04-24'}), '0 yr 11 mo')

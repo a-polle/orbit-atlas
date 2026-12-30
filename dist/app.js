@@ -236,21 +236,22 @@ function orbitInfo() {
   const hours = t ? Math.round((now-t)/3600000) : null
   const ageText = hours < 0 ? 'Future reference time' : hours < 1 ? 'Less than an hour' : hours === 1 ? '1 hour' : hours + ' hours'
   const rows = [['Orbit',orbit(m)],['Nominal altitude',altitude(m)]]
-  if (t) rows.push(['NORAD ID',m.norad],['Orbit reference time',time(t)],['Age of orbit data',ageText])
+  rows.push(['NORAD ID',m.norad])
+  if (t) rows.push(['Orbit reference time',time(t)],['Age of orbit data',ageText])
   if (point) rows.push(['Position at',time(now)],['Latitude',point.lat.toFixed(2)+'°'],['Longitude',point.lon.toFixed(2)+'°'],['Altitude',Math.round(point.altitude).toLocaleString('en-US')+' km'])
-  if (m.reentered) rows.push(['Burned up',date(m.reentered)])
-  const explain = m.reentered ? 'This satellite burned up in the atmosphere. Its observations are still available in the archive.' :
-    m.ended ? 'This satellite no longer takes observations, but it still circles Earth. The marker shows its estimated position.' :
+  if (m.reentered) rows.push(['Re-entry',date(m.reentered)])
+  const explain = m.reentered ? 'This satellite re-entered Earth’s atmosphere. Its observations are still available in the archive.' :
     !point ? 'No recent orbit data is available. The globe hides positions based on records older than 14 days.' :
+    m.ended ? 'This satellite no longer takes observations, but it still circles Earth. The marker shows its estimated position.' :
     'The marker shows the satellite’s estimated position. The dotted line points to the ground directly below it. Select the crosshair to follow the satellite.'
-  const area = m.area ? `The green outline shows the area ${m.sensor} scans. Passes uses the same outline.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
+  const area = m.area ? `The green outline estimates ${m.sensor}’s daytime coverage where the satellite is at least ${90 - fullDiskLimit}° above the horizon. Passes uses the same boundary.` : m.geo ? `The green outline shows where the satellite is at least ${90 - fullDiskLimit}° above the horizon (${fullDiskLimit}° from straight overhead). Passes uses the same limit.`
     : `The bright line marks the estimated scan now. The shaded strip shows where ${m.sensor} could look from ${minutes} minutes ago to ${minutes} minutes ahead. ${m.swathNote || ''}`
   show(m.name + ' orbit',`<div class="content">
     <p>${explain} ${freshness(m)==='aging'?'The orbit record is over 72 hours old, so the position may be less accurate.':''}</p>
     ${point && !m.ended ? `<p>${area} The cone illustrates the viewing direction. Actual observations depend on pointing, lighting and schedules.</p>` : ''}
     <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':''}Positions come from the SGP4 orbit model and CelesTrak data. In a check from 27 to 30 December 2026, they were within 1.5 km of ESA’s precise orbits for Sentinel-1. The Space Station can be off by several kilometers, because air drag and engine burns change its path. The time comes from the clock of your device. The lighting and clouds are for illustration.</p>
-    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
+    ${point ? `<p class="fine">${m.geo?'This geostationary satellite appears closer to Earth to fit the screen. ':'The gold line estimates the ground track over the past 24 hours. '}Orbit Atlas uses the SGP4 model, CelesTrak data and your device clock. Drag and maneuvers can change the orbit between updates.</p>` : ''}
+    <div class="sources">${t?link(gpLink(m),'Orbital elements · CelesTrak'):''}${m.reentered?link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + m.norad,'Re-entry · CelesTrak'):''}${link(wmo(m),'Mission · WMO OSCAR')}${link(m.swathSource || m.reference,m.sensor + ' · Sensor details')}${link('./lib/satellite.txt','Satellite.js license')}</div>
   </div>`)
 }
 
@@ -290,13 +291,14 @@ function guide() {
     <h3>Follow an orbit</h3>
     <p>Drag the globe or use the arrow keys to turn it. Select the crosshair to follow a satellite. Drag to stop following it.</p>
     <p>Use the buttons above Earth to show or hide the sensor’s coverage and viewing cone. Select the coordinates below Earth to see how the atlas estimates both. Positions update every second.</p>
-    <p><b>Past 24 h</b> draws where the satellite flew over the ground. Hour marks are in UTC. Retired satellites are at the end of the list under <b>Legacy missions</b>.</p>
+    <p><b>Past 24 h</b> estimates where the satellite passed over Earth using its current orbit record. The gold line fades with age. Labels show recent hours in UTC. Find retired satellites under <b>Legacy missions</b>.</p>
+    <p class="fine">We checked 31,015 positions of Sentinel-1C and 1D against ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} from 27–30 December 2026. The median difference was 0.48 km and the largest was 1.48 km. Accuracy varies by satellite and date.</p>
     <h3>Find observations</h3>
     <p>In <b>Passes</b>, search for a city or pick a point on the globe. A pass is a chance to observe it. Clouds and schedules can leave gaps.</p>
     <p>Open <b>Get data</b> for downloads. If you search for files or open a map for your location, the provider receives coordinates rounded to 0.01°.</p>
     <p>Your browser saves comparisons, bookmarks and your last location. Clear it with the × beside its name in <b>Passes</b>.</p>
     <h3>Who runs this</h3>
-    <p>Orbit Atlas is maintained by Alexander Polle, University of Bremen and Hokkaido University. It is not an official service of the space agencies.</p>
+    <p>Orbit Atlas is maintained by Alexander Polle (University of Bremen and Hokkaido University). It is independent of the space agencies.</p>
     <p class="fine">Catalog checked 30 December 2026. Earth maps from NASA Blue Marble, ${link('https://github.com/vasturiano/three-globe/tree/master/example','three-globe')} and ${link('https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets','Three.js')}. ${link('./lib/lucide.txt','Lucide icons')} · ${link('./fonts/inter.txt','Inter')} · City names from ${link('https://www.naturalearthdata.com/','Natural Earth')}</p>
   </div>`)
 }
