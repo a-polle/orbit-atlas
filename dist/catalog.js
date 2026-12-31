@@ -78,13 +78,15 @@ export const mainFilters = [
   ...dataFields(productKey),
   ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
 ]
+// Geostationary sensors have no swath, but they see a whole continent or more.
+const width = m => m.geo ? 1e5 : m.swath || 0
 export const fields = [
   ...mainFilters,
   ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
   ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
   ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],
   ['interval','Observation cycle',[[1,'Within 1 hour'],[12,'Within 12 hours'],[24,'Daily or faster'],[72,'Within 3 days'],[168,'Within 7 days'],[384,'Within 16 days']], (m,v) => m.interval != null && m.interval <= Number(v)],
-  ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => m.swath != null && m.swath >= Number(v)],
+  ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => width(m) >= Number(v)],
   ['coverage','Coverage',group(products.map(m=>m.coverage)), (m,v) => m.coverage === v],
   ['agency','Agency',group(missions.flatMap(m=>Object.keys(m.agencies))), (m,v) => Object.hasOwn(m.agencies,v)],
   ['orbit','Orbit',group(missions.map(orbit)), (m,v) => orbit(m) === v],
@@ -139,7 +141,7 @@ const sorts = {
   old: (a,b) => a.launch.localeCompare(b.launch),
   fast: (a,b) => (a.interval ?? Infinity) - (b.interval ?? Infinity),
   fine: (a,b) => a.km - b.km,
-  wide: (a,b) => (b.swath || 0) - (a.swath || 0),
+  wide: (a,b) => width(b) - width(a),
   name: (a,b) => a.name.localeCompare(b.name)
 }
 

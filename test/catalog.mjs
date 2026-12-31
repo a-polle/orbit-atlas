@@ -161,3 +161,11 @@ test('the card counts every other sensor once and never its own', () => {
     assert.ok(!others.includes(m.sensor),m.name)
   }
 })
+
+test('satellites that see a whole continent count as the widest', () => {
+  const ids = f => select(f).list.filter(m => !m.ended).map(m => m.id)
+  const fixed = ['goes_19','himawari_9','meteosat_12','tempo','geo_kompsat_2b']
+  assert.deepEqual(ids({sort:'wide'}).slice(0,5).toSorted(),fixed.toSorted())
+  for (const id of fixed) assert.ok(ids({swath:'3000'}).includes(id), id)
+  assert.ok(!ids({swath:'100'}).includes('oco_2'))
+})

@@ -107,11 +107,12 @@ function counters() {
   }
 }
 
-// Prefer a satellite already visible over Europe or Africa when the page opens.
-const initial = select().list.find(m => {
+// Start with a satellite over Europe or Africa, if possible one with a wide swath.
+const nearby = select().list.filter(m => {
   const p = locate(m)
   return p && !m.geo && !m.ended && p.lat > -8 && p.lat < 64 && p.lon > -14 && p.lon < 58
-}) || missions[0]
+})
+const initial = nearby.find(m => m.swath >= 1000) || nearby[0] || missions[0]
 function render(keepScroll = false) {
   const scroll = keepScroll ? $('#list').scrollTop : 0
   const upcoming = collection === 'upcoming', commercial = collection === 'commercial'
@@ -162,7 +163,7 @@ function render(keepScroll = false) {
     <div class="row" data-id="${m.id}">
       <button class="mission" aria-label="Pin ${rowName(groups.get(rowKey(m)))}">
         <span class="thumb">${image(m)}</span>
-        <span class="rowtext"><b>${rowName(groups.get(rowKey(m)))}</b><span><i>${m.commercial ? m.tech : m.sensor}</i> ${m.commercial ? m.pixel : label(m,measure(m))}</span></span>
+        <span class="rowtext"><b>${rowName(groups.get(rowKey(m)))}</b><span><i>${m.commercial ? m.tech : m.sensor}</i> ${m.commercial ? m.pixel : label(m,measure(m)) + (moreCount(m) ? ' +' + moreCount(m) : '')}</span></span>
       </button>
       ${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}
     </div>`).join('')
@@ -230,6 +231,13 @@ function moreSensors(m) {
   const count = otherSensors(m).flatMap(s => s.names).length
   return count ? `<button class="more" data-action="sensors" aria-label="${count} more ${count > 1 ? 'sensors' : 'sensor'} on ${m.name}">+${count} more</button>` : ''
 }
+const otherUses = m => m.measures.filter(key => key !== measure(m)).map(measureName)
+// The label of a CO₂ and CH₄ product already names both.
+const moreCount = m => label(m,measure(m)) === 'CO₂ + CH₄' ? 0 : otherUses(m).length
+function moreUses(m) {
+  const count = moreCount(m)
+  return count ? `<button class="more" data-action="uses" aria-label="${count} more ${count > 1 ? 'uses' : 'use'} of ${m.name} data">+${count} more</button>` : ''
+}
 function sensors(m) {
   const others = otherSensors(m), row = (name, text) => `<div><dt>${name}</dt><dd>${text}</dd></div>`
   const available = others.filter(s => s.own).flatMap(s => s.names)
@@ -278,12 +286,12 @@ function update() {
       <div class="between"><h2>${m.name}</h2><span class="tools">${share}${button('Save ' + m.name,'save','bookmark',saved.has(m.id))}</span></div>
       <p class="agency">${agencies(m)}${m.commercial ? `<span class="price">${accessLabel(m)}</span>` : ''}</p>
       ${family(m)}
-      <div class="payload"><span>${icon('radio')}<i>Sensor</i>${m.sensor}${moreSensors(m)}</span><span class="topic"><i>Measures</i>${chip(m)}</span></div>
+      <div class="payload"><span>${icon('radio')}<i>Sensor</i>${m.sensor}${moreSensors(m)}</span><span class="topic"><i>Measures</i>${chip(m)}${moreUses(m)}</span></div>
       <div class="metrics">
         ${metric('refresh-cw',m.commercial ? 'Fleet imagery' : m.cycle === 'Track repeat' ? 'Track repeat' : 'Frequency',m.frequency)}
         ${metric('scan','Resolution',m.pixel)}
         ${metric('orbit',point ? 'Est. altitude' : 'Nominal alt.',point ? '<span id="liveHeight"></span>' : altitude(m))}
-        ${metric('clock-3',m.ended ? 'Mission length' : 'Time in orbit',age(m))}
+        ${m.commercial ? metric('clock-3','Time in orbit',age(m)) : metric('database','Data from',m.provider)}
       </div>
       <div class="dates">
         ${m.craft ? `<div>Orbit shown<b>${m.craft}</b></div>` : ''}
@@ -536,6 +544,14 @@ document.addEventListener('click',e => {
   if (action === 'pin' || action === 'closeDetail') pin(active)
   if (action === 'data') data(active)
   if (action === 'sensors') sensors(active)
+  if (action === 'uses') {
+    const list = document.createElement('span')
+    list.className = 'uses'
+    list.tabIndex = -1
+    list.textContent = otherUses(active).join(', ')
+    e.target.closest('button').replaceWith(list)
+    list.focus()
+  }
   if (action === 'save') toggle(saved,active.id)
   if (action === 'link') copy(viewLink(page,collection === 'upcoming' ? {launch:active} : {product:active}),e.target)
   if (action === 'compare') {

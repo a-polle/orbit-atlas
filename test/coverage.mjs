@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { missions, products } from '../dist/missions.js'
 import { diskAngle, distance, fullDiskLimit, scanAt, strips, sunElevation, viewZenith } from '../dist/passes.js'
 import { groundDistance, heading, travel } from '../dist/geodesic.js'
-import { diskRim, groundTrack, minutes, pastPath, pastSwath, pathHours } from '../dist/coverage.js'
+import { diskRim, groundTrack, minutes, pastPath, pastSwath, pathHours, sweeps } from '../dist/coverage.js'
+import { fleets } from '../dist/fleets.js'
 import { epoch, locate } from '../dist/orbits.js'
 import seed from '../dist/elements.json' with {type:'json'}
 
@@ -144,4 +145,13 @@ test('ground distances match GeographicLib on the WGS 84 ellipsoid', () => {
   }
   assert.equal(groundDistance({lat:5,lon:5},{lat:5,lon:5}),0)
   assert.equal(groundDistance({lat:0,lon:0},{lat:0.1,lon:179.9}),null)
+})
+
+test('only satellites with a moving swath are drawn beside the selected one', () => {
+  const drawn = missions.filter(sweeps)
+  assert.ok(drawn.length > 20)
+  assert.ok(drawn.every(m => m.swath > 0 && !m.geo && !m.monthly && !m.ended))
+  assert.ok(!fleets.some(sweeps))
+  for (const id of ['goes_19','grace_fo','envisat']) assert.ok(!drawn.some(m => m.id === id))
+  for (const id of ['noaa_21','sentinel_2c','oco_2']) assert.ok(drawn.some(m => m.id === id))
 })

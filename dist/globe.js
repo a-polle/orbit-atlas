@@ -1,7 +1,7 @@
 import { locate, trajectory, freshness, epoch, refreshOrbits } from './orbits.js'
 import { color } from './catalog.js'
 import { initEarth } from './earth-gl.js'
-import { coverageLayer, minutes, pathHours } from './coverage.js'
+import { coverageLayer, otherSwaths, minutes, pathHours } from './coverage.js'
 import { swath } from './missions.js'
 import { sunPoint, strips } from './passes.js'
 
@@ -133,7 +133,7 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   const cone = document.querySelector('#cone')
   const past = document.querySelector('#past')
   const pastTitle = `Show where the satellite flew in the past ${pathHours} hours, with times in UTC`
-  const coverage = coverageLayer(locate)
+  const coverage = coverageLayer(locate), others = otherSwaths(locate)
   const enabled = button => button.getAttribute('aria-pressed') === 'true'
   for (const button of [footprint,cone,past]) {
     button.onclick = () => {
@@ -213,6 +213,10 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
     const ctx = paths.getContext('2d')
     ctx.setTransform(dpr,0,0,dpr,0,0)
     ctx.clearRect(0,0,w,h)
+    // Past 24 h already fills the globe, so the other swaths make room for it.
+    if (orbitMode && !shown && enabled(footprint) && (past.hidden || !enabled(past))) {
+      others(ctx,frame,missions.filter(m => m !== active),now,m => color(measure(m)))
+    }
     let lines = 0
     const visible = []
     let selected, selectedPoint

@@ -110,6 +110,8 @@ kbd{font:400 .8rem Inter;border:1px solid var(--border);padding:0 5px;border-rad
 .payload i{font-style:normal;font-weight:400;color:var(--muted)}
 .more{padding:4px 0;border:0;background:none;color:var(--bright);font:inherit;font-weight:400;cursor:pointer}
 .more:hover{text-decoration:underline}
+.payload .topic:has(.uses){flex-wrap:wrap}
+.payload .uses{display:block;flex-basis:100%;font-weight:400;line-height:1.45;outline:none}
 .topic>i{display:none}
 /* On a wide screen every card has the sensor on one line and its measurement below. */
 @media(min-width:931px){

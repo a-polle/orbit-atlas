@@ -40,6 +40,7 @@ export function pastSwath(m, points, locate) {
 // Wide swaths are drawn to scale. Narrow ones get a minimum width, because
 // 10 km is less than a pixel on the globe.
 const thinnest = 6
+const middle = points => [(points[0].x + points.at(-1).x) / 2, (points[0].y + points.at(-1).y) / 2]
 function drawPastSwath(ctx, frame, m, rows, now) {
   // Very wide swaths overlap all over the globe, so each one is fainter.
   const widths = strips(m).map(([a,b]) => b - a)
@@ -49,7 +50,6 @@ function drawPastSwath(ctx, frame, m, rows, now) {
   const seen = rows.map(row => ({ time: row.time, scans: row.scans.map(scan =>
     scan.map(p => frame.screen(p.lat,p.lon)).filter(p => p.depth >= 0)
   ) }))
-  const middle = points => [(points[0].x + points.at(-1).x) / 2, (points[0].y + points.at(-1).y) / 2]
   for (let j = 1; j < seen.length; j++) {
     const before = seen[j-1], row = seen[j]
     if (row.time - before.time > 60000) continue
@@ -262,6 +262,48 @@ function drawSwath(ctx, frame, track, apex, area, rays) {
     const beam = line(scan)
     stroke(ctx,beam,'#00c99b85',4.5)
     stroke(ctx,beam,'#a2ffdf',1.8)
+  }
+}
+
+// The present swaths of the other satellites, each in the color of its marker.
+export const sweeps = m => Boolean(m.swath) && !m.geo && !m.monthly && !m.commercial && !m.ended
+export function otherSwaths(locate) {
+  const cache = new Map()
+  return (ctx, frame, missions, now, tone) => {
+    ctx.save()
+    ctx.lineCap = 'butt'
+    // Wide swaths go first, so they do not cover the narrow ones.
+    for (const m of missions.filter(sweeps).sort((a,b) => b.swath - a.swath)) {
+      let entry = cache.get(m)
+      if (!entry || Math.abs(now - entry.time) >= 1000) {
+        entry = {time:+now, track:groundTrack(m,now,locate)}
+        cache.set(m,entry)
+      }
+      const rows = entry.track.map(row => row.scans.map(scan =>
+        scan.map(p => frame.screen(p.lat,p.lon)).filter(p => p.depth >= 0)))
+      const wide = new Path2D(), thin = new Path2D()
+      for (const [i,[a,b]] of strips(m).entries()) {
+        const narrow = (b - a) / 6371 * frame.radius < thinnest
+        for (let j = 1; j < rows.length; j++) {
+          const last = rows[j-1][i], next = rows[j][i]
+          if (!last?.length || !next?.length || entry.track[j].seconds - entry.track[j-1].seconds > interval) continue
+          if (narrow) {
+            thin.moveTo(...middle(last))
+            thin.lineTo(...middle(next))
+          } else {
+            const strip = line([...last,...next.toReversed()])
+            strip.closePath()
+            wide.addPath(strip)
+          }
+        }
+      }
+      ctx.globalAlpha = 0.3
+      ctx.fillStyle = tone(m)
+      ctx.fill(wide)
+      ctx.globalAlpha = 0.5
+      stroke(ctx,thin,tone(m),thinnest)
+    }
+    ctx.restore()
   }
 }
 
