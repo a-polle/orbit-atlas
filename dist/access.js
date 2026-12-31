@@ -7,6 +7,13 @@ const at = (p, digits = 2) => p.lat.toFixed(digits) + '&lng=' + p.lon.toFixed(di
 const copernicus = p => 'https://browser.dataspace.copernicus.eu/' + (p ? '?zoom=9&lat=' + at(p) : '')
 const fireMap = p => firms + 'map/' + (p ? `#d:24hrs;@${p.lon.toFixed(2)},${p.lat.toFixed(2)},8.0z` : '')
 
+// NASA Worldview opens at the pin with yesterday's map, because today's is not complete.
+const worldview = craft => p => {
+  const query = new URLSearchParams({ l: `VIIRS_${craft}_AOD_Deep_Blue_Land_Ocean,Coastlines_15m,VIIRS_${craft}_CorrectedReflectance_TrueColor`, t: new Date(Date.now() - 864e5).toISOString().slice(0, 10) })
+  if (p) query.set('v', [p.lon - 15, p.lat - 8, p.lon + 15, p.lat + 8].map(v => v.toFixed(2)))
+  return 'https://worldview.earthdata.nasa.gov/?' + decodeURIComponent(query)
+}
+
 const python = ['Python']
 const gis = ['Map software', ...python]
 const table = ['Spreadsheet', ...gis]
@@ -39,6 +46,12 @@ const records = {
     format: 'HDF5', opens: python, account: 'Free', hours: 24, arrives: 'About 5 hours after midnight UTC', size: '50 MB per tile', since: 'July 2026',
     files: [['Search Earthdata', search('VJ246A1_NRT')]], newest: ['nasa', 'VJ246A1_NRT']
   },
+  'noaa_21:AERDB_L2_VIIRS_NOAA21_NRT': {
+    kind: 'Map', gives: 'Each pixel shows the aerosol optical depth over land or sea and the likely type, such as dust or smoke.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2 hours', size: '8 MB', since: 'Past two weeks. Older files are in AERDB_L2_VIIRS_NOAA21.',
+    files: [['Search Earthdata', search('AERDB_L2_VIIRS_NOAA21')]], map: worldview('NOAA21'),
+    newest: ['nasa', 'AERDB_L2_VIIRS_NOAA21_NRT']
+  },
   sentinel_5p: {
     kind: 'Map', gives: 'Each pixel shows the average methane concentration in the column of air above it, along with a quality score.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: '1 hour for early data, 2 days for final data', size: '4–6 MB early, 60 MB final', since: 'November 2018',
@@ -48,6 +61,11 @@ const records = {
     kind: 'Map', gives: 'Each pixel shows how much nitrogen dioxide is in the lower atmosphere above it, along with a quality score.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour', size: '70 MB', since: 'June 2018',
     files: [['Search Earthdata', search('S5P_L2__NO2____HiR_NRT')]], map: copernicus, newest: ['nasa', 'S5P_L2__NO2____HiR_NRT']
+  },
+  'sentinel_5p:L2__AER_AI': {
+    kind: 'Map', gives: 'Each pixel shows the ultraviolet aerosol index. Clearly positive values point to smoke, dust or ash.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 1, arrives: 'About 1 hour', size: '24 MB', since: 'April 2018',
+    files: [['Search Earthdata', search('S5P_L2__AER_AI_HiR')]], map: copernicus, newest: ['nasa', 'S5P_L2__AER_AI_HiR_NRT']
   },
   oco_2: {
     kind: 'Points', gives: 'Each daily file contains corrected, quality-checked carbon dioxide measurements along the satellite’s tracks worldwide.',
@@ -139,6 +157,11 @@ const records = {
     kind: 'Map', gives: 'Chlorophyll estimates and other measurements of ocean biology derived from water color.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: '2 hours for early data, 3 weeks for final data', size: '10 MB', since: 'March 2024',
     files: [['Search Earthdata', search('PACE_OCI_L2_BGC')]], newest: ['nasa', 'PACE_OCI_L2_BGC_NRT']
+  },
+  'pace:PACE_OCI_L2_AER_UAA': {
+    kind: 'Map', gives: 'Each pixel shows the aerosol optical depth, the height of the layer and how strongly the particles absorb light.',
+    format: 'NetCDF', opens: python, account: 'Free', hours: 24, arrives: 'About 12 hours for early data', size: '1 MB', since: 'March 2024',
+    files: [['Search Earthdata', search('PACE_OCI_L2_AER_UAA')]], newest: ['nasa', 'PACE_OCI_L2_AER_UAA_NRT']
   },
   himawari_9: {
     kind: 'Image', gives: 'Infrared images of Asia, Australia and the western Pacific every 10 minutes.',
@@ -256,6 +279,9 @@ export const access = {
   tanager_2: like('tanager_1', { since:'October 2026' }),
   noaa_20: like('noaa_21', { files: recent('noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global') }),
   'noaa_20:VJ146A1_NRT': like('noaa_21:VJ246A1_NRT', { since: 'Past week. Older nights are in VJ146A1.', files: [['Search Earthdata', search('VJ146A1_NRT')]], newest: ['nasa', 'VJ146A1_NRT'] }),
+  // NASA delivers this product in two versions at the moment.
+  'noaa_20:AERDB_L2_VIIRS_NOAA20_NRT': like('noaa_21:AERDB_L2_VIIRS_NOAA21_NRT', { since: 'Past two weeks. Older files are in AERDB_L2_VIIRS_NOAA20.', files: [['Search Earthdata', search('AERDB_L2_VIIRS_NOAA20')]],
+    map: worldview('NOAA20'), newest: ['nasa', 'AERDB_L2_VIIRS_NOAA20_NRT', undefined, false, '2.1'] }),
   terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', since: 'November 2000 to December 2026' }),
   sentinel_2a: like('sentinel_2c', { since: 'July 2015', newest: ['sentinel2', 'sentinel-2a'] }),
   sentinel_2b: like('sentinel_2c', { since: 'July 2017', newest: ['sentinel2', 'sentinel-2b'] }),
@@ -329,11 +355,11 @@ function around(p) {
 
 // Each source returns up to three files that cover the place, newest first.
 const sources = {
-  async nasa(p, name, wanted = /\.(nc4?|h5|hdf5?)$/i, narrow = false) {
-    const query = new URLSearchParams({ short_name: name, ...(narrow ? { bounding_box: around(p) } : { point: p.lon + ',' + p.lat }), sort_key: '-start_date', page_size: 3 })
+  async nasa(p, name, wanted = /\.(nc4?|h5|hdf5?)$/i, narrow = false, version) {
+    const query = new URLSearchParams({ short_name: name, ...(version && { version }), ...(narrow ? { bounding_box: around(p) } : { point: p.lon + ',' + p.lat }), sort_key: '-start_date', page_size: 3 })
     const { feed } = await json('https://cmr.earthdata.nasa.gov/search/granules.json?' + query)
     return feed.entry.map(g => {
-      const links = (g.links || []).filter(l => !l.inherited && (archiveUrl(l.href, 'nasa.gov') || archiveUrl(l.href, 'asf.alaska.edu')))
+      const links = (g.links || []).filter(l => !l.inherited && ['nasa.gov', 'asf.alaska.edu', 'ssec.wisc.edu'].some(host => archiveUrl(l.href, host)))
       const previews = links.filter(l => /browse#$/.test(l.rel) && /\.(png|jpe?g)(\?|$)/.test(l.href) && !/protected/.test(l.href))
       return {
         time: g.time_start, size: g.granule_size && megabytes(Number(g.granule_size)),

@@ -643,12 +643,17 @@ const variants = {
     source:nier+'cntnts/60/outputs/aerosol.do',
     note:'Aerosol optical depth tells you how much light airborne particles block. Follow dust or smoke across the region. The amount near the ground depends on the height of the layer.'
   },
-  noaa_21: {
+  noaa_21: [{
     measures:['lights'], tech:'Low-light', product:'VJ246A1_NRT', frequency:'Nightly', interval:24,
     pixel:'≈ 460 m', km:0.464, nightOnly:true, cycle:'Night pass', coverage:'Global land',
     data:earthdata+'VJ246A1_NRT', provider:'NASA Earthdata', source:laads+'VJ246A1_NRT',
     note:'Night lights can reveal power outages and changes in cities. Clouds, moonlight and snow also affect brightness. Grid points are 15 arcseconds apart, about 460 m at the equator.'
-  },
+  }, {
+    measures:['aerosol'], tech:'Optical', product:'AERDB_L2_VIIRS_NOAA21_NRT', frequency:'Daily', interval:24,
+    pixel:'6 km', km:6, sunlit:true, cycle:'Daylight swath', coverage:'Global',
+    data:earthdata+'AERDB_L2_VIIRS_NOAA21_NRT', provider:'NASA Earthdata', source:laads+'AERDB_L2_VIIRS_NOAA21',
+    note:'Follow smoke, dust and haze around the world from day to day. Aerosol optical depth tells you how much light the particles block between the ground and space. Clouds leave gaps. The 6 km pixels are directly below the satellite and grow toward the edge of the swath.'
+  }],
   nisar: {
     measures:['deformation'], product:'NISAR_L2_GUNW_V1', pixel:'80 m', km:0.08,
     source:'https://nisar-docs.asf.alaska.edu/gunw/',
@@ -683,9 +688,17 @@ const variants = {
     data:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html', source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html',
     note:'The map shows how wet the soil is near the surface. The method does not work near coasts, large lakes and dense forest.'
   },
-  sentinel_5p: {
+  sentinel_5p: [{
     measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, source:wiki+'s5p-products',
     note:'TROPOMI measures nitrogen dioxide through the lower atmosphere. Estimating street-level concentrations requires a separate model.'
+  }, {
+    measures:['aerosol'], product:'L2__AER_AI', pixel:'3.5 × 5.5 km', km:5.5, source:wiki+'s5p-products',
+    note:'The aerosol index shows where smoke, desert dust or volcanic ash absorbs ultraviolet light, even above clouds. It is not an amount. A high layer gives a stronger signal than the same smoke near the ground.'
+  }],
+  pace: {
+    measures:['aerosol'], product:'PACE_OCI_L2_AER_UAA', pixel:'8.4 km', km:8.4, coverage:'Global',
+    data:earthdata+'PACE_OCI_L2_AER_UAA', source:'https://oceandata.sci.gsfc.nasa.gov/files/atbd/atbd-obdaac-aerosol-UAA.pdf#page=20',
+    note:'See how much light particles in the air block, how large they are and how strongly they absorb. This helps to tell smoke from dust. Values within a day use early weather data and can change in the final files.'
   },
   landsat_9: {
     measures:['heat'], sensor:'TIRS-2', instrument:'Thermal Infrared Sensor 2', tech:'Thermal',
@@ -700,7 +713,11 @@ for (const id of ['sentinel_1a','sentinel_1b','sentinel_1c','sentinel_1d']) vari
   measures:['deformation'], product:'IW SLC', pixel:'5 × 20 m', km:0.02,
   note:'Two images of the same place, taken on different days, show how far the ground moved, for example after an earthquake or above a mine. Both must come from the same track. The resolution applies before any averaging.'
 }
-variants.noaa_20 = { ...variants.noaa_21, product:'VJ146A1_NRT', data:earthdata+'VJ146A1_NRT', source:laads+'VJ146A1_NRT' }
+const [lights, haze] = variants.noaa_21
+variants.noaa_20 = [
+  { ...lights, product:'VJ146A1_NRT', data:earthdata+'VJ146A1_NRT', source:laads+'VJ146A1_NRT' },
+  { ...haze, product:'AERDB_L2_VIIRS_NOAA20_NRT', data:earthdata+'AERDB_L2_VIIRS_NOAA20_NRT', source:laads+'AERDB_L2_VIIRS_NOAA20' }
+]
 variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
 
 // One satellite can offer different products with independent footprints.
