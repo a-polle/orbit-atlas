@@ -63,6 +63,21 @@ test('retired satellites are searched in their last months, narrow tracks by are
   }
 })
 
+test('aerosol files come from the university archive, in one version for NOAA-20', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31T09:00:00Z') })
+  const file = 'https://sips-data.ssec.wisc.edu/nrt/1/AERDB_L2_VIIRS_NOAA20.A2026364.1236.021.nrt.nc'
+  const entry = href => ({ links: [{ href, rel: 'http://esipfed.org/ns/fedsearch/1.1/data#' }] })
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ feed: { entry: [entry(file), entry(file.replace('wisc.edu','wisc.edu.example.org'))] } }))
+  const sent = () => new URL(request.mock.calls.at(-1).arguments[0]).searchParams
+  const place = { lat: 53.08, lon: 8.8 }
+  assert.deepEqual((await newest(access['noaa_20:AERDB_L2_VIIRS_NOAA20_NRT'], place)).map(f => f.link), [file])
+  assert.equal(sent().get('version'), '2.1')
+  await newest(access['noaa_21:AERDB_L2_VIIRS_NOAA21_NRT'], place)
+  assert.equal(sent().get('version'), null)
+  assert.equal(access['noaa_20:AERDB_L2_VIIRS_NOAA20_NRT'].map({ lat: -1, lon: 36.8 }),
+    'https://worldview.earthdata.nasa.gov/?l=VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean,Coastlines_15m,VIIRS_NOAA20_CorrectedReflectance_TrueColor&t=2026-12-30&v=21.80,-9.00,51.80,7.00')
+})
+
 test('the temperature layer is chosen from a file with several layers', async t => {
   const base = 'https://data.lpdaac.earthdatacloud.nasa.gov/ECOv003_L2T_LSTE_32UMV_01'
   const data = 'http://esipfed.org/ns/fedsearch/1.1/data#'

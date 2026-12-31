@@ -18,7 +18,7 @@ export const measures = {
   methane: ['gas', 'Methane', 'CH₄', 'greenhouse gas gases emissions ch4'],
   carbon: ['gas', 'Carbon dioxide', 'CO₂', 'greenhouse gas gases emissions co2'],
   air: ['air', 'Air quality', 'NO₂', 'nitrogen dioxide no2 pollution industry traffic'],
-  aerosol: ['air', 'Smoke and dust', 'Smoke and dust', 'aerosol aerosols haze ash plume height profile'],
+  aerosol: ['air', 'Aerosols', 'Aerosols', 'aerosol smoke dust haze ash plume particles height profile aod aot'],
   fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly fire radiative power frp'],
   burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
   crops: ['land', 'Agriculture', 'Crops', 'vegetation crop health farming agriculture ndvi'],

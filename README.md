@@ -35,7 +35,7 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 
 ## Reading the results
 
-**Open data** covers 34 active and 11 retired missions with 65 data products as of 31 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Eight of them still circle Earth, so the globe shows where they are.
+**Open data** covers 34 active and 11 retired missions with 69 data products as of 31 December 2026. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and mission lifetimes come from [WMO OSCAR](https://space.oscar.wmo.int/satellites). For active missions, the year shown is the earliest expected end date. Sentinel-2A is the exception, with the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027). For archived missions, the duration runs from launch to the last day with data in the archive. Retired satellites are listed under **Legacy missions**. Eight of them still circle Earth, so the globe shows where they are.
 
 A satellite can repeat its orbit without observing every location along the way. For example, Sentinel-1C only collects radar images in scheduled areas. Resolution and frequency filters use the larger pixel dimension and the longer interval when a range is given. Delivery times come from provider estimates or the median delay for recent files sampled on 30 December 2026.
 
@@ -67,7 +67,9 @@ Passes are calculated in the browser. Clear the saved place with the × beside i
 
 For [Sentinel-1](https://sentiwiki.copernicus.eu/web/s1-products), choose **Floods** for ground range images (IW GRDH) or **Ground motion** for files that retain the phase of the radar signal (IW SLC). The latter let you compare two passes along the same track.
 
-For Sentinel-5P, the methane and nitrogen dioxide links come from the NASA catalog entries `S5P_L2__CH4____HiR_NRT` and `S5P_L2__NO2____HiR_NRT`. Sign in to Earthdata to download the files.
+For Sentinel-5P, the methane, nitrogen dioxide and aerosol links come from the NASA catalog entries `S5P_L2__CH4____HiR_NRT`, `S5P_L2__NO2____HiR_NRT` and `S5P_L2__AER_AI_HiR_NRT`. Sign in to Earthdata to download the files.
+
+**Aerosols** means smoke, dust, haze and volcanic ash. The [VIIRS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/AERDB_L2_VIIRS_NOAA21) products of NOAA-20 and NOAA-21 and the [PACE](https://oceandata.sci.gsfc.nasa.gov/files/atbd/atbd-obdaac-aerosol-UAA.pdf) product give the aerosol optical depth, at 6 km and 8.4 km directly below the satellite. Sentinel-5P gives an index that shows absorbing particles but not their amount. All three need daylight. The delivery times are medians for files of 26–29 December 2026. On NOAA-20, **Find files** asks for version 2.1, because NASA also delivers version 2.0 of the same product.
 
 ## Where things are
 
