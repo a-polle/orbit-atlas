@@ -155,3 +155,14 @@ test('only satellites with a moving swath are drawn beside the selected one', ()
   for (const id of ['goes_19','grace_fo','envisat']) assert.ok(!drawn.some(m => m.id === id))
   for (const id of ['noaa_21','sentinel_2c','oco_2']) assert.ok(drawn.some(m => m.id === id))
 })
+
+test('other swaths appear only where the light suits the sensor', () => {
+  const count = (id,lit) => {
+    let n = 0
+    for (let k = 0; k < 20; k++) for (const row of groundTrack(find(id),new Date(+when + k * 300000),locate,lit)) n += row.scans.flat().length
+    return n
+  }
+  const share = id => count(id,true) / count(id,false)
+  assert.ok(share('sentinel_2c') > 0.2 && share('sentinel_2c') < 0.8, 'daylight only: ' + share('sentinel_2c'))
+  assert.equal(share('sentinel_1c'),1)
+})

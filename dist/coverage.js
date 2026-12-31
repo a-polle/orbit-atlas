@@ -3,13 +3,14 @@ import { diskAngle, distance, fullDiskLimit, scanAt, strips, viewZenith } from '
 // Each row is a cross-track scan at a different time on the rotating Earth.
 export const minutes = 3
 const interval = 30
-export function groundTrack(m, now, locate) {
+// With lit on, it leaves out the parts where the light is wrong for the sensor.
+export function groundTrack(m, now, locate, lit = false) {
   const rows = []
   for (let seconds = -60 * minutes; seconds <= 60 * minutes; seconds += interval) {
     const t = +now + seconds * 1000
     const here = locate(m, new Date(t)), next = locate(m, new Date(t + 1000))
     if (!here || !next) continue
-    const scans = scanAt(m,here,next)
+    const scans = scanAt(m,here,next,lit ? {date:new Date(t)} : {})
     if (scans.length) rows.push({seconds, scans})
   }
   return rows
@@ -276,7 +277,7 @@ export function otherSwaths(locate) {
     for (const m of missions.filter(sweeps).sort((a,b) => b.swath - a.swath)) {
       let entry = cache.get(m)
       if (!entry || Math.abs(now - entry.time) >= 1000) {
-        entry = {time:+now, track:groundTrack(m,now,locate)}
+        entry = {time:+now, track:groundTrack(m,now,locate,true)}
         cache.set(m,entry)
       }
       const rows = entry.track.map(row => row.scans.map(scan =>
