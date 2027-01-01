@@ -34,6 +34,62 @@ const tanager = {
   note:'Look for individual methane or carbon dioxide plumes from landfills, mines and industrial sites. A plume shows where gas was detected on that pass. Wind, cloud cover and the brightness of the ground affect what is visible.'
 }
 
+const goes = {
+  norad: 60133, measures: ['fire'], tech: 'Thermal', swath: null, sunlit: false,
+  id: 'goes_19', family: 'GOES-18/19', name: 'GOES-19', alias: 'GOES East GOES-U',
+  agencies: {
+    NOAA: 'https://www.nesdis.noaa.gov/news/noaas-goes-19-now-operational-goes-east-providing-critical-new-data-forecasters',
+    NASA: nasa('goes')
+  },
+  sensor: 'ABI', instrument: 'Advanced Baseline Imager', image: 'goes19.webp',
+  artSource: 'https://www.nesdis.noaa.gov/s3/styles/600x400/s3/2026-09/GOES-U-spacecraft-rendering-with-night-sky.png.webp',
+  credit: 'NOAA / NESDIS', launch: '2024-06-25', through: 2043, altitude: 35786,
+  pixel: '2 km', km: 2, interval: 1 / 6, frequency: '10 min', cycle: 'full view of Earth',
+  coverage: 'Americas', geo: true,
+  product: 'ABI-L2-FDCF', provider: 'NOAA Open Data',
+  note: 'GOES-East keeps the Americas in view as fires develop. Each pixel spans about 2 km directly below the satellite and covers more ground near the edge of the image.',
+  data: 'https://noaa-goes19.s3.amazonaws.com/index.html#ABI-L2-FDCF/',
+  source: 'https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2024/06/25/377718041/Geostationary%2BActive%2BFire%2BDetection%2BData%2Bin%2BFIRMS',
+  reference: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/advanced-baseline-imager-abi'
+}
+
+const gosat = {
+  norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, spots: true, pointing:35, sunlit: true,
+  swathNote: 'The sensor can point 35° to either side, about 440 km from its track. It measures single spots 9.7 km across, and the target plan decides whether your place is one of them.',
+  id: 'gosat_2', family: 'GOSAT and GOSAT-2', name: 'GOSAT-2', alias: 'Ibuki 2',
+  agencies: {
+    JAXA: 'https://global.jaxa.jp/projects/sat/gosat2/',
+    MOE: 'https://www.env.go.jp/en/earth/cc/gosat.html',
+    NIES: 'https://www.gosat-2.nies.go.jp/about/observation/'
+  },
+  sensor: 'TANSO-FTS-2', instrument: 'Thermal and Near Infrared Sensor for Carbon Observation, Fourier Transform Spectrometer 2',
+  image: 'gosat2.jpg', credit: 'JAXA', launch: '2018-10-29', through: 2027,
+  artSource: 'https://global.jaxa.jp/projects/sat/gosat2/',
+  altitude: 613, pixel: '9.7 km', km: 9.7, interval: 144, frequency: '6 days',
+  cycle: 'until the track repeats', coverage: 'Global samples',
+  product: 'FTS-2 SWIR Level 2 SWFP', provider: 'NIES GOSAT-2',
+  note: 'GOSAT-2 measures methane and carbon dioxide at the same spots. Cloud cover and target selection affect how often each spot appears in the data.',
+  data: 'https://prdct.gosat-2.nies.go.jp/',
+  reference: 'https://www.gosat-2.nies.go.jp/about/observation/',
+  swathSource: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/',
+  source: 'https://www.gosat-2.nies.go.jp/about/data_products/'
+}
+
+// Winds come from two strips, one on each side of the track.
+const metop = {
+  id:'metop_c', family:'Metop-B/C', norad:43689, name:'Metop-C', alias:'MetOp-C Metop',
+  agencies:{ EUMETSAT:'https://www.eumetsat.int/our-satellites/metop-series', ESA:'https://www.esa.int/about-us/directorates/earth-observation-programmes/meteorological-missions' },
+  image:'metop.webp', credit:'EUMETSAT', artSource:'https://www.eumetsat.int/our-satellites/metop-series', launch:'2018-11-07', through:2033, altitude:827,
+  sensor:'ASCAT', instrument:'Advanced Scatterometer', tech:'Radar', measures:['wind','storm'],
+  swath:1800, strips:[[-900,-350],[350,900]], sunlit:false, pixel:'25 km', km:25,
+  interval:36, frequency:'1.5 days', cycle:'to cover the globe', joint:24, together:'daily in most places with Metop-B', coverage:'Global waters',
+  product:'ASCATC-L2-Coastal', provider:'NASA Earthdata', data:earthdata+'ASCATC-L2-Coastal',
+  source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
+  swathSource:'https://space.oscar.wmo.int/instruments/view/ascat',
+  swathNote:'The radar sees a strip of about 550 km on each side. Between them, about 700 km below the satellite stay empty.',
+  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Rain disturbs it little. Values are less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.'
+}
+
 const gems = {
   id:'geo_kompsat_2b', norad:45246, name:'GEO-KOMPSAT-2B', alias:'GK-2B GK2B Cheollian 2B air pollution',
   agencies:{ NIER:nier+'cntnts/73/satellite/introduction.do' },
@@ -111,45 +167,26 @@ const all = [
     source: 'https://docserver.gesdisc.eosdis.nasa.gov/public/project/OCO/OCO2_DUG.V7.pdf#page=12',
     reference: 'https://ocov2.jpl.nasa.gov/mission/quick-facts/'
   },
-  {
-    norad: 60133, measures: ['fire'], tech: 'Thermal', swath: null, sunlit: false,
-    id: 'goes_19', name: 'GOES-19', alias: 'GOES East GOES-U',
-    agencies: {
-      NOAA: 'https://www.nesdis.noaa.gov/news/noaas-goes-19-now-operational-goes-east-providing-critical-new-data-forecasters',
-      NASA: nasa('goes')
-    },
-    sensor: 'ABI', instrument: 'Advanced Baseline Imager', image: 'goes19.webp',
-    artSource: 'https://www.nesdis.noaa.gov/s3/styles/600x400/s3/2026-09/GOES-U-spacecraft-rendering-with-night-sky.png.webp',
-    credit: 'NOAA / NESDIS', launch: '2024-06-25', through: 2043, altitude: 35786,
-    pixel: '2 km', km: 2, interval: 1 / 6, frequency: '10 min', cycle: 'full view of Earth',
-    coverage: 'Americas', geo: true,
-    product: 'ABI-L2-FDCF', provider: 'NOAA Open Data',
-    note: 'GOES-East keeps the Americas in view as fires develop. Each pixel spans about 2 km directly below the satellite and covers more ground near the edge of the image.',
-    data: 'https://noaa-goes19.s3.amazonaws.com/index.html#ABI-L2-FDCF/',
-    source: 'https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2024/06/25/377718041/Geostationary%2BActive%2BFire%2BDetection%2BData%2Bin%2BFIRMS',
-    reference: 'https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/advanced-baseline-imager-abi'
-  },
-  {
-    norad: 43672, measures: ['carbon','methane'], tech: 'Spectrometer', swath: 9.7, spots: true, pointing:35, sunlit: true,
-    swathNote: 'The sensor can point 35° to either side, about 440 km from its track. It measures single spots 9.7 km across, and the target plan decides whether your place is one of them.',
-    id: 'gosat_2', name: 'GOSAT-2', alias: 'Ibuki 2',
-    agencies: {
-      JAXA: 'https://global.jaxa.jp/projects/sat/gosat2/',
-      MOE: 'https://www.env.go.jp/en/earth/cc/gosat.html',
-      NIES: 'https://www.gosat-2.nies.go.jp/about/observation/'
-    },
-    sensor: 'TANSO-FTS-2', instrument: 'Thermal and Near Infrared Sensor for Carbon Observation, Fourier Transform Spectrometer 2',
-    image: 'gosat2.jpg', credit: 'JAXA', launch: '2018-10-29', through: 2027,
-    artSource: 'https://global.jaxa.jp/projects/sat/gosat2/',
-    altitude: 613, pixel: '9.7 km', km: 9.7, interval: 144, frequency: '6 days',
-    cycle: 'until the track repeats', coverage: 'Global samples',
-    product: 'FTS-2 SWIR Level 2 SWFP', provider: 'NIES GOSAT-2',
-    note: 'GOSAT-2 measures methane and carbon dioxide at the same spots. Cloud cover and target selection affect how often each spot appears in the data.',
-    data: 'https://prdct.gosat-2.nies.go.jp/',
-    reference: 'https://www.gosat-2.nies.go.jp/about/observation/',
-    swathSource: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/',
-    source: 'https://www.gosat-2.nies.go.jp/about/data_products/'
-  },
+  goes,
+  sister(goes, {
+    id:'goes_18', norad:51850, name:'GOES-18', alias:'GOES West GOES-T Hawaii Alaska', launch:'2022-03-01', through:2041, pictured:'GOES-19',
+    agencies:{ NOAA:'https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites', NASA:nasa('goes') },
+    coverage:'Pacific and Americas', data:'https://noaa-goes18.s3.amazonaws.com/index.html#ABI-L2-FDCF/',
+    note:'GOES-West watches the Pacific, from New Zealand to Hawaii and Alaska, and the west of the Americas. Each pixel spans about 2 km directly below the satellite and covers more ground near the edge of the image.'
+  }),
+  gosat,
+  sister(gosat, {
+    id:'gosat', norad:33492, name:'GOSAT', alias:'Ibuki GOSAT-1', measures:['carbon'], launch:'2009-01-23', through:2027, altitude:666,
+    agencies:{ JAXA:'https://global.jaxa.jp/projects/sat/gosat/', MOE:'https://www.env.go.jp/en/earth/cc/gosat.html', NIES:'https://www.gosat.nies.go.jp/en/' },
+    image:'gosat.webp', artSource:'https://global.jaxa.jp/projects/sat/gosat/',
+    sensor:'TANSO-FTS', instrument:'Thermal and Near Infrared Sensor for Carbon Observation, Fourier Transform Spectrometer',
+    pixel:'10.5 km', km:10.5, swath:10.5, interval:72, frequency:'3 days',
+    swathNote:'The sensor can point 35° to either side of its track. It measures single spots 10.5 km across, often several hundred kilometers apart.',
+    product:'ACOS_L2_Lite_FP', provider:'NASA Earthdata', data:earthdata+'ACOS_L2_Lite_FP',
+    source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/ACOS_GOSAT/ACOS_B11_L2_Lite_Data_Users_Guide_20260414.pdf',
+    reference:'https://www.gosat.nies.go.jp/en/', swathSource:'https://space.oscar.wmo.int/instruments/view/tanso_fts',
+    note:'GOSAT has measured carbon dioxide since April 2009, longer than any other satellite still at work. This product uses the same method as OCO-2, so the two records can be combined. NASA adds new files every two to three months.'
+  }),
   {
     norad: 27424, measures: ['fire'], tech: 'Thermal', swath: 2330, sunlit: false,
     swathSource: 'https://terra.nasa.gov/data/modis-data',
@@ -178,11 +215,30 @@ const all = [
     reference:'https://carbonmapper.org/articles/Tanager-2_Data_Added'
   },
   gems,
+  metop,
+  sister(metop, {
+    id:'metop_b', norad:38771, name:'Metop-B', alias:'MetOp-B Metop', launch:'2012-09-17', through:2030, altitude:830,
+    product:'ASCATB-L2-Coastal', data:earthdata+'ASCATB-L2-Coastal', together:'daily in most places with Metop-C',
+    note:'Metop-B carries the same wind radar as Metop-C. Its files start in October 2012, seven years earlier. Together with the radars on ERS, QuikSCAT and Metop-A, the record of ocean winds goes back to 1991.'
+  }),
+  {
+    id:'aura', norad:28376, name:'Aura', alias:'EOS Chem ozone hole',
+    agencies:{ NASA:nasa('aura') },
+    image:'aura.webp', credit:'NASA', artSource:'https://images.nasa.gov/details/PIA18178', launch:'2004-07-15', through:2028, altitude:705,
+    sensor:'OMI', instrument:'Ozone Monitoring Instrument, from the Netherlands and Finland', tech:'Spectrometer',
+    measures:['ozone'], swath:2600, sunlit:true, pixel:'13 × 24 km', km:24,
+    interval:24, frequency:'Daily', cycle:'in daylight', coverage:'Global',
+    product:'OMTO3', provider:'NASA Earthdata', data:earthdata+'OMTO3',
+    source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/OMI/OMTO3_ReleaseDetails_V004.pdf', reference:nasa('aura'),
+    swathSource:'https://space.oscar.wmo.int/instruments/view/omi',
+    note:'OMI has mapped the ozone layer with the same instrument since October 2004. Something outside the instrument has blocked part of its view since 2007, mostly on the right side of the swath. Leave out the values that are flagged as row anomaly.'
+  },
   ...legacyMissions(viirs, ...['sentinel_1c','landsat_9'].map(id => recent.find(m => m.id === id)))
 ]
-// The list starts with the satellites that most people look for.
-const first = ['sentinel_2c','landsat_9','sentinel_1c','noaa_21','sentinel_5p','sentinel_6b','sentinel_3b','goes_19']
-export const missions = [...first.map(id => all.find(m => m.id === id)),...all.filter(m => !first.includes(m.id))]
+
+// The most used satellites open the list, the others keep the order above.
+const first = ['sentinel_2c','landsat_9','sentinel_1c','noaa_21','sentinel_5p','sentinel_6b','sentinel_3b','goes_19','metop_c']
+export const missions = [...first.map(id => all.find(m => m.id === id)), ...all.filter(m => !first.includes(m.id))]
 
 // "2024-05" has no day, so none is shown.
 export function date(value) {
@@ -343,6 +399,20 @@ function moreMissions() {
       note:'Thermal infrared images show cloud tops and the movement of typhoons over the western Pacific, day and night. The 2 km spacing applies directly below the satellite.'
     }
   ]
+  const sentinel6 = {
+    id:'sentinel_6b', family:'Sentinel-6A/B', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves TOPEX Poseidon',
+    agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
+    image:'s6.webp', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
+    artSource: 'https://images.nasa.gov/details/PIA24105',
+    sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
+    measures:['sea'], swath:20, nadir:true, sunlit:false,
+    swathNote:'The altimeter measures only below its track. Passes lists it when the track comes within 10 km.',
+    pixel:'300 m', km:0.3, interval:238, frequency:'10 days', cycle:'until the track repeats', coverage:'66° S to 66° N',
+    product:'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G', provider:'NASA Earthdata', data:earthdata+'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G',
+    source:'https://user.eumetsat.int/data/satellites/sentinel-6/resources',
+    reference:'https://www.eoportal.org/satellite-missions/copernicus-sentinel-6-michael-freilich',
+    note:'Sentinel-6B continues a sea level record that began with TOPEX/Poseidon in 1992. The weekly maps join the measurements of all satellites in that record. The 300 m resolution applies along the track.'
+  }
   return [
     sentinel2,
     sister(sentinel2, {
@@ -404,20 +474,14 @@ function moreMissions() {
       id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A', launch:'2016-02-16', through:2027, together:'< 2 days with 3B',
       note:'Sentinel-3A and Sentinel-3B carry the same camera. Together they cover the equator in less than two days, even excluding views affected by sun glare. Clouds can block the view.'
     }),
-    {
-      id:'sentinel_6b', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves TOPEX Poseidon',
-      agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
-      image:'s6.webp', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
-      artSource: 'https://images.nasa.gov/details/PIA24105',
-      sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
-      measures:['sea'], swath:20, nadir:true, sunlit:false,
-      swathNote:'The altimeter measures only below its track. Passes lists it when the track comes within 10 km.',
-      pixel:'300 m', km:0.3, interval:238, frequency:'10 days', cycle:'until the track repeats', coverage:'66° S to 66° N',
-      product:'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G', provider:'NASA Earthdata', data:earthdata+'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G',
-      source:'https://user.eumetsat.int/data/satellites/sentinel-6/resources',
-      reference:'https://www.eoportal.org/satellite-missions/copernicus-sentinel-6-michael-freilich',
-      note:'Sentinel-6B continues a sea level record that began with TOPEX/Poseidon in 1992. The weekly maps join the measurements of all satellites in that record. The 300 m resolution applies along the track.'
-    },
+    sentinel6,
+    sister(sentinel6, {
+      id:'sentinel_6a', norad:46984, name:'Sentinel-6A', alias:'S6A Sentinel-6 Michael Freilich Jason-CS altimeter altimetry sea surface height waves',
+      agencies:{ EUMETSAT:'https://www.eumetsat.int/sentinel-6', NASA:nasa('sentinel-6-michael-freilich') },
+      pictured:undefined, launch:'2020-11-21', through:2028,
+      product:'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01', data:earthdata+'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01',
+      note:'Sentinel-6A added its measurements to the sea level record in December 2020. In January 2027 Sentinel-6B takes over from it, and 6A moves to a track between those of 6B. The 300 m resolution applies along the track.'
+    }),
     ...others,
     {
       id:'earthcare', norad:59908, name:'EarthCARE', alias:'Earth Cloud Aerosol and Radiation Explorer Hakuryu lidar profile',

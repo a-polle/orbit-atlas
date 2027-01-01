@@ -45,14 +45,14 @@ test('every product has years, a level and names that a reader can cite', () => 
 test('data filters find open and fast products', () => {
   const names = filters => select(filters).list.map(m => m.name).sort()
   assert.deepEqual(names({ account: 'None', opens: 'Map software' }), ['Aqua', 'Landsat 7', 'Landsat 9', 'NOAA-21', 'Sentinel-2C', 'Tanager-1'])
-  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Sentinel-5P'])
+  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Metop-C', 'Sentinel-3B', 'Sentinel-5P'])
   assert.deepEqual(names({ opens: 'Spreadsheet' }), ['Aqua', 'Meteosat-12', 'NOAA-21', 'Suomi NPP', 'Tanager-1', 'Terra'])
   assert.deepEqual(names({ account: 'None', measures: ['methane'] }), ['Tanager-1'])
   for (const [key, , choices] of dataFields(productKey)) for (const [value] of choices) assert.ok(names({ [key]: String(value) }).length, key + ' ' + value)
 })
 
 test('each sister satellite searches its own files', async t => {
-  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [], value: [] }))
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [], value: [], feed: { entry: [] } }))
   const sent = () => new URL(request.mock.calls.at(-1).arguments[0]).searchParams
   for (const [key, name] of [['sentinel_2a','sentinel-2a'],['sentinel_2c','sentinel-2c'],['landsat_8','landsat-8'],['landsat_9','landsat-9']]) {
     await findFiles(access[key], sapporo)
@@ -64,6 +64,12 @@ test('each sister satellite searches its own files', async t => {
   assert.match(sent().get('$filter'), /startswith\(Name,'S1D_'\) and contains\(Name,'_GRD'\) and contains\(Name,'_COG'\)/)
   await findFiles(access['sentinel_1d:IW SLC'], sapporo)
   assert.match(sent().get('$filter'), /S1D_IW_SLC'\) and ContentDate/)
+  // An altimeter measures a line, so its search needs a box, and the later files.
+  await findFiles(access['sentinel_3a:SR_2_WAT'], sapporo)
+  assert.match(sent().get('$filter'), /S3A_SR_2_WAT'\) and not contains\(Name,'_NR_'\).*POLYGON\(\(140\.73 42\.61,/)
+  // One file holds the whole globe, so no place is sent.
+  await findFiles(access['aura:ML2O3'], sapporo)
+  assert.ok(!sent().has('point') && !sent().has('bounding_box'))
   await findFiles(access.earthcare, sapporo)
   assert.equal(sent().get('productType'), 'ATL_EBD_2A')
   await findFiles(access.biomass, sapporo)

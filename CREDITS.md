@@ -43,6 +43,9 @@ The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license)
 | mtg.webp | EUMETSAT, [Meteosat Third Generation](https://www.eumetsat.int/meteosat-third-generation) ([image](https://www-cdn.eumetsat.int/files/2020-06/ASpot_MTG.jpg)), cropped and brightened |
 | gracefo.webp | NASA, [GRACE-FO](https://science.nasa.gov/mission/grace-fo/) ([image](https://science.nasa.gov/wp-content/uploads/2023/06/grace-fo-in-orbit-jpeg.webp)) |
 | biomass.webp | ESA, [Biomass](https://earth.esa.int/eogateway/missions/biomass) ([image](https://earth.esa.int/eogateway/documents/20142/885837/Biomass_orbit_510x300.jpg)) |
+| gosat.webp | JAXA, [GOSAT](https://global.jaxa.jp/projects/sat/gosat/) ([image](https://global.jaxa.jp/projects/sat/gosat/images/gosat_main_001.jpg)) |
+| metop.webp | EUMETSAT, [Metop series](https://www.eumetsat.int/our-satellites/metop-series) ([image](https://www-cdn.eumetsat.int/files/2020-08/ASpot_Metop.jpg)), cropped |
+| aura.webp | NASA, [Aura artist’s concept](https://images.nasa.gov/details/PIA18178), cropped |
 | gosatgw.webp | JAXA, [GOSAT-GW](https://www.satnavi.jaxa.jp/ja/project/gosat-gw/) ([image](https://www.satnavi.jaxa.jp/ja/wp-content/uploads/sites/3/2021/08/gosat-gw_top-2.png)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) and reduced to 2,048 pixels |

@@ -20,40 +20,57 @@ export const measures = {
   methane: ['gas', 'Methane (CH₄)', 'Methane', 'greenhouse gas gases emissions ch4'],
   carbon: ['gas', 'Carbon dioxide (CO₂)', 'CO₂', 'greenhouse gas gases emissions co2 xco2'],
   air: ['air', 'Nitrogen dioxide (NO₂)', 'NO₂', 'air quality no2 pollution industry traffic'],
+  ozone: ['air', 'Ozone (O₃)', 'Ozone', 'o3 ozone hole ozone layer ultraviolet stratosphere'],
+  co: ['air', 'Carbon monoxide (CO)', 'CO', 'co wildfire smoke pollution'],
+  so2: ['air', 'Sulfur dioxide (SO₂)', 'SO₂', 'so2 sulphur dioxide volcano volcanic eruption smelter'],
+  hcho: ['air', 'Formaldehyde (HCHO)', 'HCHO', 'ch2o volatile organic compounds voc'],
   aerosol: ['air', 'Aerosols', 'Aerosols', 'aerosol smoke dust haze ash plume particles particulate matter pm2.5 pm10 height profile aod aot'],
   fire: ['fire', 'Active fires', 'Active fires', 'wildfire fire detection hot spot hotspot thermal anomaly fire radiative power frp'],
   burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
   crops: ['land', 'Vegetation and crops', 'Vegetation', 'agriculture crop health farming ndvi evi vegetation index'],
+  leaf: ['land', 'Leaf area', 'Leaf area', 'lai leaf area index fpar fapar'],
+  fluorescence: ['land', 'Plant fluorescence', 'Fluorescence', 'sif solar induced chlorophyll fluorescence photosynthesis'],
+  evaporation: ['land', 'Evapotranspiration', 'Evapotranspiration', 'et evaporation transpiration water use irrigation'],
   forest: ['land', 'Forests', 'Forests', 'deforestation forest loss trees logging'],
   canopy: ['land', 'Canopy height', 'Canopy height', 'tree height relative height structure rh98'],
   biomass: ['land', 'Forest biomass', 'Forest biomass', 'aboveground biomass density agbd carbon stock'],
   land: ['land', 'Land cover', 'Land cover', 'urban growth cities land use mapping'],
   soil: ['land', 'Soil moisture', 'Soil moisture', 'soil water irrigation'],
   drought: ['land', 'Drought', 'Drought', 'dryness soil drought monitoring'],
-  deformation: ['land', 'Ground motion', 'Ground motion', 'deformation landslide earthquake volcano subsidence permafrost insar interferometry'],
   heat: ['land', 'Land surface temperature', 'Surface temperature', 'heat urban heat island lst thermal'],
+  minerals: ['land', 'Minerals', 'Minerals', 'mineral geology clay iron oxide dust source hyperspectral'],
+  deformation: ['land', 'Ground motion', 'Ground motion', 'deformation landslide earthquake volcano subsidence permafrost insar interferometry'],
+  height: ['land', 'Elevation', 'Elevation', 'terrain height dem digital elevation model laser topography'],
   lights: ['land', 'Night lights', 'Night lights', 'nighttime nightlight cities outages black marble dnb'],
-  storage: ['water', 'Groundwater and ice mass', 'Groundwater', 'aquifer gravity terrestrial water storage mass depletion'],
-  flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
-  water: ['water', 'Surface water', 'Surface water', 'water extent lakes reservoirs wetlands river extent'],
-  level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
-  sea: ['water', 'Sea level', 'Sea level', 'sea surface height ssh rise altimetry altimeter waves wave height wind speed ocean'],
+  sea: ['water', 'Sea level and waves', 'Sea level', 'sea surface height ssh rise altimetry altimeter wave height'],
+  sst: ['water', 'Sea surface temperature', 'Sea temperature', 'sst ocean temperature marine heat wave heatwave coral bleaching'],
+  salinity: ['water', 'Sea surface salinity', 'Salinity', 'sss salt ocean'],
   ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton phytoplankton chlorophyll marine'],
   quality: ['water', 'Water quality', 'Water quality', 'algal bloom water turbidity sediment'],
+  water: ['water', 'Surface water', 'Surface water', 'water extent lakes reservoirs wetlands river extent'],
+  level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
+  flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
+  storage: ['water', 'Groundwater and ice mass', 'Groundwater', 'aquifer gravity terrestrial water storage mass depletion'],
   rain: ['weather', 'Precipitation', 'Precipitation', 'rain rainfall snowfall'],
   cloud: ['weather', 'Clouds', 'Clouds', 'cloud cover thermal infrared'],
   storm: ['weather', 'Storms', 'Storms', 'hurricane cyclone typhoon severe weather'],
+  lightning: ['weather', 'Lightning', 'Lightning', 'flash flashes thunderstorm thunder'],
+  wind: ['weather', 'Ocean wind', 'Ocean wind', 'scatterometer surface wind speed direction vector'],
+  profile: ['weather', 'Air temperature and humidity', 'Air temperature', 'sounder sounding profile water vapor vapour'],
+  radiation: ['weather', 'Radiation', 'Radiation', 'radiation budget outgoing longwave reflected solar shortwave energy balance'],
   snow: ['ice', 'Snow cover', 'Snow cover', 'snowpack melt glaciers'],
+  depth: ['ice', 'Snow depth', 'Snow depth', 'snow water equivalent swe'],
   ice: ['ice', 'Ice sheets', 'Ice sheets', 'land ice glacier elevation'],
-  seaIce: ['ice', 'Sea ice', 'Sea ice', 'ice concentration maritime polar'],
-  height: ['land', 'Elevation', 'Elevation', 'terrain height dem digital elevation model laser topography']
+  seaIce: ['ice', 'Sea ice', 'Sea ice', 'ice concentration maritime polar freeboard']
 }
 
 const symbols = {
-  air:'wind', aerosol:'cloud', sea:'ruler', carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat',
-  canopy:'tree-pine', biomass:'trees', soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', lights:'moon',
+  air:'wind', ozone:'sun-medium', co:'cloud-fog', so2:'factory', hcho:'flask-conical', aerosol:'cloud', sea:'ruler', sst:'thermometer', salinity:'droplet',
+  carbon:'factory', burn:'tree-pine', forest:'trees', land:'layers', crops:'wheat', leaf:'leaf', fluorescence:'sun-medium', evaporation:'droplets',
+  canopy:'tree-pine', biomass:'trees', soil:'sprout', drought:'sun', deformation:'activity', heat:'thermometer', minerals:'gem', lights:'moon',
   storage:'droplets', flood:'waves', water:'droplets', level:'ruler', ocean:'waves', quality:'droplet',
-  storm:'wind', cloud:'cloud', snow:'snowflake', ice:'mountain-snow', seaIce:'waves', height:'mountain'
+  storm:'wind', wind:'wind', cloud:'cloud', lightning:'zap', profile:'thermometer', radiation:'sun', snow:'snowflake', depth:'ruler',
+  ice:'mountain-snow', seaIce:'waves', height:'mountain'
 }
 export const symbolFor = key => symbols[key] || topics[topic(key)][1]
 export const topic = key => measures[key][0]
@@ -230,6 +247,9 @@ export function otherMatches(collection, query, saved = null) {
   })).filter(match => match.count)
 }
 
-// The same kind of product from every satellite in the row.
-export const sisters = (m, group) => group.filter(x => x.measures[0] === m.measures[0])
+// The same kind of product from every satellite in the row, one from each.
+export function sisters(m, group) {
+  const alike = group.filter(x => x.measures[0] === m.measures[0])
+  return alike.filter(x => x === m || x.id !== m.id && x === alike.find(y => y.id === x.id))
+}
 export const rowName = group => new Set(group.map(m => m.id)).size > 1 ? group[0].family : group[0].name

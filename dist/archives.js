@@ -47,14 +47,14 @@ const planetary = 'https://planetarycomputer.microsoft.com/api/'
 
 const archives = {
   nasa: {
-    async address({ id, version, line, partly, scene }, p, period) {
+    async address({ id, version, line, partly, scene, globe }, p, period) {
       const query = new URLSearchParams({ short_name: id, ...(version && { version }) })
       if (scene) {
         for (const name of await scenes(p, period)) query.append('readable_granule_name[]', scene + '*_' + name + '_*')
         if (!query.has('readable_granule_name[]')) return
         query.set('options[readable_granule_name][pattern]', 'true')
       } else if (line || partly) query.set('bounding_box', around(p))
-      else query.set('point', p.lon + ',' + p.lat)
+      else if (!globe) query.set('point', p.lon + ',' + p.lat)
       if (partly || period.before) query.set('temporal', span(period.after, period.before, ','))
       query.set('sort_key', period.before ? 'start_date' : '-start_date')
       query.set('page_size', partly ? 300 : 12)
@@ -100,12 +100,16 @@ const archives = {
     })
   },
   copernicus: {
-    address({ id, name }, p, { after, before }) {
+    address({ id, name, line }, p, { after, before }) {
       // Ground range images come in several modes, for example a wide one for sea ice.
       // Each is stored twice, and the cloud-optimized copy is smaller.
       const named = name.includes('_GRD') ? `startswith(Name,'${name.slice(0, 4)}') and contains(Name,'_GRD') and contains(Name,'_COG')` : `startswith(Name,'${name}')`
+      // A satellite that measures a line gets a box around the place. Its early files are
+      // pieces of a few minutes, so look for the later ones, which hold half an orbit.
+      const [w, s, e, n] = around(p).split(','), box = `POLYGON((${w} ${s},${e} ${s},${e} ${n},${w} ${n},${w} ${s}))`
+      const area = line ? box : `POINT(${p.lon} ${p.lat})`
       // The archive answers slowly without a start date.
-      const filter = `Collection/Name eq '${id}' and ${named} and ContentDate/Start gt ${new Date(after).toISOString()}${before ? ' and ContentDate/Start lt ' + new Date(before).toISOString() : ''} and OData.CSC.Intersects(area=geography'SRID=4326;POINT(${p.lon} ${p.lat})')`
+      const filter = `Collection/Name eq '${id}' and ${named}${line ? " and not contains(Name,'_NR_')" : ''} and ContentDate/Start gt ${new Date(after).toISOString()}${before ? ' and ContentDate/Start lt ' + new Date(before).toISOString() : ''} and OData.CSC.Intersects(area=geography'SRID=4326;${area}')`
       return 'https://catalogue.dataspace.copernicus.eu/odata/v1/Products?' + new URLSearchParams({ $filter: filter, $orderby: 'ContentDate/Start ' + (before ? 'asc' : 'desc'), $top: 6, $expand: 'Assets' })
     },
     read: ({ value }, { layer }, p) => value.map(f => ({

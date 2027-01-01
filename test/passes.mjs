@@ -75,6 +75,13 @@ test('a sensor with a fixed scan area sees only that area', () => {
   for (const [lat, lon] of [[4.7,-74.1],[43.06,141.35],[64.1,-21.9],[-33.4,-70.7]]) assert.equal(fixedView(tempo, { lat, lon }, host).visible, false, lat + ', ' + lon)
 })
 
+test('the western lightning camera sees places on both sides of the date line', () => {
+  const glm = products.find(m => m.id === 'goes_18' && m.sensor === 'GLM')
+  const host = () => ({ lat: 0, lon: -137, altitude: 35786 })
+  for (const [lat, lon] of [[21.3,-157.9],[-18.14,178.44],[-18.14,-181.56],[37.8,-122.4]]) assert.equal(fixedView(glm, { lat, lon }, host).visible, true, lat + ', ' + lon)
+  for (const [lat, lon] of [[43.06,141.35],[53.08,8.8],[64.2,-149.5]]) assert.equal(fixedView(glm, { lat, lon }, host).visible, false, lat + ', ' + lon)
+})
+
 test('GEMS covers East Asia in daylight within the instrument limits', () => {
   const host = () => ({ lat:0, lon:128.2, altitude:35786 })
   const scans = products.filter(m => m.sensor === 'GEMS')

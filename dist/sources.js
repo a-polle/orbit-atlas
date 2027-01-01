@@ -21,6 +21,7 @@ export const terms = {
   noaa: ['Free for any use', 'https://registry.opendata.aws/noaa-goes/'],
   jma: ['Free for any use, from JMA through NOAA', 'https://registry.opendata.aws/noaa-himawari/'],
   eumetsat: ['CC BY 4.0 for the images on the hour. Those in between are free for research and teaching, after one hour for any use, but must not be passed on.', 'https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf'],
+  metop: ['CC BY 4.0, name EUMETSAT as the source', 'https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf'],
   lsasaf: ['CC BY 4.0', 'https://lsa-saf.eumetsat.int/en/data/'],
   esa: ['Free, name ESA as the source', 'https://earth.esa.int/eogateway/documents/20142/1564626/Terms-and-Conditions-for-the-use-of-ESA-Data.pdf'],
   jaxa: ['Free for any peaceful use, name JAXA as the source, notify JAXA before commercial use', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html'],

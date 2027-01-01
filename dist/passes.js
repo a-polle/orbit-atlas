@@ -182,8 +182,11 @@ export function fixedView(m, place, locate, date = new Date()) {
   const here = locate(m, date)
   if (!here) return null
   const zenith = viewZenith(distance(here, place), here.altitude)
-  return { zenith, visible: zenith <= fullDiskLimit && (!m.area || inside(place, m.area)), lon: here.lon }
+  return { zenith, visible: zenith <= fullDiskLimit && (!m.area || within(place, m.area)), lon: here.lon }
 }
+
+// An outline can cross the date line, so look one turn further as well.
+const within = ({ lat, lon }, outline) => [-360, 0, 360].some(turn => inside({ lat, lon: lon + turn }, outline))
 
 // Count how many edges of the outline lie east of the point.
 export function inside({ lat, lon }, outline) {

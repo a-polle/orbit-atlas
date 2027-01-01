@@ -83,11 +83,15 @@ test('combine topics and sensor characteristics on the same product', () => {
 test('the instrument and its products stay together when switching satellites', () => {
   const {groups} = select()
   const twins = groups.get('Sentinel-3A/B')
-  assert.equal(twins.length, 6)
+  assert.equal(twins.length, 10)
   for (const m of twins) {
     const pair = sisters(m, twins)
     assert.deepEqual(pair.map(x => x.id), ['sentinel_3b','sentinel_3a'])
     assert.ok(pair.every(x => m.product === x.product && m.sensor === x.sensor))
+  }
+  for (const group of groups.values()) for (const m of group) {
+    const ids = sisters(m, group).map(x => x.id)
+    assert.ok(new Set(ids).size === ids.length && ids.includes(m.id), m.id + ' ' + m.product)
   }
   const one = (query, filters) => select(filters,query).list.map(m => m.product)
   assert.deepEqual(one('SLSTR',{measures:['fire']}), ['SL_2_FRP'])
@@ -146,21 +150,20 @@ test('the list of sensors on board is complete and names what each one measures'
   }
   // A sensor with a product here can measure more than that product.
   const viirs = products.find(m => m.id === 'noaa_20')
-  assert.match(alsoMeasures(viirs), /sea temperature/)
+  assert.match(alsoMeasures(viirs), /albedo/)
   assert.ok(!otherSensors(viirs).flatMap(s => s.names).includes('VIIRS'))
-  const [aqua] = select({},'AMSU-A').list
-  assert.equal(aqua.id, 'aqua')
+  const aqua = select({},'AMSU-A').list.find(m => m.id === 'aqua')
   assert.deepEqual(sensorFound(aqua,'AMSU-A').names, ['AMSU-A'])
 })
 
 test('the words that scientists type find a satellite that measures it', () => {
   // The first row, and the sensor named there if it is not the one on the card.
   const expected = {
-    SST:['noaa_21','VIIRS'], 'sea surface temperature':['sentinel_3b','SLSTR'], ozone:['noaa_21','OMPS'], 'snow depth':['gosat_gw','AMSR3'],
+    SST:['sentinel_3b'], 'sea surface temperature':['sentinel_3b'], ozone:['sentinel_5p'], 'snow depth':['gosat_gw'],
     temperature:['landsat_9'], NDVI:['sentinel_2c'], vegetation:['sentinel_2c'], 'sea level':['sentinel_6b'], snow:['sentinel_2c'], MODIS:['aqua'],
-    hyperspectral:['iss'], CO:['sentinel_5p','TROPOMI'], rain:['gpm_core_observatory'], 'water level':['swot'], dust:['noaa_21'], wind:['sentinel_6b'],
-    salinity:['smap','SMAP radiometer'], evapotranspiration:['aqua','MODIS'], SIF:['oco_2','OCO-2'], DEM:['iss'], Jason:['sentinel_6b'], IMERG:['gpm_core_observatory'],
-    HLS:['sentinel_2c'], lightning:['goes_19','GLM'], albedo:['aqua','MODIS'], LAI:['noaa_21','VIIRS'], permafrost:['sentinel_1c'], coral:['sentinel_2c'], 'PM2.5':['noaa_21']
+    hyperspectral:['iss'], CO:['sentinel_5p'], rain:['gpm_core_observatory'], 'water level':['swot'], dust:['noaa_21'], wind:['metop_c'], IASI:['metop_c'], GOSAT:['gosat_2'],
+    salinity:['smap'], evapotranspiration:['aqua'], SIF:['oco_2'], minerals:['iss'], 'ozone hole':['aura'], humidity:['metop_c'], DEM:['iss'], Jason:['sentinel_6b'], IMERG:['gpm_core_observatory'],
+    HLS:['sentinel_2c'], lightning:['goes_19'], albedo:['noaa_20','VIIRS'], LAI:['noaa_21'], permafrost:['sentinel_1c'], coral:['sentinel_2c'], 'PM2.5':['noaa_21']
   }
   for (const [word,[id,sensor]] of Object.entries(expected)) {
     const [first] = select({},word).list
@@ -168,9 +171,9 @@ test('the words that scientists type find a satellite that measures it', () => {
     assert.equal(sensorFound(first,word)?.names[0],sensor,word)
   }
   // Not in the catalog yet. The page then says that it is a selection.
-  for (const word of ['AVHRR','ammonia']) assert.deepEqual(select({},word).list,[],word)
+  for (const word of ['ammonia']) assert.deepEqual(select({},word).list,[],word)
   // "CO" must not open every satellite from Copernicus.
-  assert.deepEqual(select({},'CO').list.map(m => m.id),['sentinel_5p','terra'])
+  assert.deepEqual(select({},'CO').list.map(m => m.id),['sentinel_5p','metop_c','noaa_20','terra'])
 })
 
 test('Sentinel-1 opens with images for floods and offers phase files for ground movement', () => {

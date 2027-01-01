@@ -440,7 +440,7 @@ input[type=checkbox]{accent-color:var(--bright)}
 }
 @media(min-width:800px){
   .measures{grid-template-columns:repeat(5, minmax(0,1fr))}
-  .measures span{font-size:.84rem;gap:6px;padding-left:9px}
+  .measures span{font-size:.82rem;gap:5px;padding:2px 3px 2px 8px}
 }
 @media(max-width:670px){
   .filterBody{padding:14px 14px 0}
