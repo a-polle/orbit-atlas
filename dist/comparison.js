@@ -32,8 +32,11 @@ export function initComparison({compared,toggle,icon,image,link,agencies,show,mo
   let differences = false
   return function open() {
     const picks = [...compared].map(byKey)
-    const options = allProducts.filter(m => !compared.has(productKey(m))).map(m =>
-      `<option value="${productKey(m)}">${m.name}: ${m.commercial ? m.product + ' (paid)' : label(m)}</option>`).join('')
+    const left = allProducts.filter(m => !compared.has(productKey(m)))
+    const options = [['Active', m => !m.ended && !m.commercial], ['Retired', m => m.ended], ['Commercial', m => m.commercial]].map(([title, belongs]) => {
+      const list = left.filter(belongs)
+      return list.length ? `<optgroup label="${title}">${list.map(m => `<option value="${productKey(m)}">${m.name}: ${m.commercial ? m.product + ' (paid)' : label(m)}</option>`).join('')}</optgroup>` : ''
+    }).join('')
     const table = () => `<div class="table"><table>
       <thead><tr><th>Satellite</th>${picks.map(m => `<th><button aria-label="Remove ${m.name} ${label(m)}" data-pick="${productKey(m)}">${icon('x')}</button>${image(m,true)}${m.name}</th>`).join('')}</tr></thead>
       <tbody>${comparisonRows(picks,differences,{link,agencies}).map(([name,values]) => `<tr><th>${name}</th>${values.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
