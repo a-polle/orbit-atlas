@@ -62,7 +62,7 @@ function drawPastSwath(ctx, frame, m, rows, now) {
         band.thin.moveTo(...middle(last))
         band.thin.lineTo(...middle(points))
       } else {
-        const strip = line([...last,...points.toReversed()])
+        const strip = line([...last,...[...points].reverse()])
         strip.closePath()
         band.wide.addPath(strip)
       }
@@ -240,7 +240,7 @@ function drawSwath(ctx, frame, track, apex, area, rays) {
       for (let j=1; j<rows.length; j++) {
         const a = rows[j-1], b = rows[j]
         if (!a.length || !b.length || track[j].seconds - track[j-1].seconds > interval) continue
-        const strip = line([...a,...b.toReversed()])
+        const strip = line([...a,...[...b].reverse()])
         strip.closePath()
         band.addPath(strip)
         for (const side of [0,-1]) {
@@ -248,7 +248,7 @@ function drawSwath(ctx, frame, track, apex, area, rays) {
           edges.lineTo(b.at(side).x,b.at(side).y)
         }
       }
-      const first = rows.find(row => row.length), last = rows.findLast(row => row.length)
+      const filled = rows.filter(row => row.length), first = filled[0], last = filled.at(-1)
       if (!first) continue
       const fade = ctx.createLinearGradient(first[0].x,first[0].y,last[0].x,last[0].y)
       fade.addColorStop(0,'#25ffd400')
@@ -292,7 +292,7 @@ export function otherSwaths(locate) {
             thin.moveTo(...middle(last))
             thin.lineTo(...middle(next))
           } else {
-            const strip = line([...last,...next.toReversed()])
+            const strip = line([...last,...[...next].reverse()])
             strip.closePath()
             wide.addPath(strip)
           }

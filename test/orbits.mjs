@@ -1,12 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { missions } from '../dist/missions.js'
-import { epoch, locate, trajectory, freshness } from '../dist/orbits.js'
+import { missions, products } from '../dist/missions.js'
+import { epoch, equatorTimes, install, loadOrbits, locate, passTime, trajectory, freshness } from '../dist/orbits.js'
 import { readGP, combine, epochMs, fetchGP, hour } from '../dist/orbit-data.js'
 import seed from '../dist/elements.json' with {type:'json'}
 
 const when = new Date(seed.checked)
 const find = id => missions.find(m => m.id === id)
+
+test('the page gets its orbit records from the shared file and opens without them', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async () => { throw Error('offline') })
+  await loadOrbits()
+  assert.equal(locate(find('noaa_21'),when),null)
+  assert.equal(passTime(find('noaa_21')),'')
+  request.mock.mockImplementation(async () => Response.json(seed))
+  await loadOrbits()
+  assert.equal(request.mock.calls.at(-1).arguments[0],'./elements.json')
+  assert.ok(locate(find('noaa_21'),when))
+  install(seed)
+})
 
 test('spacecraft still in orbit have recent elements and plausible positions', () => {
   for (const m of missions) {
@@ -39,6 +51,18 @@ test('a moving position is labeled stale after 72 hours and withheld after 14 da
   assert.equal(freshness(m,at(73)),'aging')
   assert.equal(locate(m,at(340)),null)
   assert.deepEqual(trajectory(m,at(340)),[])
+})
+
+test('usual pass times agree with the published equator crossings', () => {
+  // Sentinel-2 at 10:30, Landsat near 10:12, Sentinel-3 at 10:00 and Sentinel-1
+  // at 06:00 southbound, NOAA-21 at 13:25 northbound.
+  for (const [id,hour] of [['sentinel_2c',10.5],['landsat_9',10.2],['sentinel_3b',10],['sentinel_1c',6],['noaa_21',13.42]]) {
+    assert.ok(equatorTimes(find(id)).some(h => Math.abs(h - hour) < 0.25),id + ' ' + equatorTimes(find(id)))
+  }
+  assert.match(passTime(find('sentinel_2c')),/^About 10:\d\d solar time$/)
+  assert.match(passTime(find('noaa_21')),/^About 01:\d\d and 13:\d\d solar time$/)
+  assert.match(passTime(products.find(m => m.nightOnly)),/^About 01:\d\d solar time$/)
+  for (const id of ['goes_19','iss','envisat']) assert.equal(passTime(find(id)),'',id)
 })
 
 test('GP reader keeps the last verified elements when the feed is incomplete or invalid', () => {

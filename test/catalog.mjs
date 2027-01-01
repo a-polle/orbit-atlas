@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
-import { aboard, otherSensors } from '../dist/aboard.js'
-import { countries, fields, measures, select, sisters, rowName } from '../dist/catalog.js'
+import { aboard, alsoMeasures, otherSensors, sensorsAboard } from '../dist/aboard.js'
+import { countries, fields, measures, select, sensorFound, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
   const [himawari] = select({agency:'JMA'},'JMA').list
@@ -36,6 +36,9 @@ test('every product has an identifier, use cases, artwork and source links', () 
     assert.equal(typeof m.sunlit,'boolean')
     if (!m.geo && !m.monthly) assert.ok(m.swath > 0)
     assert.ok(statSync(new URL('../dist/art/' + m.image, import.meta.url)).size > 1000)
+    // The list shows a small copy of each picture.
+    const small = statSync(new URL('../dist/art/small/' + m.image.replace(/\.\w+$/,'.webp'), import.meta.url)).size
+    assert.ok(small > 500 && small < 15000, m.image)
     assert.ok(Object.keys(m.agencies).length)
     if (m.data.includes('/copernicus-sentinel-missions/')) assert.match(m.data, /\/sentinel-\d/)
     assert.ok(credits.some(row => row.startsWith('| ' + m.image + ' |') && row.includes(m.artSource)))
@@ -44,19 +47,20 @@ test('every product has an identifier, use cases, artwork and source links', () 
     }
     assert.ok((m.interval > 0 || m.frequency === 'Variable') && m.km > 0 && m.altitude > 0)
     assert.equal(Boolean(m.ended), !m.through)
-    if (m.through) assert.match(sunset(m), /or later$/)
+    if (m.through) assert.match(sunset(m), m.until ? /^31 Dec 2027$/ : /or later$/)
   }
 })
 
 test('archived mission age stops at the instrument end date', () => {
-  const archive = missions.filter(m => status(m) === 'Archive')
+  const archive = missions.filter(m => status(m) === 'Retired')
   assert.equal(archive[0].id, 'snpp')
   for (const m of archive) {
     assert.ok(m.ended > m.launch && (!m.reentered || m.reentered > m.ended), m.id)
     assert.ok(Number.isInteger(m.norad), m.id)
   }
-  assert.equal(age(archive[0]), '15 yr 0 mo')
-  assert.equal(age({launch: '2024-04-25', ended: '2025-04-24'}), '0 yr 11 mo')
+  assert.equal(age(archive[0]), '15 years')
+  const spent = ended => age({launch: '2024-04-25', ended})
+  assert.deepEqual(['2025-04-24','2025-04-25','2026-07-25'].map(spent), ['11 months','1 year','2 yr 3 mo'])
 })
 
 test('combine topics and sensor characteristics on the same product', () => {
@@ -68,10 +72,10 @@ test('combine topics and sensor characteristics on the same product', () => {
   assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])
   assert.deepEqual(ids({measures:['aerosol']}).sort(), ['calipso','earthcare','geo_kompsat_2b','noaa_21','pace','sentinel_5p'])
   assert.ok(select({measures:['aerosol']}).list.every(m => m.measures.includes('aerosol')))
-  assert.equal(select({},'smoke').list.length, select({},'aerosols').list.length)
+  for (const m of select({measures:['aerosol']}).list) assert.ok(select({},'smoke').list.some(x => x.id === m.id),m.id)
   assert.equal(select({measures:['heat']}).list[0].sensor,'TIRS-2')
   assert.equal(select({measures:['air']}).list[0].km,5.5)
-  assert.equal(select({},'noaa night lights').list[0].product,'VJ246A1_NRT')
+  assert.equal(select({},'noaa night lights').list[0].measures[0],'lights')
   assert.equal(select({},'S5P no₂').list[0].product,'L2__NO2___')
   assert.equal(select({sort:'fine'}).list[0].km,0.01)
 })
@@ -93,7 +97,7 @@ test('the instrument and its products stay together when switching satellites', 
   assert.deepEqual(one('ISS',{measures:['methane']}), ['EMITL2BCH4ENH'])
   assert.deepEqual(one('GEMS',{country:'South Korea',measures:['aerosol']}), ['GEMS L2 AOD'])
   assert.deepEqual(one('Tanager 2',{km:'0.03',measures:['carbon','methane'],all:true}), ['L3B plume images'])
-  assert.deepEqual(one('Terra',{}), ['MOD14'])
+  assert.deepEqual(one('Terra',{}), ['MCD14ML'])
   assert.ok(one('terrain',{}).includes('GEDI02_A'))
 })
 
@@ -134,14 +138,39 @@ test('each filter choice has at least one matching product', () => {
   }
 })
 
-test('other sensors belong to a listed satellite and have no product of their own', () => {
-  for (const [id,sensors] of Object.entries(aboard)) {
-    const own = products.filter(m => m.id === id).map(m => m.sensor)
-    assert.ok(own.length && sensors.length, id)
-    const names = sensors.flatMap(text => text.split(' (')[0].split(/, | and /))
-    for (const name of names) assert.ok(!own.includes(name), id + ' ' + name)
+test('the list of sensors on board is complete and names what each one measures', () => {
+  for (const id of Object.keys(aboard)) assert.ok(missions.some(m => m.id === id), id)
+  for (const m of products) for (const {names,text,parts} of sensorsAboard(m)) {
+    assert.ok(names.length && text && parts.length, m.id)
+    assert.ok(names.every(name => name && !/[()]/.test(name)), m.id + ' ' + names)
   }
-  assert.deepEqual(select({},'AMSU-A').list, [])
+  // A sensor with a product here can measure more than that product.
+  const viirs = products.find(m => m.id === 'noaa_20')
+  assert.match(alsoMeasures(viirs), /sea temperature/)
+  assert.ok(!otherSensors(viirs).flatMap(s => s.names).includes('VIIRS'))
+  const [aqua] = select({},'AMSU-A').list
+  assert.equal(aqua.id, 'aqua')
+  assert.deepEqual(sensorFound(aqua,'AMSU-A').names, ['AMSU-A'])
+})
+
+test('the words that scientists type find a satellite that measures it', () => {
+  // The first row, and the sensor named there if it is not the one on the card.
+  const expected = {
+    SST:['noaa_21','VIIRS'], 'sea surface temperature':['sentinel_3b','SLSTR'], ozone:['noaa_21','OMPS'], 'snow depth':['gosat_gw','AMSR3'],
+    temperature:['landsat_9'], NDVI:['sentinel_2c'], vegetation:['sentinel_2c'], 'sea level':['sentinel_6b'], snow:['sentinel_2c'], MODIS:['aqua'],
+    hyperspectral:['iss'], CO:['sentinel_5p','TROPOMI'], rain:['gpm_core_observatory'], 'water level':['swot'], dust:['noaa_21'], wind:['sentinel_6b'],
+    salinity:['smap','SMAP radiometer'], evapotranspiration:['aqua','MODIS'], SIF:['oco_2','OCO-2'], DEM:['iss'], Jason:['sentinel_6b'], IMERG:['gpm_core_observatory'],
+    HLS:['sentinel_2c'], lightning:['goes_19','GLM'], albedo:['aqua','MODIS'], LAI:['noaa_21','VIIRS'], permafrost:['sentinel_1c'], coral:['sentinel_2c'], 'PM2.5':['noaa_21']
+  }
+  for (const [word,[id,sensor]] of Object.entries(expected)) {
+    const [first] = select({},word).list
+    assert.equal(first?.id,id,word)
+    assert.equal(sensorFound(first,word)?.names[0],sensor,word)
+  }
+  // Not in the catalog yet. The page then says that it is a selection.
+  for (const word of ['AVHRR','ammonia']) assert.deepEqual(select({},word).list,[],word)
+  // "CO" must not open every satellite from Copernicus.
+  assert.deepEqual(select({},'CO').list.map(m => m.id),['sentinel_5p','terra'])
 })
 
 test('Sentinel-1 opens with images for floods and offers phase files for ground movement', () => {

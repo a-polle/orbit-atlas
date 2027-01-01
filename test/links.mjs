@@ -18,7 +18,7 @@ test('a link brings back the satellite, product, place and filters', () => {
 
 test('a satellite link carries no place, and a found location no name', () => {
   assert.equal(read(viewLink(page, { product: byKey('swot') })).place, undefined)
-  assert.equal(read(viewLink(page, { place: { name: 'My location', lat: 53.0793, lon: 8.8017 } })).place.name, '')
+  for (const name of ['My place', 'My location']) assert.equal(read(viewLink(page, { place: { name, lat: 53.0793, lon: 8.8017 } })).place.name, '')
 })
 
 test('unknown or broken links are ignored safely', () => {
@@ -28,5 +28,7 @@ test('unknown or broken links are ignored safely', () => {
   assert.equal(readLink('#measures=toString&tech=Magic'), null)
   assert.equal(readLink('#satellite=nothing').unknown, true)
   assert.equal(readLink('#satellite=sentinel_1c:Old name').product.id, 'sentinel_1c')
+  // NASA dropped the ending of the early files from these names.
+  assert.equal(readLink('#satellite=noaa_21:AERDB_L2_VIIRS_NOAA21_NRT').product.product, 'AERDB_L2_VIIRS_NOAA21')
   assert.equal(readLink('#at=1,2&place=A%0AB%00').place.name, 'A B')
 })

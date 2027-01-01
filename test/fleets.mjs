@@ -6,9 +6,11 @@ import { allProducts, byKey, fieldsFor, keysFor, otherMatches, select } from '..
 import { accessLabel, catalogRecord, fleets } from '../dist/fleets.js'
 import { launches, needsReview, launchCard } from '../dist/launches.js'
 import { readLink, viewLink } from '../dist/links.js'
-import { epoch, locate } from '../dist/orbits.js'
+import { epoch, install, locate } from '../dist/orbits.js'
 import { nearbyKm, passes } from '../dist/passes.js'
 import seed from '../dist/elements.json' with { type:'json' }
+
+install(seed)
 
 const commercial = (f = {}, q = '', saved) => select(f,q,saved,undefined,'commercial').list
 
@@ -36,7 +38,7 @@ test('every paid product has an icon, a provider and an orbit for its example sp
     assert.ok(Math.abs(locate(m,epoch(m)).altitude - m.altitude) < 65,m.name)
     assert.ok(icons.includes(`<symbol id="${m.symbol}"`),m.name)
     assert.equal(m.image,undefined)
-    for (const url of [m.data,m.source,catalogRecord(m)]) assert.match(url,/^https:\/\//)
+    for (const url of [m.data,m.source,...m.research.map(([,url]) => url),catalogRecord(m)]) assert.match(url,/^https:\/\//)
     assert.equal(m.agencies[m.provider],m.data)
     if (m.samples || m.trialSamples) {
       assert.match(m.samples || m.trialSamples,/^https:\/\//)
@@ -72,7 +74,7 @@ test('fleet filters use only available products and preserve sample restrictions
 test('search offers the other catalogs even if a sensor already matches', () => {
   for (const q of ['Maxar','Finland']) assert.deepEqual(otherMatches('open',q),[{key:'commercial',count:1}])
   assert.deepEqual(otherMatches('commercial','Sentinel'),[
-    {key:'open',count:select({},'Sentinel').list.length},{key:'upcoming',count:1}
+    {key:'open',count:select({},'Sentinel').count},{key:'upcoming',count:1}
   ])
   assert.ok(select({},'FLEX').list.length)
   for (const q of ['FLEX','JPSS-4','JPSS4','CO₂M-A','Sentinel-3C']) {
@@ -138,7 +140,7 @@ test('a missed launch estimate requires review and never creates a spacecraft or
       assert.equal(needsReview(m,boundary),true)
     }
     const card = launchCard(m,{icon:()=>'', link:url=>url, controls:''})
-    assert.ok(card.includes(m.source) && card.includes('Checked 31 December 2026'))
+    assert.ok(card.includes(m.source) && card.includes('Checked 1 January 2027'))
     assert.doesNotMatch(card,/data-action="data"|Next over/)
   }
 })

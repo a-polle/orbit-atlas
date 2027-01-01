@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { passes, fixedView, distance, viewZenith, sunElevation, sunPoint, parsePlace, usable } from '../dist/passes.js'
+import { passes, fixedView, outOfReach, switchedOff, distance, viewZenith, sunElevation, sunPoint, parsePlace, usable } from '../dist/passes.js'
 import { json2satrec, propagate, eciToGeodetic, gstime } from '../dist/lib/satellite.js'
 import { readFileSync } from 'node:fs'
 import { initPlanner } from '../dist/planner.js'
@@ -92,6 +92,30 @@ test('a monthly gravity map has no viewing swath or next observation time', () =
   assert.equal(grace.swath, null)
   const planner = initPlanner({ initialPlace: { lat: 53, lon: 9 } })
   assert.equal(planner.next(grace), '')
+})
+
+test('Biomass has no passes where its radar stays off', () => {
+  const biomass = products.find(m => m.id === 'biomass')
+  const off = { Bremen: [53.08, 8.8], Chicago: [41.88, -87.63], Managua: [12.11, -86.24], Reykjavik: [64.15, -21.94], Tunis: [36.8, 10.18] }
+  const on = { Nairobi: [-1.29, 36.82], Sapporo: [43.06, 141.35], Manaus: [-3.1, -60.02], Dakar: [14.69, -17.45], Yakutsk: [62.03, 129.73] }
+  for (const [name, [lat, lon]] of Object.entries(off)) {
+    assert.ok(switchedOff(biomass, { lat, lon }), name)
+    assert.match(initPlanner({ epoch: () => new Date(), initialPlace: { name, lat, lon } }).next(biomass), /Radar off here/)
+  }
+  for (const [name, [lat, lon]] of Object.entries(on)) assert.ok(!switchedOff(biomass, { lat, lon }), name)
+  assert.ok(!switchedOff(products.find(m => m.id === 'nisar'), { lat: 53.08, lon: 8.8 }))
+})
+
+test('places beyond the turning point of an orbit are out of view', () => {
+  // A round orbit that turns back at 51.6°, like the one of the Space Station.
+  const turn = 51.6 * Math.PI / 180
+  const orbit = (m, date) => ({ lat: Math.asin(Math.sin(turn) * Math.sin(date / 60000 / 93 * 2 * Math.PI)) * 180 / Math.PI, lon: 0, altitude: 420 })
+  const [emit, heat] = products.filter(m => m.id === 'iss')
+  const out = (m, lat) => outOfReach(m, { lat, lon: 9 }, orbit, 0)
+  assert.deepEqual([50.1, 52, 53.08, -53.08, 69.6].map(lat => out(emit, lat)), [false, false, true, true, true])
+  // ECOSTRESS looks farther to the side.
+  assert.ok(!out(heat, 53.08) && out(heat, 55))
+  assert.ok(!outOfReach(products.find(m => m.id === 'sentinel_2c'), { lat: 80, lon: 0 }, () => null))
 })
 
 test('the next pass can come from a sister satellite', t => {

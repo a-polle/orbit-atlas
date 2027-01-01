@@ -162,6 +162,19 @@ export function passes(m, place, locate, { from = new Date(), days = 3, step = 2
   return { passes: found, miss, until: new Date(until) }
 }
 
+// Some orbits never come near the poles. The Space Station turns back at 51.6°.
+// Two hours hold at least one full turn of every satellite that is not geostationary.
+export function outOfReach(m, place, locate, from = new Date()) {
+  let top = 0
+  for (let i = 0; i <= 120; i++) top = Math.max(top, Math.abs(locate(m, new Date(Number(from) + i * minute))?.lat ?? 90))
+  return Math.abs(place.lat) > top + reach(m) / 111 + 0.5
+}
+
+// A few radars stay off over parts of the world, which are stored as
+// [south, west, north, east].
+export const switchedOff = (m, p) => Boolean(m.off?.some(([south, west, north, east]) =>
+  p.lat > south && p.lat < north && p.lon > west && p.lon < east))
+
 export const usable = pass => !pass.unfit
 
 // A geostationary satellite has a nearly fixed field of view.

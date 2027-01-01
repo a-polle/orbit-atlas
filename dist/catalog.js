@@ -2,6 +2,7 @@ import { missions, products, productKey, rowKey, orbit, status, lighting } from 
 import { dataFields } from './access.js'
 import { fleets } from './fleets.js'
 import { launches } from './launches.js'
+import { sensorsAboard } from './aboard.js'
 
 // Labels appear on the map and cards. Search also matches common synonyms.
 export const topics = {
@@ -14,37 +15,38 @@ export const topics = {
   air:     ['Air', 'wind', '#e1a4fa']
 }
 
+// Topic, full name, short name for cards and words that people search for.
 export const measures = {
-  methane: ['gas', 'Methane', 'CH₄', 'greenhouse gas gases emissions ch4'],
-  carbon: ['gas', 'Carbon dioxide', 'CO₂', 'greenhouse gas gases emissions co2'],
-  air: ['air', 'Air quality', 'NO₂', 'nitrogen dioxide no2 pollution industry traffic'],
-  aerosol: ['air', 'Aerosols', 'Aerosols', 'aerosol smoke dust haze ash plume particles height profile aod aot'],
-  fire: ['fire', 'Active fires', 'Fire detection', 'wildfire hot spot hotspot thermal anomaly fire radiative power frp'],
+  methane: ['gas', 'Methane (CH₄)', 'Methane', 'greenhouse gas gases emissions ch4'],
+  carbon: ['gas', 'Carbon dioxide (CO₂)', 'CO₂', 'greenhouse gas gases emissions co2 xco2'],
+  air: ['air', 'Nitrogen dioxide (NO₂)', 'NO₂', 'air quality no2 pollution industry traffic'],
+  aerosol: ['air', 'Aerosols', 'Aerosols', 'aerosol smoke dust haze ash plume particles particulate matter pm2.5 pm10 height profile aod aot'],
+  fire: ['fire', 'Active fires', 'Active fires', 'wildfire fire detection hot spot hotspot thermal anomaly fire radiative power frp'],
   burn: ['fire', 'Burn scars', 'Burn scars', 'burned burnt area wildfire recovery severity nbr'],
-  crops: ['land', 'Agriculture', 'Crops', 'vegetation crop health farming agriculture ndvi'],
+  crops: ['land', 'Vegetation and crops', 'Vegetation', 'agriculture crop health farming ndvi evi vegetation index'],
   forest: ['land', 'Forests', 'Forests', 'deforestation forest loss trees logging'],
   canopy: ['land', 'Canopy height', 'Canopy height', 'tree height relative height structure rh98'],
-  biomass: ['land', 'Forest biomass', 'Biomass', 'aboveground biomass density agbd carbon stock'],
+  biomass: ['land', 'Forest biomass', 'Forest biomass', 'aboveground biomass density agbd carbon stock'],
   land: ['land', 'Land cover', 'Land cover', 'urban growth cities land use mapping'],
   soil: ['land', 'Soil moisture', 'Soil moisture', 'soil water irrigation'],
   drought: ['land', 'Drought', 'Drought', 'dryness soil drought monitoring'],
-  deformation: ['land', 'Ground motion', 'Deformation', 'deformation landslide earthquake subsidence insar interferometry'],
-  heat: ['land', 'Surface heat', 'Heat', 'temperature urban heat island lst thermal'],
+  deformation: ['land', 'Ground motion', 'Ground motion', 'deformation landslide earthquake volcano subsidence permafrost insar interferometry'],
+  heat: ['land', 'Land surface temperature', 'Surface temperature', 'heat urban heat island lst thermal'],
   lights: ['land', 'Night lights', 'Night lights', 'nighttime nightlight cities outages black marble dnb'],
-  storage: ['water', 'Groundwater and ice mass', 'Water storage', 'groundwater aquifer gravity terrestrial water storage mass depletion'],
+  storage: ['water', 'Groundwater and ice mass', 'Groundwater', 'aquifer gravity terrestrial water storage mass depletion'],
   flood: ['water', 'Floods', 'Floods', 'flooding inundation flood extent'],
-  water: ['water', 'Surface water', 'Water extent', 'lakes reservoirs wetlands river extent'],
+  water: ['water', 'Surface water', 'Surface water', 'water extent lakes reservoirs wetlands river extent'],
   level: ['water', 'Water level', 'Water level', 'elevation height rivers lakes'],
-  sea: ['water', 'Sea level', 'Sea level', 'sea surface height rise altimetry waves ocean'],
+  sea: ['water', 'Sea level', 'Sea level', 'sea surface height ssh rise altimetry altimeter waves wave height wind speed ocean'],
   ocean: ['water', 'Ocean color', 'Ocean color', 'ocean colour algae plankton phytoplankton chlorophyll marine'],
   quality: ['water', 'Water quality', 'Water quality', 'algal bloom water turbidity sediment'],
-  rain: ['weather', 'Precipitation', 'Precipitation', 'rainfall rain snow precipitation'],
+  rain: ['weather', 'Precipitation', 'Precipitation', 'rain rainfall snowfall'],
   cloud: ['weather', 'Clouds', 'Clouds', 'cloud cover thermal infrared'],
   storm: ['weather', 'Storms', 'Storms', 'hurricane cyclone typhoon severe weather'],
   snow: ['ice', 'Snow cover', 'Snow cover', 'snowpack melt glaciers'],
   ice: ['ice', 'Ice sheets', 'Ice sheets', 'land ice glacier elevation'],
-  seaIce: ['ice', 'Sea ice', 'Sea ice', 'sea ice maritime polar'],
-  height: ['land', 'Elevation', 'Elevation', 'terrain height laser topography']
+  seaIce: ['ice', 'Sea ice', 'Sea ice', 'ice concentration maritime polar'],
+  height: ['land', 'Elevation', 'Elevation', 'terrain height dem digital elevation model laser topography']
 }
 
 const symbols = {
@@ -61,16 +63,19 @@ export const label = (m, key = m.measures[0]) =>
 export const color = key => topics[topic(key)][2]
 export const allProducts = [...products,...fleets]
 export const byKey = id => allProducts.find(m => productKey(m) === id)
+// Some products were listed by the name of their early files before January 2027.
+export const currentKey = id => byKey(id) ? id : String(id).replace(/_NRT$/,'')
 
 const group = values => [...new Set(values)].sort().map(name => [name, name])
 // The home of each agency. A joint mission belongs to every partner's country,
-// and French missions count as European too.
+// and French and German missions count as European too.
 const homes = {
   'United States': ['NASA','NOAA','USGS','JPL','SAO','Planet'],
   'South Korea': ['NIER'],
   Europe: ['ESA','Copernicus','EUMETSAT','CNES','GFZ'],
   Japan: ['JAXA','JMA','NIES','MOE'],
   France: ['CNES'],
+  Germany: ['GFZ'],
   India: ['ISRO']
 }
 export const countries = m => m.commercial ? [m.country] : Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
@@ -78,6 +83,8 @@ export const mainFilters = [
   ...dataFields(productKey),
   ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
 ]
+// Sister satellites count together, for example Sentinel-2B and 2C.
+const interval = m => m.joint ?? m.interval ?? Infinity
 // Geostationary sensors have no swath, but they see a whole continent or more.
 const width = m => m.geo ? 1e5 : m.swath || 0
 export const fields = [
@@ -85,15 +92,14 @@ export const fields = [
   ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
   ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
   ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],
-  ['interval','Observation cycle',[[1,'Within 1 hour'],[12,'Within 12 hours'],[24,'Daily or faster'],[72,'Within 3 days'],[168,'Within 7 days'],[384,'Within 16 days']], (m,v) => m.interval != null && m.interval <= Number(v)],
+  ['interval','Frequency',[[1,'Every hour'],[12,'Every 12 hours'],[24,'Every day'],[72,'Every 3 days'],[168,'Every 7 days'],[384,'Every 16 days']], (m,v) => interval(m) <= Number(v)],
   ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => width(m) >= Number(v)],
-  ['coverage','Coverage',group(products.map(m=>m.coverage)), (m,v) => m.coverage === v],
   ['agency','Agency',group(missions.flatMap(m=>Object.keys(m.agencies))), (m,v) => Object.hasOwn(m.agencies,v)],
   ['orbit','Orbit',group(missions.map(orbit)), (m,v) => orbit(m) === v],
-  ['status','Availability',[['Active','Active'],['Archive','Archive only']], (m,v) => status(m) === v],
+  ['status','Status',[['Active','Active'],['Retired','Retired']], (m,v) => status(m) === v],
   ['launch','Launch date',[[2005,'By 2005'],[2015,'By 2015'],[2020,'By 2020'],[2022,'By 2022'],[2024,'By 2024']], (m,v) => Number(m.launch.slice(0,4)) <= Number(v)],
-  ['year','Expected through',[2027,2029,2030,2034,2040].map(v=>[v,String(v)]), (m,v) => !m.ended && m.through >= Number(v)],
-  ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Fastest cycle'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
+  ['year','Planned until at least',[2027,2029,2030,2034,2040].map(v=>[v,String(v)]), (m,v) => !m.ended && m.through >= Number(v)],
+  ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Most frequent'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
 ]
 
 const fleetFields = [
@@ -110,19 +116,60 @@ export const keysFor = collection => Object.keys(measures).filter(key =>
 
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),]+/g,' ')
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
-const split = query => normalize(query).trim().replace(/\s+/g,' ').split(/ (?!\d)/)
+const split = query => normalize(query).trim().replace(/rain ?forest/,'forest').replace(/\s+/g,' ').split(/ (?!\d)/).filter(Boolean)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const names = new Set(allProducts.map(m => normalize(m.name)))
 const index = new Map(allProducts.map(m => [
-  m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.craft, m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product, m.tech, m.coverage,
+  m, ' ' + normalize([m.name, m.name.replace(/[- ]/g,''), m.craft, m.alias, ...Object.keys(m.agencies), ...countries(m), m.sensor, m.instrument, m.product.replace(/level.?\w*/i,''), m.tech, m.coverage,
     m.provider, m.norad, orbit(m), status(m), lighting(m), ...m.measures.map(words)].join(' ')) + ' '
 ]))
+
+// Other sensors on board, and what the listed ones measure besides their products here.
+const synonyms = {
+  'sea temperature':'sst sea surface temperature', ozone:'o3', 'carbon monoxide':'co', 'sulfur dioxide':'so2 sulphur volcano', formaldehyde:'hcho',
+  'plant fluorescence':'sif solar induced chlorophyll fluorescence photosynthesis', 'leaf area':'lai', 'frozen ground':'permafrost freeze thaw',
+  'the salinity of the sea surface':'sss sea surface salinity', 'radiation that leaves Earth':'radiation budget outgoing longwave reflected solar', evapotranspiration:'et evaporation', vegetation:'ndvi evi', wind:'ocean wind'
+}
+const also = new Map(products.map(m => {
+  const listed = products.filter(x => x.id === m.id).map(x => x.sensor)
+  return [m, sensorsAboard(m).flatMap(({ names, parts }) => parts.map(text => {
+    const own = listed.includes(names[0])
+    return { names, text, own, words: ' ' + normalize([...(own ? [] : names), text, synonyms[text] || ''].join(' ')) + ' ' }
+  }))]
+}))
+
+// A short term such as "CO" counts as a whole word if one exists. Until then it
+// is the beginning of a longer word.
+const vocabulary = new Set([...index.values(), ...[...also.values()].flat().map(s => s.words)].join(' ').split(' '))
+const has = (text, term) => text.includes(' ' + term + (term.length < 4 && vocabulary.has(term) ? ' ' : ''))
+const own = (m, term) => has(index.get(m), term)
+const inMeasure = (key, terms) => terms.every(term => has(' ' + normalize(words(key)) + ' ', term))
+
+// What the search found outside the listed products, such as another sensor.
+export function sensorFound(m, query) {
+  const terms = split(query), list = also.get(m) || []
+  if (!terms.length || m.measures.some(key => inMeasure(key, terms))) return
+  return list.find(s => s.own && terms.every(term => has(s.words, term))) ||
+    !terms.every(term => own(m, term)) && list.find(s => terms.every(term => own(m, term) || has(s.words, term))) || undefined
+}
 
 export function matchingMeasure(m, filters, query) {
   const terms = split(query)
   return m.measures.find(key => filters.measures?.includes(key))
-    || m.measures.find(key => terms.some(word => word && (' ' + normalize(words(key))).includes(' ' + word)))
+    || terms.length && (m.measures.find(key => inMeasure(key, terms)) || m.measures.find(key => terms.some(term => inMeasure(key, [term]))))
     || m.measures[0]
+}
+
+// First satellites with that name, then those with that measurement, then
+// other names such as "ISS", the rest and finally other sensors on board.
+function rank(m, query) {
+  const wanted = normalize(query).trim(), terms = split(query)
+  if (!terms.length) return 0
+  return normalize(m.name).startsWith(wanted) ? 5
+    : m.measures.some(key => terms.every(term => has(' ' + normalize(measureName(key)) + ' ', term))) ? 4
+    : (' ' + normalize(m.alias || '')).includes(' ' + wanted) ? 3
+    : m.measures.some(key => inMeasure(key, terms)) ? 2
+    : terms.every(term => own(m, term)) ? 1 : 0
 }
 
 export function matches(m, f, query) {
@@ -131,7 +178,7 @@ export function matches(m, f, query) {
     : !keys.some(key => m.measures.includes(key)))) return false
   const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
   // A complete mission name should not match longer words such as "terrain" for Terra.
-  const match = names.has(text) ? index.get(m).includes(' ' + text + ' ') : split(text).every(term => index.get(m).includes(' ' + term))
+  const match = names.has(text) ? index.get(m).includes(' ' + text + ' ') : split(text).every(term => own(m, term)) || Boolean(sensorFound(m, text))
   return match
     && (m.commercial ? fleetFields : fields).every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
@@ -139,7 +186,7 @@ export function matches(m, f, query) {
 const sorts = {
   recent: (a,b) => b.launch.localeCompare(a.launch),
   old: (a,b) => a.launch.localeCompare(b.launch),
-  fast: (a,b) => (a.interval ?? Infinity) - (b.interval ?? Infinity),
+  fast: (a,b) => interval(a) - interval(b) || 0,
   fine: (a,b) => a.km - b.km,
   wide: (a,b) => width(b) - width(a),
   name: (a,b) => a.name.localeCompare(b.name)
@@ -158,11 +205,9 @@ export function select(filters = {}, query = '', saved = null, preferences = new
   }
   const source = collection === 'commercial' ? fleets : products
   const matching = source.filter(m => (!saved || saved.has(m.id)) && matches(m,filters,query))
-  // Put satellites whose name starts with the search text first, then other names such as "ISS".
-  const wanted = normalize(query).trim()
-  const named = m => !wanted ? 0 : normalize(m.name).startsWith(wanted) ? 2 : (' ' + normalize(m.alias || '')).includes(' ' + wanted) ? 1 : 0
+  const order = new Map(matching.map(m => [m,rank(m,query)]))
   if (sorts[filters.sort]) matching.sort(sorts[filters.sort])
-  else matching.sort((a,b) => named(b) - named(a))
+  else matching.sort((a,b) => order.get(b) - order.get(a))
   const groups = new Map()
   for (const m of matching) {
     if (!groups.has(rowKey(m))) groups.set(rowKey(m), [])
@@ -181,7 +226,7 @@ export function otherMatches(collection, query, saved = null) {
   if (query.trim().length < 2) return []
   const others = saved ? ['open','commercial'] : ['open','commercial','upcoming']
   return others.filter(key => key !== collection).map(key => ({
-    key, count:select({},query,saved,undefined,key).list.length
+    key, count:select({},query,saved,undefined,key).count
   })).filter(match => match.count)
 }
 

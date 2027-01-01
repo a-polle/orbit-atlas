@@ -19,6 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./logo.svg">
   <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./elements.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./planner.css">
   <link rel="stylesheet" href="./dataview.css">
@@ -27,14 +28,14 @@
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
   <header>
-    <div class="brand"><img src="./logo.svg" alt="">Orbit Atlas</div>
+    <div class="brand"><img src="./logo.svg" alt=""><span>Orbit Atlas<small>Satellites and their data</small></span></div>
     <nav aria-label="Main navigation">
       <button id="explore" aria-current="page"><i data-icon="globe"></i>Explore</button>
       <button id="passes"><i data-icon="calendar-clock"></i>Passes</button>
       <button id="compare"><i data-icon="columns-2"></i>Compare<span class="count" hidden></span></button>
       <button id="saved"><i data-icon="bookmark"></i>Saved<span class="count" hidden></span></button>
     </nav>
-    <div class="utils"><time id="utc"></time><button id="help" aria-label="Explorer guide" title="Explorer guide"><i data-icon="circle-help"></i></button></div>
+    <div class="utils"><time id="utc"></time><button id="help" aria-label="Using Orbit Atlas" title="Using Orbit Atlas"><i data-icon="circle-help"></i></button></div>
   </header>
   <main>
     <section id="catalog" class="panel" aria-label="Missions">
@@ -43,19 +44,22 @@
           <h1>Satellites <span class="count" id="total"></span></h1>
           <button id="filter" class="outline"><i data-icon="sliders-horizontal"></i>Filters</button>
         </div>
-        <p class="lead">Earth observation missions and their data</p>
+        <p class="lead"></p>
         <div id="collections" role="group" aria-label="Satellite catalog">
           <button data-collection="open" aria-pressed="true">Open data</button>
           <button data-collection="commercial" aria-pressed="false">Commercial</button>
           <button data-collection="upcoming" aria-pressed="false">Upcoming</button>
         </div>
-        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Satellite or country" aria-label="Search satellites, sensors or countries"><kbd>/</kbd></label>
-        <div id="categories" role="group" aria-label="Project area"></div>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Try sea ice, NO₂ or Landsat" aria-label="Search satellites, sensors, topics or countries"><kbd>/</kbd><button type="button" id="wipe" aria-label="Clear the search" hidden><i data-icon="x"></i></button></label>
+        <div id="categories" role="group" aria-label="Topic"></div>
         <div id="applied" hidden></div>
       </div>
       <div id="goto" hidden></div>
-      <div id="list"></div>
-      <p id="maker">Maintained by <b>Alexander Polle</b><br>University of Bremen, Hokkaido University</p>
+      <div id="list">
+        <p id="start">The list of satellites should appear here. If it does not, reload the page, or use a browser from 2022 or later with JavaScript turned on. There is also <a href="https://github.com/a-polle/orbit-atlas#readme">a description on GitHub</a>.</p>
+      </div>
+      <p id="maker">Maintained by <b>Alexander Polle</b><br>University of Bremen, Hokkaido University
+        <span><a href="https://github.com/a-polle/orbit-atlas/issues" target="_blank" rel="noopener noreferrer">Report a mistake</a><a href="https://github.com/a-polle/orbit-atlas" target="_blank" rel="noopener noreferrer">Source code</a></span></p>
     </section>
     <section id="stage" aria-label="Orbit preview">
       <div id="space" tabindex="0" role="group" aria-label="Drag Earth or use the arrow keys to rotate it. Scroll or pinch to zoom.">
@@ -69,7 +73,7 @@
         <button id="cone" aria-pressed="true" title="Show the viewing cone"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 12 3l9 14"/><ellipse cx="12" cy="17" rx="9" ry="3.6"/></svg>Cone</button>
         <button id="past" aria-pressed="false"><i data-icon="timer-reset"></i>Past 24 h</button>
       </div>
-      <div id="controls">
+      <div id="controls" hidden>
         <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
         <em></em>
@@ -80,11 +84,11 @@
         <button id="expand" title="Expand globe" aria-label="Expand globe"><i data-icon="maximize"></i></button>
       </div>
       <div id="replay" role="group" aria-label="Watch a pass" hidden></div>
-      <button id="about"><b>Orbit estimate</b><span></span><i data-icon="info"></i></button>
+      <button id="about" hidden><b>Orbit estimate</b><span></span><i data-icon="info"></i></button>
     </section>
-    <section id="details" class="panel" aria-label="Satellite preview"></section>
+    <section id="details" class="panel" aria-label="Satellite preview" hidden></section>
   </main>
-  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <dialog id="modal" aria-labelledby="dialogTitle" tabindex="-1"></dialog>
   <div id="notice" role="status" hidden></div>
 </body>
 </html>

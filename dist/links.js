@@ -1,5 +1,5 @@
 import { products, productKey } from './missions.js'
-import { byKey, fieldsFor, keysFor } from './catalog.js'
+import { byKey, currentKey, fieldsFor, keysFor } from './catalog.js'
 import { launches } from './launches.js'
 
 // Everything stands after the #, which browsers keep to themselves. A shared
@@ -16,7 +16,8 @@ export function viewLink(page, { product, launch, place, passes, search, filters
   if (product) q.set('satellite', productKey(product))
   if (place) {
     q.set('at', [place.lat, place.lon].map(v => Number(v.toFixed(2))).join())
-    if (place.name && place.name !== 'My location' && !place.name.includes('°')) q.set('place', place.name)
+    // Browsers still hold the older name of the visitor's own position.
+    if (place.name && !['My place','My location'].includes(place.name) && !place.name.includes('°')) q.set('place', place.name)
   }
   if (passes) q.set('open', 'passes')
   if (search) q.set('search', search)
@@ -36,7 +37,7 @@ export function readLink(hash) {
   }
   if (wanted) {
     // A product can be renamed later, so fall back to the satellite.
-    view.product = byKey(wanted) || products.find(m => m.id === wanted.split(':')[0])
+    view.product = byKey(currentKey(wanted)) || products.find(m => m.id === wanted.split(':')[0])
     view.unknown = !view.product
   }
   const at = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get('at') || '')

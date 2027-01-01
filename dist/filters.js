@@ -15,7 +15,7 @@ export function categories({icon, change}) {
     if (bar.dataset.collection !== collection) {
       bar.dataset.collection = collection
       bar.innerHTML = commercial ? fleetBar : topicsBar
-      bar.setAttribute('aria-label', commercial ? 'Imagery and samples' : 'Project area')
+      bar.setAttribute('aria-label', commercial ? 'Imagery and samples' : 'Topic')
     }
     const selected = filters.measures || []
     let grouped = false
@@ -59,7 +59,7 @@ export function filterDialog({filters, icon, query, saved, show, change, modal, 
         </select>${icon('chevron-down')}</span></label>`).join('')}</div>`
   show('Filters', `<form id="options">
     <div class="filterBody">
-      <div class="between"><h3>What do you want to measure?</h3>
+      <div class="between"><h3>What do you want to study?</h3>
         <label class="match"><input type="checkbox" name="all" ${filters.all?'checked':''}>Match all</label></div>
       <div class="measures">${keys.map(key => {
         const [title,,tone] = topics[topic(key)]
@@ -67,16 +67,16 @@ export function filterDialog({filters, icon, query, saved, show, change, modal, 
           <span>${icon(symbolFor(key))}${measureName(key)}</span></label>`
       }).join('')}</div>
       ${commercial ? `<h3 class="dataHead">Imagery and access</h3>${inputs(fields)}
-        <p class="fine">Detail refers to the product on the card. It may describe a processed pixel size or detail in one direction. Launch dates refer to the spacecraft shown.</p>` :
+        <p class="fine">Detail refers to the product on the card. It may describe a processed pixel size or detail in one direction. Launch dates refer to the satellite shown.</p>` :
       `<h3 class="dataHead">Data and country</h3>${inputs(mainFilters)}
-      <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor, coverage and orbit ${icon('chevron-down')}</summary>
+      <details ${sensorFields.some(([key])=>filters[key])?'open':''}><summary>Sensor and orbit ${icon('chevron-down')}</summary>
         ${inputs(sensorFields)}
-        <p class="fine">Filters use the longest interval and the larger pixel dimension. A repeat pass may yield no image. End years for active missions are estimates.</p>
+        <p class="fine">Frequency counts sister satellites such as Sentinel-2B and 2C together. Where a resolution has two numbers, the larger one counts. A pass may bring no image, for example under clouds. End years of active missions are estimates.</p>
       </details>`}
     </div>
     <footer class="between"><button type="button" id="resetFilters">Reset filters</button>
     <button class="primary" id="apply"></button></footer>
-  </form>`)
+  </form>`, 'options')
   const form = modal.querySelector('form')
   const apply = form.querySelector('#apply')
   const body = form.querySelector('.filterBody')

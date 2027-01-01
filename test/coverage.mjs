@@ -5,8 +5,10 @@ import { diskAngle, distance, fullDiskLimit, scanAt, strips, sunElevation, viewZ
 import { groundDistance, heading, travel } from '../dist/geodesic.js'
 import { diskRim, groundTrack, minutes, pastPath, pastSwath, pathHours, sweeps } from '../dist/coverage.js'
 import { fleets } from '../dist/fleets.js'
-import { epoch, locate } from '../dist/orbits.js'
+import { epoch, install, locate } from '../dist/orbits.js'
 import seed from '../dist/elements.json' with {type:'json'}
+
+install(seed)
 
 const when = new Date(seed.checked)
 const find = id => missions.find(m => m.id === id)

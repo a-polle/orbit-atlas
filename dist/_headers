@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://cmr.earthdata.nasa.gov https://catalogue.dataspace.copernicus.eu https://earth-search.aws.element84.com https://planetarycomputer.microsoft.com https://catalog.maap.eo.esa.int https://celestrak.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://cmr.earthdata.nasa.gov https://catalogue.dataspace.copernicus.eu https://earth-search.aws.element84.com https://planetarycomputer.microsoft.com https://catalog.maap.eo.esa.int https://celestrak.org; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
