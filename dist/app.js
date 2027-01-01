@@ -444,7 +444,7 @@ function guide() {
     <p>Search by name or choose what to measure in <b>Filters</b>. To map floods through clouds, choose <b>Floods</b> and set the sensor type to <b>Radar</b>.</p>
     <p>Hover or press Tab to preview a satellite. Click, tap or press Enter to pin or unpin it. The arrow beside a sensor switches products.</p>
     <h3>Follow an orbit</h3>
-    <p>Drag the globe or use the arrow keys to turn it. The crosshair follows a satellite until you drag again.</p>
+    <p>Drag the globe or use the arrow keys to turn it. Scroll or pinch to zoom. The crosshair follows a satellite until you drag again.</p>
     <p>Use the buttons above Earth to show coverage and the viewing cone. The orbit button below Earth also shows the present swaths of the other satellites. Geostationary satellites and GRACE-FO have none. Sensors that need daylight have none at night, and night lights have none by day. <b>Past 24 h</b> traces the estimated path in gold. With the swath on, it also shades the area the sensor could see. Narrow swaths are drawn wider than they are. Older sections fade. Times are in UTC. Retired satellites appear under <b>Legacy missions</b>.</p>
     <p>Positions update every second. Select the coordinates below Earth to see how the estimates work. Day and night on the globe are real, the clouds are only a picture.</p>
     <p class="fine">For 31,015 positions of Sentinel-1C and 1D from 27–30 December 2026, the median difference from ${link('https://registry.opendata.aws/s1-orbits/','Copernicus orbit records')} was 0.48 km. The largest was 1.48 km. Accuracy varies by satellite and date.</p>

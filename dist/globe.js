@@ -414,38 +414,86 @@ export function initGlobe({ preview, pin, icon, onPlace, measure }) {
   load('clouds', 'clouds').catch(() => {})
   load('night', 'night').catch(() => {})
 
-  function adjust(scale) {
-    zoom = clamp(zoom * scale, 0.7, shown ? 3 : 1.7)
+  function zoomTo(value) {
+    zoom = clamp(value, 0.7, shown ? 3 : 1.7)
     resize()
   }
+  const adjust = scale => zoomTo(zoom * scale)
 
   space.addEventListener('wheel', e => {
     e.preventDefault()
     adjust(e.deltaY > 0 ? 0.94 : 1.06)
   }, { passive: false })
 
-  space.onpointerdown = e => {
-    if (e.button !== 0 || e.target.closest('button')) return
+  // One finger turns the globe and two fingers zoom. Markers cover much of a
+  // small globe, so a touch on a marker selects it or, once it moves, turns the globe.
+  const fingers = new Map()
+  let pinch = null, swiped = false
+  const spread = () => {
+    const [a, b] = fingers.values()
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+  }
+
+  function hold() {
     stopFollow()
-    space.setPointerCapture(e.pointerId)
-    drag = { x:e.clientX, y:e.clientY, lon, lat }
+    for (const id of fingers.keys()) space.setPointerCapture(id)
     space.classList.add('drag')
   }
+
+  function release(e) {
+    if (!fingers.delete(e.pointerId)) return
+    pinch = null
+    const [rest] = fingers.values()
+    // After a pinch, the finger that stays down turns the globe.
+    drag = rest ? { ...rest, lon, lat, moved:true } : null
+    if (rest) return
+    space.classList.remove('drag')
+    schedule()
+  }
+
+  space.onpointerdown = e => {
+    if (e.isPrimary) {
+      fingers.clear()
+      pinch = null
+      swiped = false
+    }
+    const marker = e.pointerType !== 'mouse' && Boolean(e.target.closest('.marker'))
+    if (e.button !== 0 || fingers.size > 1 || (!marker && e.target.closest('button'))) return
+    fingers.set(e.pointerId, { x:e.clientX, y:e.clientY })
+    drag = { x:e.clientX, y:e.clientY, lon, lat, marker }
+    if (fingers.size > 1) {
+      pinch = { spread:spread(), zoom }
+      drag.moved = swiped = true
+    }
+    if (!marker || pinch) hold()
+  }
   space.onpointermove = e => {
-    if (!drag) return
-    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return
-    drag.moved = true
+    const finger = fingers.get(e.pointerId)
+    if (!finger) return
+    finger.x = e.clientX
+    finger.y = e.clientY
+    if (pinch) return zoomTo(pinch.zoom * spread() / pinch.spread)
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < (drag.marker ? 10 : 5)) return
+      drag.moved = swiped = true
+      hold()
+    }
     lon = drag.lon - (e.clientX - drag.x) * 145 / size
     lat = clamp(drag.lat + (e.clientY - drag.y) * 145 / size, -85, 85)
     schedule(true)
     tracks()
   }
-  space.onpointerup = e => { if (drag && !drag.moved) place(e) }
-  space.onlostpointercapture = () => {
-    drag = null
-    space.classList.remove('drag')
-    schedule()
+  space.onpointerup = e => {
+    if (fingers.has(e.pointerId) && !drag.moved && !drag.marker) place(e)
+    release(e)
   }
+  space.onpointercancel = release
+  // Moving the capture from a marker to the globe does not end the touch.
+  space.onlostpointercapture = e => { if (e.target === space) release(e) }
+  // A swipe that ends on a marker does not select it.
+  space.addEventListener('click', e => {
+    if (swiped && e.detail) e.stopPropagation()
+  }, true)
   space.onkeydown = e => {
     if (!e.key.startsWith('Arrow')) return
     e.preventDefault()
