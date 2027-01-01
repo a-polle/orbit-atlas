@@ -1,10 +1,7 @@
-const firms = 'https://firms.modaps.eosdis.nasa.gov/'
-const laads = 'https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/'
-const copernicus = 'https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/'
-const wiki = 'https://sentiwiki.copernicus.eu/web/'
-const earthdata = 'https://search.earthdata.nasa.gov/search?q='
-const nasa = mission => 'https://science.nasa.gov/mission/' + mission + '/'
-const esaFacts = mission => 'https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/copernicus/' + mission + '/facts-and-figures'
+import { firms, laads, copernicus, wiki, earthdata, nasa, esaFacts, nier, sister } from './sources.js'
+import { variants } from './variants.js'
+import { legacyMissions } from './legacy.js'
+
 const viirs = {
   measures: ['fire'], tech: 'Thermal', swath: 3060, sunlit: false,
   swathSource: 'https://landweb.modaps.eosdis.nasa.gov/data/userguide/VIIRS_VegIndices_UserGuide_C2.pdf#page=34',
@@ -23,10 +20,6 @@ const northAmerica = [[57.3,-163.9],[54.5,-152.9],[50.3,-143],[43.8,-133.9],[35.
 // image inside these boxes for October to December 2026.
 const radarOff = [[30,-30,36,12],[36,-30,42,18],[42,-30,82,30],[12,-170,85,-78],[18,-78,85,-50],[58,-50,85,-30]]
 
-// Sister satellites share a row in the list. Each keeps its own orbit, dates
-// and archive entry, so only the differences are listed.
-const sister = (base, changes) => ({ ...base, ...changes })
-
 // Tanager altitudes approximate the orbits in the December 2026 CelesTrak catalog.
 const tanager = {
   family:'Tanager-1/2', through:2029, image:'tanager.png', credit:'Planet Labs PBC',
@@ -41,7 +34,6 @@ const tanager = {
   note:'Look for individual methane or carbon dioxide plumes from landfills, mines and industrial sites. A plume shows where gas was detected on that pass. Wind, cloud cover and the brightness of the ground affect what is visible.'
 }
 
-const nier = 'https://nesc.nier.go.kr/en/html/'
 const gems = {
   id:'geo_kompsat_2b', norad:45246, name:'GEO-KOMPSAT-2B', alias:'GK-2B GK2B Cheollian 2B air pollution',
   agencies:{ NIER:nier+'cntnts/73/satellite/introduction.do' },
@@ -186,19 +178,7 @@ const all = [
     reference:'https://carbonmapper.org/articles/Tanager-2_Data_Added'
   },
   gems,
-  {
-    ...viirs, id: 'snpp', norad:37849, name: 'Suomi NPP', alias: 'SNPP', image: 'suomi.webp',
-    agencies: {
-      NOAA: 'https://www.nesdis.noaa.gov/news/noaa-deorbit-the-suomi-npp-satellite-after-more-15-years-service',
-      NASA: nasa('suomi-npp')
-    },
-    artSource: nasa('suomi-npp'),
-    credit: 'NASA', launch: '2011-10-28', ended: '2026-11-02', reentered: '2026-12-12',
-    product: 'VNP14IMGTML', data: firms + 'download/',
-    note: 'The data ended on 2 November 2026. For later fires, choose NOAA-20 or NOAA-21, which carry the same sensor.',
-    source: laads + 'VNP14IMG', reference: 'https://science.nasa.gov/mission/suomi-npp/'
-  },
-  ...legacyMissions(...['sentinel_1c','landsat_9'].map(id => recent.find(m => m.id === id)))
+  ...legacyMissions(viirs, ...['sentinel_1c','landsat_9'].map(id => recent.find(m => m.id === id)))
 ]
 // The list starts with the satellites that most people look for.
 const first = ['sentinel_2c','landsat_9','sentinel_1c','noaa_21','sentinel_5p','sentinel_6b','sentinel_3b','goes_19']
@@ -518,223 +498,6 @@ function moreMissions() {
     }
   ]
 }
-
-// Retired satellites with a free archive. The end date is the last day with
-// data in that archive. Re-entry dates come from the CelesTrak catalog.
-function legacyMissions(sentinel1, landsat) {
-  const old = { through:undefined, swathNote:undefined, swathSource:undefined }
-  return [
-    {
-      id:'terra', norad:25994, name:'Terra', alias:'EOS AM-1 MOD14',
-      agencies: { NASA: nasa('terra') },
-      image:'terra.webp', credit:'NASA', launch:'1999-12-18', ended:'2026-12-01', altitude:690,
-      artSource: nasa('terra'),
-      sensor:'MODIS', instrument:'Moderate Resolution Imaging Spectroradiometer', tech:'Thermal',
-      measures:['fire'], swath:2330, sunlit:false, pixel:'1 km', km:1,
-      interval:12, frequency:'Twice daily', cycle:'once by day, once by night', coverage:'Global',
-      product:'MCD14ML', provider:'NASA FIRMS', data:firms+'download/',
-      source:laads+'MOD14', reference:'https://mcst.gsfc.nasa.gov/news/terra-modis-end-science',
-      note:'Terra recorded fires for more than 26 years, usually in the late morning and evening. Aqua passes in the afternoon and at night, so do not mix the two when you compare years. NASA turned off MODIS on Terra on 1 December 2026.'
-    },
-    sister(sentinel1, {
-      ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A',
-      launch:'2014-04-03', ended:'2026-06-29', together:'6 days with 1B until 2021',
-      note:'Sentinel-1A took radar images with the same geometry from October 2014 to June 2026. That makes it a good choice for comparing coasts, forests and lakes over many years. Calm water looks dark in the images, so floods stand out.'
-    }),
-    sister(sentinel1, {
-      ...old, id:'sentinel_1b', family:'Sentinel-1A/B', norad:41456, name:'Sentinel-1B', alias:'S1B',
-      launch:'2016-04-25', ended:'2021-12-23', together:'6 days with 1A',
-      note:'Sentinel-1B stopped sending images after a power failure on 23 December 2021. Until then it flew six days apart from Sentinel-1A, so together they show changes from week to week. Calm water looks dark in the images, so floods stand out.'
-    }),
-    sister(landsat, {
-      ...old, id:'landsat_7', family:'Landsat 5/7', norad:25682, name:'Landsat 7', alias:'L7 Landsat-7 NDVI NBR',
-      agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-7', NASA: nasa('landsat-7') },
-      image:'ls7.jpg', launch:'1999-04-15', ended:'2024-01-19', together:'8 days with Landsat 5 until 2011', artSource: nasa('landsat-7'), reference: nasa('landsat-7'),
-      sensor:'ETM+', instrument:'Enhanced Thematic Mapper Plus', product:'LE07 Level-2 SR',
-      note:'A mirror that corrected the scan lines failed on 31 May 2003. Images after that date, called SLC-off, have striped gaps that cover about 22% of each scene.'
-    }),
-    sister(landsat, {
-      ...old, id:'landsat_5', family:'Landsat 5/7', norad:14780, name:'Landsat 5', alias:'L5 Landsat-5 NDVI NBR',
-      agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-5', NASA: nasa('landsat-5') },
-      image:'ls5.webp', launch:'1984-03-01', ended:'2012-05-05', together:'8 days with Landsat 7 from 1999', artSource: nasa('landsat-5'), reference: nasa('landsat-5'),
-      sensor:'TM', instrument:'Thematic Mapper', product:'LT05 Level-2 SR',
-      note:'Compare these images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Some regions have few images, because Landsat 5 sent them straight to the ground stations in view. Regular imaging stopped in November 2011.'
-    }),
-    {
-      id:'envisat', norad:27386, name:'Envisat', alias:'Environmental Satellite MERIS algae phytoplankton turbidity chlorophyll',
-      agencies: { ESA: 'https://earth.esa.int/eogateway/missions/envisat' },
-      image:'envisat.jpg', credit:'ESA', launch:'2002-03-01', ended:'2012-04-08', altitude:774,
-      artSource: 'https://earth.esa.int/eogateway/missions/envisat',
-      sensor:'MERIS', instrument:'Medium Resolution Imaging Spectrometer', tech:'Optical',
-      measures:['ocean','quality'], swath:1150, sunlit:true, pixel:'300 m', km:0.3,
-      interval:72, frequency:'3 days', cycle:'to cover the globe', coverage:'Global waters',
-      product:'MERIS_L2_FRS_OC', provider:'NASA Earthdata', data:earthdata+'MERIS_L2_FRS_OC',
-      source:'https://earth.esa.int/eogateway/instruments/meris', reference:'https://earth.esa.int/eogateway/missions/envisat',
-      note:'MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight tonnes it is one of the largest pieces of debris in orbit.'
-    },
-    {
-      id:'alos', norad:28931, name:'ALOS', alias:'Daichi PALSAR L-band',
-      agencies: { JAXA: 'https://global.jaxa.jp/projects/sat/alos/' },
-      image:'alos.jpg', credit:'JAXA', launch:'2006-01-24', ended:'2011-04-21', altitude:692,
-      artSource: 'https://global.jaxa.jp/projects/sat/alos/',
-      sensor:'PALSAR', instrument:'Phased Array type L-band Synthetic Aperture Radar', tech:'Radar',
-      measures:['deformation','forest','flood','land'], swath:70, sunlit:false, pixel:'10 m', km:0.01,
-      interval:1104, frequency:'46 days', cycle:'until the track repeats', coverage:'Selected regions',
-      product:'PALSAR Level 1.1', provider:'Alaska Satellite Facility', data:'https://search.asf.alaska.edu/#/?dataset=ALOS',
-      source:'https://www.earthdata.nasa.gov/data/instruments/palsar', reference:'https://global.jaxa.jp/projects/sat/alos/',
-      note:'The long radar waves of PALSAR pass through leaves, so they can show ground movement even under forests. Its archive covers the 2008 Wenchuan and the 2011 Tohoku earthquakes. The values shown apply to its fine mode.'
-    },
-    {
-      id:'calipso', norad:29108, name:'CALIPSO', alias:'Cloud-Aerosol Lidar and Infrared Pathfinder profile',
-      agencies: { NASA: nasa('calipso'), CNES: 'https://cnes.fr/en/projects/calipso' },
-      image:'calipso.jpg', credit:'NASA, with CloudSat behind it', launch:'2006-04-28', ended:'2023-06-30', altitude:689,
-      artSource: nasa('calipso'),
-      sensor:'CALIOP', instrument:'Cloud-Aerosol Lidar with Orthogonal Polarization', tech:'Lidar',
-      measures:['aerosol','cloud'], swath:20, nadir:true, sunlit:false, pixel:'5 km', km:5,
-      interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
-      product:'CAL_LID_L2_05kmAPro', provider:'NASA Earthdata', data:earthdata+'CAL_LID_L2_05kmAPro-Standard-V5-00',
-      source:'https://www.eoportal.org/satellite-missions/calipso', reference:nasa('calipso'),
-      note:'CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthCARE carries a laser of another wavelength, so the two records do not simply continue each other. The 5 km resolution applies along the track. The 16-day repeat applies until September 2018, when the orbit was lowered.'
-    },
-    {
-      id:'trmm', norad:25063, name:'TRMM', alias:'Tropical Rainfall Measuring Mission typhoon hurricane',
-      agencies: { NASA: nasa('trmm'), JAXA: 'https://global.jaxa.jp/projects/sat/trmm/' },
-      image:'trmm.jpg', credit:'NASA', launch:'1997-11-27', ended:'2015-04-01', reentered:'2015-06-16', altitude:402, inclined:true,
-      artSource: nasa('trmm'),
-      sensor:'PR', instrument:'Precipitation Radar', tech:'Radar',
-      measures:['rain','storm'], swath:247, sunlit:false, pixel:'5 km', km:5,
-      interval:null, frequency:'Variable', cycle:'differs by place', coverage:'36° S to 36° N',
-      product:'GPM_2APR', provider:'NASA Earthdata', data:earthdata+'GPM_2APR',
-      source:'https://gpm.nasa.gov/missions/trmm', reference:'https://gpm.nasa.gov/missions/trmm',
-      note:'TRMM carried the first rain radar in space and covered the tropics and subtropics. GPM Core continues the record. The swath and pixel size apply after the orbit was raised in August 2001.'
-    },
-    {
-      id:'icesat', norad:27642, name:'ICESat', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
-      agencies: { NASA: nasa('icesat') },
-      image:'icesat1.webp', credit:'NASA / Ball Aerospace', launch:'2003-01-13', ended:'2009-10-11', reentered:'2010-08-30', altitude:600, inclined:true,
-      artSource: 'https://commons.wikimedia.org/wiki/File:Icesat.jpg',
-      sensor:'GLAS', instrument:'Geoscience Laser Altimeter System', tech:'Lidar',
-      measures:['ice','height'], swath:20, nadir:true, sunlit:false, pixel:'65 m', km:0.065,
-      interval:null, frequency:'Variable', cycle:'campaigns of about a month', coverage:'Global tracks',
-      product:'GLAH06', provider:'NASA Earthdata', data:earthdata+'GLAH06',
-      source:'https://nsidc.org/data/glah06/versions/34', reference:nasa('icesat'),
-      note:'Together with ICESat-2, these heights show how much a glacier or ice sheet has thinned since 2003. Their reference surfaces are about 0.7 m apart, so convert the heights first. Their tracks differ too, so compare only spots close together.'
-    }
-  ]
-}
-
-const slstr = {
-  sensor:'SLSTR', instrument:'Sea and Land Surface Temperature Radiometer', tech:'Thermal',
-  swath:1470, strips:[[-485,985]], sunlit:false, pixel:'1 km', km:1,
-  interval:24, frequency:'Daily', cycle:'on average at the equator', joint:undefined, together:undefined, coverage:'Global',
-  swathSource:wiki+'s3-slstr-instrument',
-  swathNote:'The wide scan reaches farther to the right of the flight path. Each satellite averages one pass a day at the equator.'
-}
-const thermal = [
-  {
-    ...slstr, measures:['fire'], product:'SL_2_FRP',
-    source:'https://metis.eumetsat.int/frp/',
-    note:'SLSTR finds active fires by day and night. A 1 km pixel can contain a much smaller fire, and clouds can hide it.'
-  },
-  {
-    ...slstr, measures:['heat'], product:'SL_2_LST', coverage:'Global land',
-    source:wiki+'slstr-products',
-    note:'Compare how warm a city and the fields around it are in the morning and at night. The value is the temperature of the surface under a clear sky. The air can be cooler or warmer.'
-  }
-]
-
-const gedi = {
-  alias:'ISS International Space Station laser vegetation', wmo:'iss_gedi', launch:'2018-12-05',
-  agencies:{ NASA:nasa('gedi') }, sensor:'GEDI', instrument:'Global Ecosystem Dynamics Investigation', tech:'Lidar',
-  sunlit:false, pixel:'25 m', km:0.025, swath:4.2, strips:undefined, pointing:6, coverage:'51.6° S to 51.6° N',
-  swathSource:'https://gedi.umd.edu/mission/technology/', reference:'https://gedi.umd.edu/data/products/',
-  swathNote:'GEDI can aim about 6° off track. Its eight laser tracks span 4.2 km. Each track samples 25 m spots about 60 m apart, with gaps between them.'
-}
-
-const variants = {
-  sentinel_3a:thermal, sentinel_3b:thermal,
-  geo_kompsat_2b: {
-    measures:['aerosol'], pixel:'3.5 × 8 km', product:'GEMS L2 AOD',
-    source:nier+'cntnts/60/outputs/aerosol.do',
-    note:'Follow dust or smoke across the region through the day. The amount near the ground depends on the height of the layer.'
-  },
-  noaa_21: [{
-    measures:['lights'], tech:'Low-light', product:'VJ246A1_NRT', frequency:'Nightly', interval:24, together:undefined,
-    pixel:'≈ 460 m', km:0.464, nightOnly:true, cycle:'one pass a night', coverage:'Global land',
-    data:earthdata+'VJ246A1_NRT', provider:'NASA Earthdata', source:laads+'VJ246A1_NRT',
-    note:'Night lights can reveal power outages and changes in cities. Clouds, moonlight and snow also affect brightness. Grid points are 15 arcseconds apart, about 460 m at the equator.'
-  }, {
-    measures:['aerosol'], tech:'Optical', product:'AERDB_L2_VIIRS_NOAA21', frequency:'Daily', interval:24, together:undefined,
-    pixel:'6 km', km:6, sunlit:true, cycle:'in daylight', coverage:'Global',
-    data:earthdata+'AERDB_L2_VIIRS_NOAA21', provider:'NASA Earthdata', source:'https://doi.org/10.5067/VIIRS/AERDB_L2_VIIRS_NOAA21.021',
-    note:'Follow smoke, dust and haze around the world from day to day. Aerosol optical depth tells you how much light the particles block between the ground and space. Clouds leave gaps. The 6 km pixels are directly below the satellite and grow toward the edge of the swath.'
-  }],
-  nisar: {
-    measures:['deformation'], product:'NISAR_L2_GUNW_V1', pixel:'80 m', km:0.08,
-    source:'https://nisar-docs.asf.alaska.edu/gunw/',
-    note:'Each file compares two passes, most often 12 days apart, and shows how far the ground moved toward or away from the satellite, for example after an earthquake or above a drained aquifer.'
-  },
-  iss: [{
-    measures:['heat','drought'], sensor:'ECOSTRESS', instrument:'ECOsystem Spaceborne Thermal Radiometer Experiment on Space Station',
-    agencies: { NASA: nasa('ecostress'), JPL: 'https://ecostress.jpl.nasa.gov/' }, wmo:'iss_ecostress',
-    tech:'Thermal', launch:'2018-06-29', swath:400, strips:undefined, sunlit:false, pixel:'70 m', km:0.07,
-    swathNote:'ECOSTRESS takes images only over scheduled areas.',
-    product:'ECO_L2T_LSTE', data:earthdata+'ECO_L2T_LSTE', reference:nasa('ecostress'),
-    source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/ECOL2_User_Guide_V3.pdf',
-    swathSource:'https://ecostress.jpl.nasa.gov/downloads/atbd/ECOSTRESS_L1_ATBD_Geolocation_2018-03-08.pdf',
-    note:'The Space Station passes at a different local time on each visit, so you can compare morning, afternoon and night.'
-  }, {
-    ...gedi, measures:['canopy','forest','height'], product:'GEDI02_A', data:earthdata+'GEDI02_A',
-    source:'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/GEDI02_User_Guide_V3.pdf',
-    note:'GEDI measures tree height from the time laser light takes to return from the treetops and the ground.'
-  }, {
-    ...gedi, measures:['biomass','forest'], product:'GEDI_L4A_AGB_Density_V3_2508', data:earthdata+'GEDI_L4A_AGB_Density_V3_2508',
-    source:'https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html',
-    note:'The estimates come from models that link laser heights to measurements in field plots.'
-  }],
-  meteosat_12: {
-    measures:['fire'], product:'LSA-509 MTFRPPIXEL', provider:'LSA SAF', pixel:'1 km', km:1,
-    data:'https://lsa-saf.eumetsat.int/en/data/products/fire-products/mtfrp/',
-    source:'https://lsa-saf.eumetsat.int/en/news/news/release-of-mtg-fire-radiative-power-product-as-demonstration/',
-    note:'The 10-minute steps show how a large fire grows and fades through the day. This is a demonstration product. Its checks are not finished and files can be missing. The 1 km pixels are directly below the satellite and grow toward the edge of the view.'
-  },
-  gosat_gw: {
-    measures:['soil','drought'], product:'GOSAT-GW_AMSR3_L2_SMC', pixel:'50 km', km:50, coverage:'Global land',
-    interval:72, frequency:'1–3 days', cycle:'to cover the globe',
-    data:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html', source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html',
-    note:'The method does not work near coasts and large lakes or in dense forest.'
-  },
-  sentinel_5p: [{
-    measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__NO2____HiR', source:wiki+'s5p-products',
-    note:'The value is a total for the lower atmosphere, not the concentration at street level. Clouds can leave gaps.'
-  }, {
-    measures:['aerosol'], product:'L2__AER_AI', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__AER_AI_HiR', source:wiki+'s5p-products',
-    note:'The aerosol index shows where smoke, desert dust or volcanic ash absorbs ultraviolet light, even above clouds. It is not an amount. A high layer gives a stronger signal than the same smoke near the ground.'
-  }],
-  pace: {
-    measures:['aerosol'], product:'PACE_OCI_L2_AER_UAA', pixel:'8.4 km', km:8.4, coverage:'Global',
-    data:earthdata+'PACE_OCI_L2_AER_UAA', source:'https://oceandata.sci.gsfc.nasa.gov/files/atbd/atbd-obdaac-aerosol-UAA.pdf#page=20',
-    note:'Aerosol optical depth tells you how much light the particles block. Their size and how strongly they absorb help to tell smoke from dust.'
-  },
-  landsat_9: {
-    measures:['heat'], sensor:'TIRS-2', instrument:'Thermal Infrared Sensor 2', tech:'Thermal',
-    product:'LC09 Level-2 ST', pixel:'100 m', km:0.1,
-    source:'https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature',
-    note:'Compare the surface temperature of a city with the surrounding countryside. Landsat measures heat at 100 m and reports it on a 30 m grid. Processing also uses reflected sunlight, so this product needs daylight.'
-  }
-}
-
-// The files with the phase of the signal, for ground movement only.
-for (const id of ['sentinel_1a','sentinel_1b','sentinel_1c','sentinel_1d']) variants[id] = {
-  measures:['deformation'], product:'IW SLC', pixel:'5 × 20 m', km:0.02,
-  note:'Two images of the same place, taken on different days, show how far the ground moved, for example after an earthquake or above a mine. Both must come from the same track. The resolution applies before any averaging.'
-}
-const [lights, haze] = variants.noaa_21
-variants.noaa_20 = [
-  { ...lights, product:'VJ146A1', data:earthdata+'VJ146A1', source:'https://doi.org/10.5067/VIIRS/VJ146A1.002' },
-  { ...haze, product:'AERDB_L2_VIIRS_NOAA20', data:earthdata+'AERDB_L2_VIIRS_NOAA20', source:'https://doi.org/10.5067/VIIRS/AERDB_L2_VIIRS_NOAA20.021' }
-]
-variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
 
 // One satellite can offer different products with independent footprints.
 export const products = missions.flatMap(m => {
