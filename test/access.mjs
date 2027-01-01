@@ -46,7 +46,7 @@ test('every product has years, a level and names that a reader can cite', () => 
 test('data filters find open and fast products', () => {
   const names = filters => select(filters).list.map(m => m.name).sort()
   assert.deepEqual(names({ account: 'None', opens: 'Map software' }), ['Aqua', 'Landsat 1', 'Landsat 7', 'Landsat 9', 'NOAA-21', 'RADARSAT-1', 'Sentinel-2C', 'Tanager-1'])
-  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Metop-C', 'Sentinel-3B', 'Sentinel-5P'])
+  assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Sentinel-3B', 'Sentinel-5P'])
   assert.deepEqual(names({ opens: 'Spreadsheet' }), ['Aqua', 'Meteosat-12', 'NOAA-21', 'Suomi NPP', 'Tanager-1', 'Terra'])
   assert.deepEqual(names({ account: 'None', measures: ['methane'] }), ['Tanager-1'])
   for (const [key, , choices] of dataFields(productKey)) for (const [value] of choices) assert.ok(names({ [key]: String(value) }).length, key + ' ' + value)

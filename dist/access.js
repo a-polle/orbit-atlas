@@ -95,7 +95,7 @@ const records = {
     files: searchEarthdata('OCO2_L2_Lite_FP'), id: ['NASA product ID', 'OCO2_L2_Lite_FP'], validation: 'https://ocov2.jpl.nasa.gov/science/validation/'
   },
   goes_19: {
-    kind: 'Map', level: 2, gives: 'Maps of the fires in the Americas with their temperature and radiative power, updated every 10 minutes.',
+    kind: 'Map', level: 2, gives: 'Maps of the fires in the Americas with their radiative power, updated every 10 minutes. Use only mask codes 10, 11, 30 and 31, because the others contain many false alarms.',
     format: 'NetCDF', opens: python, account: 'None', hours: 1, arrives: 'Within minutes', size: '2 MB',
     from: '2024-10-17', doi: '10.7289/V5X065CR', terms: terms.noaa, ee: 'NOAA/GOES/19/FDCF',
     files: [['Open archive', 'https://noaa-goes19.s3.amazonaws.com/index.html#ABI-L2-FDCF/']], map: fireMap,
@@ -330,11 +330,11 @@ Object.assign(records, {
   }),
   'noaa_20:SNDRJ1IML2CCPRET': nasa('SNDRJ1IML2CCPRET', {
     kind: 'Points', gives: 'Profiles of temperature, water vapor and several gases at up to 100 heights, each with its uncertainty.',
-    hours: 441, arrives: 'About 18 days', size: '20 MB', from: '2018-02-17', version: '2', doi: '10.5067/LESQUBLWS18H'
+    hours: 1400, arrives: '1 to 3 months, in monthly batches', size: '20 MB', from: '2018-02-17', version: '2', doi: '10.5067/LESQUBLWS18H'
   }),
   'noaa_20:FLASH_TISA_NOAA20': nasa('FLASH_TISA_NOAA20', {
     ...grid, gives: 'Daily world maps of reflected sunlight, of the heat that leaves Earth and of the radiation at the ground.',
-    hours: 64, arrives: '2 to 3 days', size: '200 MB', from: '2023-12-31', version: '1A', doi: '10.5067/NOAA20/CERES/FLASH_TISA_L3.001A', search: undefined, id: ['NASA product ID', 'FLASH_TISA_NOAA20']
+    hours: 84, arrives: 'About 3½ days', size: '200 MB', from: '2024-01-01', version: '1A', doi: '10.5067/NOAA20/CERES/FLASH_TISA_L3.001A', search: undefined, id: ['NASA product ID', 'FLASH_TISA_NOAA20']
   }),
   'aqua:MYD13Q1': nasa('MYD13Q1', {
     ...grid, gives: 'Maps of the vegetation indices NDVI and EVI on a 250 m grid, with the day on which each pixel was seen.',
@@ -367,22 +367,22 @@ Object.assign(records, {
     search: { archive: 'copernicus', id: 'SENTINEL-3', name: 'S3B_SR_2_WAT', line: true }
   },
   'sentinel_5p:L2__CO____': alike(records.sentinel_5p, {
-    gives: 'Each pixel shows the total amount of carbon monoxide above it, along with a quality score.',
+    gives: 'Each pixel shows the total amount of carbon monoxide above it. Use only pixels with a qa_value above 0.5.',
     size: '23 MB early, 220 MB final', doi: [['10.57780/esa-02298c4', 'version 3'], ['10.5270/S5P-bj3nry0', 'version 2']], ee: 'COPERNICUS/S5P/OFFL/L3_CO',
     files: searchEarthdata('S5P_L2__CO_____HiR'), map: gas('CO'), validation: tropomi + 'index.php/carbon-monoxide', search: { id: 'S5P_L2__CO_____HiR', early: 'S5P_L2__CO_____HiR_NRT' }
   }),
   'sentinel_5p:L2__SO2___': alike(records.sentinel_5p, {
-    gives: 'Each pixel shows the total amount of sulfur dioxide above it, along with a quality score.',
+    gives: 'Each pixel shows the total amount of sulfur dioxide above it. Use only pixels with a qa_value above 0.5.',
     size: '115 MB early, 1.1 GB final', doi: [['10.57780/esa-2efbc88', 'version 3'], ['10.5270/S5P-74eidii', 'version 2']], ee: 'COPERNICUS/S5P/OFFL/L3_SO2',
     files: searchEarthdata('S5P_L2__SO2____HiR'), map: gas('SO2'), validation: tropomi + 'index.php/sulphur-dioxide', search: { id: 'S5P_L2__SO2____HiR', early: 'S5P_L2__SO2____HiR_NRT' }
   }),
   'sentinel_5p:L2__HCHO__': alike(records.sentinel_5p, {
-    gives: 'Each pixel shows the amount of formaldehyde in the lower atmosphere above it, along with a quality score.',
+    gives: 'Each pixel shows the amount of formaldehyde in the lower atmosphere above it. Use only pixels with a qa_value above 0.5.',
     size: '80 MB early, 730 MB final', from: '2018-05-07', doi: [['10.57780/esa-d399888', 'version 3'], ['10.5270/S5P-vg1i7t0', 'version 2']], ee: 'COPERNICUS/S5P/OFFL/L3_HCHO',
     files: searchEarthdata('S5P_L2__HCHO___HiR'), map: gas('HCHO'), validation: tropomi + 'index.php/formaldehyde', search: { id: 'S5P_L2__HCHO___HiR', early: 'S5P_L2__HCHO___HiR_NRT' }
   }),
   'sentinel_5p:L2__O3____': alike(records.sentinel_5p, {
-    gives: 'Each pixel shows the total amount of ozone above it, along with a quality score.',
+    gives: 'Each pixel shows the total amount of ozone above it. Use only pixels with a qa_value above 0.5.',
     size: '35 MB early, 330 MB final', doi: [['10.57780/esa-368a800', 'version 3'], ['10.5270/S5P-ft13p57', 'version 2']], ee: 'COPERNICUS/S5P/OFFL/L3_O3',
     files: searchEarthdata('S5P_L2__O3_TOT_HiR'), map: gas('O3'), validation: tropomi + 'index.php/total-ozone', search: { id: 'S5P_L2__O3_TOT_HiR', early: 'S5P_L2__O3_TOT_HiR_NRT' }
   }),
@@ -395,7 +395,7 @@ Object.assign(records, {
     files: searchEarthdata('TEMPO_O3TOT_L3'), search: { id: 'TEMPO_O3TOT_L3' }
   }),
   'oco_2:OCO2_L2_Lite_SIF': nasa('OCO2_L2_Lite_SIF', {
-    kind: 'Points', gives: 'Each daily file contains quality-checked fluorescence values along the satellite’s tracks worldwide.',
+    kind: 'Points', gives: 'Each daily file contains fluorescence values along the satellite’s tracks worldwide. Use only those with Quality_Flag 0 or 1.',
     hours: 1460, arrives: 'About 2 months', size: '22 MB per day', from: '2014-09-06', version: '11.4r from 2015, 11r before',
     doi: [['10.5067/FY448JEGNJBK', '11.4r'], ['10.5067/OTRE7KQS8AU8', '11r']], search: undefined, id: ['NASA product ID', 'OCO2_L2_Lite_SIF']
   }),
@@ -414,11 +414,11 @@ Object.assign(records, {
     search: { version: '003', file: /_ETdaily\.tif$/ }
   }),
   'iss:OCO3_L2_Lite_FP': nasa('OCO3_L2_Lite_FP', {
-    kind: 'Points', gives: 'Each daily file contains corrected, quality-checked carbon dioxide measurements along the tracks worldwide.',
+    kind: 'Points', gives: 'Each daily file contains corrected carbon dioxide measurements along the tracks worldwide. Use only those with xco2_quality_flag 0.',
     hours: 1088, arrives: 'About 6 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '80 MB per day', from: '2019-08-06', version: '11r', doi: '10.5067/8U0VGVQC7HZG', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_FP']
   }),
   'iss:OCO3_L2_Lite_SIF': nasa('OCO3_L2_Lite_SIF', {
-    kind: 'Points', gives: 'Each daily file contains quality-checked fluorescence values along the tracks worldwide.',
+    kind: 'Points', gives: 'Each daily file contains fluorescence values along the tracks worldwide. Use only those with Quality_Flag 0 or 1.',
     hours: 1303, arrives: 'About 8 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: '10.5067/BOAS71QCXZHD', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
   }),
   'smap:SMAP_JPL_L2B_SSS_CAP_V5': nasa('SMAP_JPL_L2B_SSS_CAP_V5', {
@@ -462,12 +462,12 @@ Object.assign(records, {
     hours: 2, arrives: 'About 2 hours', size: '3.5 MB per orbit', from: '2019-10-22', terms: terms.metop
   }),
   'metop_c:IASI Level-2 IASSND02': eumetsat('EO:EUM:DAT:METOP:IASSND02', {
-    kind: 'Points', gives: 'Profiles of temperature and humidity, and amounts of ozone, carbon monoxide, methane and carbon dioxide, for each spot.',
+    kind: 'Points', gives: 'Profiles of temperature and humidity, and amounts of ozone and carbon monoxide, for each spot.',
     format: 'EPS native or NetCDF', hours: 3.5, arrives: 'About 3½ hours', size: '160–175 MB per orbit', from: '2019-10-24'
   }),
   'metop_c:IASI Level-2 CO': eumetsat('EO:EUM:DAT:METOP:IASIL2COX', {
     kind: 'Points', gives: 'The total amount of carbon monoxide and its amount in 19 layers, for each spot.',
-    hours: 1, arrives: 'About 40 minutes', size: 'Up to 14 MB', from: '2024-07-15', validation: 'https://amt.copernicus.org/articles/18/129/2025/'
+    format: 'BUFR', hours: 2, arrives: '1 to 2 hours', size: '0.4 MB', from: '2024-07-15', validation: 'https://amt.copernicus.org/articles/18/129/2025/'
   }),
   'metop_c:GOME-2 Level-2 NTO': eumetsat('EO:EUM:DAT:METOP:NTO', {
     kind: 'Map', gives: 'Total amounts of ozone, nitrogen dioxide, sulfur dioxide and formaldehyde above each pixel.',
@@ -538,12 +538,12 @@ const active = {
     search: { id: 'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01', early: 'JASON_CS_S6A_L2_ALT_HR_STD_OST_NRT_F', final: undefined }
   }),
   goes_18: like('goes_19', {
-    gives: 'Fire locations, temperatures and radiative power from the Pacific to the Americas, updated every 10 minutes.', from: '2022-05-11', size: '1 MB', ee: 'NOAA/GOES/18/FDCF',
+    gives: 'Maps of the fires from the Pacific to the Americas with their radiative power, updated every 10 minutes. Use only mask codes 10, 11, 30 and 31, because the others contain many false alarms.', from: '2022-05-11', size: '1 MB', ee: 'NOAA/GOES/18/FDCF',
     files: [['Open archive', 'https://noaa-goes18.s3.amazonaws.com/index.html#ABI-L2-FDCF/']], id: ['Folder at Amazon', 's3://noaa-goes18/ABI-L2-FDCF/']
   }),
   'goes_18:GLM-L2-LCFA': like('goes_19:GLM-L2-LCFA', { from: '2022-09-19', files: [['Open archive', 'https://noaa-goes18.s3.amazonaws.com/index.html#GLM-L2-LCFA/']], id: ['Folder at Amazon', 's3://noaa-goes18/GLM-L2-LCFA/'] }),
   gosat: like('oco_2', {
-    gives: 'Each daily file contains corrected, quality-checked carbon dioxide measurements for single spots worldwide.', hours: 2000, arrives: 'In batches, every 2 to 3 months', size: '1.3 MB per day',
+    gives: 'Each daily file contains corrected carbon dioxide measurements for single spots worldwide. Use only those with xco2_quality_flag 0.', hours: 2000, arrives: 'In batches, every 2 to 3 months', size: '1.3 MB per day',
     from: '2009-04-18', to: '2026-11-11', version: '11.0', doi: '10.5067/UAY6VJYTS8OD', files: searchEarthdata('ACOS_L2_Lite_FP'), id: ['NASA product ID', 'ACOS_L2_Lite_FP'], validation: undefined
   }),
   metop_b: like('metop_c', { from: '2012-10-29', files: searchEarthdata('ASCATB-L2-Coastal'), search: { id: 'ASCATB-L2-Coastal' } }),

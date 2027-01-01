@@ -188,7 +188,7 @@ VIIRS, since 5 Jan 2018, 375 m, daily (in daylight)<br>
 Each pixel has a value from 0 to 100 for how strongly it looks like snow. The value is not the share of ground that snow covers. Clouds and the polar night leave gaps.</li>
 <li><b>Burn scars</b>. <a href="https://search.earthdata.nasa.gov/search?q=VJ164A1">VJ164A1</a> at NASA Earthdata<br>
 VIIRS, since 1 Feb 2018, 500 m, monthly (one map)<br>
-Each pixel shows on which day of the month it burned. Treat farmland with caution, because burned fields are hard to map reliably. Fires much smaller than a pixel can be missed.</li>
+Each pixel shows on which day of the month it burned. Treat farmland with caution, because burned fields are hard to map reliably. Small fires can be missed, because the sensor sees 750 m and the map only has a finer grid.</li>
 <li><b>Sea surface temperature</b>. <a href="https://search.earthdata.nasa.gov/search?q=VIIRS_N20-STAR-L2P-v2.80">VIIRS_N20-STAR-L2P-v2.80</a> at NASA Earthdata<br>
 VIIRS, since 5 Jan 2018, 750 m, twice daily (once by day, once by night)<br>
 Temperature of the sea surface by day and night, under a clear sky. Use only values with quality level 5, because others can contain clouds. Pixels grow to about 1.5 km at the edge of the swath.</li>
@@ -197,9 +197,9 @@ OMPS, since 16 Jan 2018, 13 × 17 km, daily (in daylight)<br>
 The total amount of ozone between the ground and space. Look at Antarctica from September to November to see the ozone hole. The sensor needs sunlight, so the polar night stays empty.</li>
 <li><b>Air temperature and humidity, Ozone (O₃), Carbon monoxide (CO)</b>. <a href="https://search.earthdata.nasa.gov/search?q=SNDRJ1IML2CCPRET">SNDRJ1IML2CCPRET</a> at NASA Earthdata<br>
 CrIS, since 17 Feb 2018, ≈ 50 km, twice daily (once by day, once by night)<br>
-Air temperature and water vapor at many heights, from the ground to the stratosphere, along with ozone, carbon monoxide and methane. The method fills in from a weather model where the sensor sees little, so do not use it for climate trends. Thick rain clouds leave gaps.</li>
+Air temperature and water vapor at many heights, from the ground to the stratosphere, along with ozone, carbon monoxide and methane. The method fills in from a weather model where the sensor sees little, so do not use it for climate trends. Multiply the variable co_mmr_midtrop by 0.64 to correct a known error.</li>
 <li><b>Radiation</b>. <a href="https://search.earthdata.nasa.gov/search?q=FLASH_TISA_NOAA20">FLASH_TISA_NOAA20</a> at NASA Earthdata<br>
-CERES, since 31 Dec 2023, 1° (≈ 110 km), daily (one global map)<br>
+CERES, since 1 Jan 2024, 1° (≈ 110 km), daily (one global map)<br>
 How much sunlight Earth reflects and how much heat it sends back to space, day by day. These fast maps are not made for climate trends, so NASA recommends its CERES EBAF record for them.</li>
 </ul>
 </section>
@@ -221,10 +221,10 @@ TROPOMI, since 30 Apr 2018, 5.5 × 7 km, daily (in daylight)<br>
 Carbon monoxide comes from fires, traffic and industry. It stays in the air for weeks, so you can follow smoke across an ocean. Low clouds do not hide it, but the value then counts mainly the air above them.</li>
 <li><b>Sulfur dioxide (SO₂)</b>. <a href="https://search.earthdata.nasa.gov/search?q=S5P_L2__SO2____HiR">L2__SO2___</a> at NASA Earthdata<br>
 TROPOMI, since 30 Apr 2018, 3.5 × 5.5 km, daily (in daylight)<br>
-Volcanoes, coal power plants and smelters stand out as sources of sulfur dioxide. Weak sources disappear in the noise of a single day, so average many days to see them.</li>
+Volcanoes, coal power plants and smelters stand out as sources of sulfur dioxide. Weak sources only show in the average of many days. The main value is meant for gas near the ground. For volcanic clouds, the file has others for 1, 7 and 15 km height.</li>
 <li><b>Formaldehyde (HCHO)</b>. <a href="https://search.earthdata.nasa.gov/search?q=S5P_L2__HCHO___HiR">L2__HCHO__</a> at NASA Earthdata<br>
 TROPOMI, since 7 May 2018, 3.5 × 5.5 km, daily (in daylight)<br>
-Formaldehyde forms when vapors from plants, fires, traffic and industry react in the air, so it shows where such vapors come from. Single pixels are noisy. Average several days or a larger area.</li>
+Formaldehyde forms when vapors from plants, fires, traffic and industry react in the air, so it shows where such vapors come from. Single pixels are noisy, so average several days or a larger area. Values are about 30% too high in clean air and 30% too low in polluted air.</li>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=S5P_L2__O3_TOT_HiR">L2__O3____</a> at NASA Earthdata<br>
 TROPOMI, since 30 Apr 2018, 3.5 × 5.5 km, daily (in daylight)<br>
 The total amount of ozone between the ground and space, for example to follow the ozone hole over Antarctica. On average the final values are about 1% higher than those of stations on the ground. They say nothing about ozone at street level.</li>
@@ -299,7 +299,7 @@ ABI, since 17 Oct 2024, 2 km, 10 min (full view of Earth)<br>
 GOES-East keeps the Americas in view as fires develop. Each pixel spans about 2 km directly below the satellite and covers more ground near the edge of the image.</li>
 <li><b>Lightning, Storms</b>. <a href="https://noaa-goes19.s3.amazonaws.com/index.html#ABI-L2-FDCF/">GLM-L2-LCFA</a> at NOAA Open Data<br>
 GLM, since 15 Jan 2025, 8 km, continuous<br>
-GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. It finds 70 to 90% of all flashes. One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.</li>
+GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. It finds about nine of ten flashes, and fewer over the northwest of the United States. One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.</li>
 </ul>
 </section>
 <section id="goes_18">
@@ -311,7 +311,7 @@ ABI, since 11 May 2022, 2 km, 10 min (full view of Earth)<br>
 GOES-West watches the Pacific, from New Zealand to Hawaii and Alaska, and the west of the Americas. Each pixel spans about 2 km directly below the satellite and covers more ground near the edge of the image.</li>
 <li><b>Lightning, Storms</b>. <a href="https://noaa-goes18.s3.amazonaws.com/index.html#ABI-L2-FDCF/">GLM-L2-LCFA</a> at NOAA Open Data<br>
 GLM, since 19 Sept 2022, 8 km, continuous<br>
-GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. It finds 70 to 90% of all flashes. One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.</li>
+GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. It finds about three of four flashes, and fewer over most of the mainland United States, which lies near the edge of its view. One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.</li>
 </ul>
 </section>
 <section id="metop_c">
@@ -320,13 +320,13 @@ GLM sees lightning from above, by day and night, also when a flash stays inside 
 <ul>
 <li><b>Ocean wind, Storms</b>. <a href="https://search.earthdata.nasa.gov/search?q=ASCATC-L2-Coastal">ASCATC-L2-Coastal</a> at NASA Earthdata<br>
 ASCAT, since 22 Oct 2019, 25 km, 1.5 days (to cover the globe), daily in most places with Metop-B<br>
-ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.</li>
+ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.</li>
 <li><b>Air temperature and humidity, Ozone (O₃), Carbon monoxide (CO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:IASSND02">IASI Level-2 IASSND02</a> at EUMETSAT Data Store<br>
 IASI, since 24 Oct 2019, 12 km, twice daily (in the morning and the evening), three to five times a day with Metop-B<br>
-Air temperature and humidity at many heights, which weather forecasts depend on. The same file has ozone, carbon monoxide, methane and carbon dioxide. Few profiles reach the ground where clouds are in the way.</li>
+Air temperature and humidity at many heights, which weather forecasts depend on. Profiles exist for most spots, also under clouds, but they are less accurate there. The same file has ozone and carbon monoxide. Its methane and carbon dioxide are only a trial.</li>
 <li><b>Carbon monoxide (CO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:IASIL2COX">IASI Level-2 CO</a> at EUMETSAT Data Store<br>
 IASI, since 15 Jul 2024, 12 km, twice daily (in the morning and the evening), three to five times a day with Metop-B<br>
-Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It is most sensitive a few kilometers above the ground.</li>
+Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It cannot see through clouds, so leave out the values with QFLAG 0.</li>
 <li><b>Ozone (O₃), Nitrogen dioxide (NO₂), Sulfur dioxide (SO₂), Formaldehyde (HCHO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:NTO">GOME-2 Level-2 NTO</a> at EUMETSAT Data Store<br>
 GOME-2, since 15 Jul 2024, 40 × 80 km, 1.5 days (to cover the globe), daily with Metop-B<br>
 Ozone, nitrogen dioxide, sulfur dioxide and formaldehyde in one file. The pixels are much larger than those of Sentinel-5P. Metop passes in the morning and Sentinel-5P after noon, so together they show how the air changes in between.</li>
@@ -341,10 +341,10 @@ ASCAT, since 29 Oct 2012, 25 km, 1.5 days (to cover the globe), daily in most pl
 Metop-B carries the same wind radar as Metop-C. Its files start in October 2012, seven years earlier. Together with the radars on ERS, QuikSCAT and Metop-A, the record of ocean winds goes back to 1991.</li>
 <li><b>Air temperature and humidity, Ozone (O₃), Carbon monoxide (CO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:IASSND02">IASI Level-2 IASSND02</a> at EUMETSAT Data Store<br>
 IASI, since 18 Jun 2013, 12 km, twice daily (in the morning and the evening), three to five times a day with Metop-C<br>
-Air temperature and humidity at many heights, which weather forecasts depend on. The same file has ozone, carbon monoxide, methane and carbon dioxide. Few profiles reach the ground where clouds are in the way.</li>
+Air temperature and humidity at many heights, which weather forecasts depend on. Profiles exist for most spots, also under clouds, but they are less accurate there. The same file has ozone and carbon monoxide. Its methane and carbon dioxide are only a trial.</li>
 <li><b>Carbon monoxide (CO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:IASIL2COX">IASI Level-2 CO</a> at EUMETSAT Data Store<br>
 IASI, since 1 Jan 2024, 12 km, twice daily (in the morning and the evening), three to five times a day with Metop-C<br>
-Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It is most sensitive a few kilometers above the ground.</li>
+Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It cannot see through clouds, so leave out the values with QFLAG 0.</li>
 <li><b>Ozone (O₃), Nitrogen dioxide (NO₂), Sulfur dioxide (SO₂), Formaldehyde (HCHO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:NTO">GOME-2 Level-2 NTO</a> at EUMETSAT Data Store<br>
 GOME-2, since 15 Jul 2024, 40 × 80 km, 1.5 days (to cover the globe), daily with Metop-C<br>
 Ozone, nitrogen dioxide, sulfur dioxide and formaldehyde in one file. The pixels are much larger than those of Sentinel-5P. Metop passes in the morning and Sentinel-5P after noon, so together they show how the air changes in between.</li>
@@ -377,7 +377,7 @@ GOSAT-2 measures methane and carbon dioxide at the same spots. Cloud cover and t
 <ul>
 <li><b>Carbon dioxide (CO₂)</b>. <a href="https://search.earthdata.nasa.gov/search?q=ACOS_L2_Lite_FP">ACOS_L2_Lite_FP</a> at NASA Earthdata<br>
 TANSO-FTS, 18 Apr 2009 to 11 Nov 2026, 10.5 km, 3 days (until the track repeats)<br>
-GOSAT has measured carbon dioxide since April 2009, longer than any other satellite still at work. This product uses the same method as OCO-2, so the two records can be combined. NASA adds new files every two to three months.</li>
+GOSAT was built to measure carbon dioxide and has done so since April 2009, more than five years longer than OCO-2. This product uses the same method as the one of OCO-2, which makes the two easier to compare. NASA adds new files every two to three months.</li>
 </ul>
 </section>
 <section id="aqua">
@@ -392,7 +392,7 @@ MODIS, since 4 Jul 2002, 250 m, 16 days (one map)<br>
 MODIS has mapped how green the land is since 2002, so you can compare a season with more than twenty others. Aqua has passed later in the day every year since 2022. That changes the light, so check recent trends with NOAA-20.</li>
 <li><b>Land surface temperature</b>. <a href="https://search.earthdata.nasa.gov/search?q=MYD11A1">MYD11A1</a> at NASA Earthdata<br>
 MODIS, since 4 Jul 2002, 1 km, twice daily (once by day, once by night)<br>
-Daily maps of land surface temperature, one for the day and one for the night, since 2002. Aqua has passed later in the day every year since 2022, so its recent daytime values are not directly comparable with older ones.</li>
+Daily maps of land surface temperature, one for the day and one for the night, since 2002. Clouds leave gaps. Aqua has passed later in the day every year since 2022, so its recent daytime values are not directly comparable with older ones.</li>
 <li><b>Evapotranspiration, Drought</b>. <a href="https://search.earthdata.nasa.gov/search?q=MYD16A2GF">MYD16A2GF</a> at NASA Earthdata<br>
 MODIS, 4 Jul 2002 to 27 Dec 2025, 500 m, 8 days (one map)<br>
 This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. Deserts, cities and wetlands have no values. This version fills cloudy days better and appears once a year. For the current year, use MYD16A2.</li>

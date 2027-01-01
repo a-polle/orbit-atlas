@@ -87,7 +87,7 @@ const metop = {
   source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
   swathSource:oscar+'ascat',
   swathNote:'The radar sees a strip of about 550 km on each side. Between them, about 700 km below the satellite stay empty.',
-  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.'
+  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.'
 }
 
 const gems = {
@@ -185,7 +185,7 @@ const all = [
     product:'ACOS_L2_Lite_FP', provider:'NASA Earthdata', data:earthdata+'ACOS_L2_Lite_FP',
     source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/ACOS_GOSAT/ACOS_B11_L2_Lite_Data_Users_Guide_20260414.pdf',
     reference:'https://www.gosat.nies.go.jp/en/', swathSource:oscar+'tanso_fts',
-    note:'GOSAT has measured carbon dioxide since April 2009, longer than any other satellite still at work. This product uses the same method as OCO-2, so the two records can be combined. NASA adds new files every two to three months.'
+    note:'GOSAT was built to measure carbon dioxide and has done so since April 2009, more than five years longer than OCO-2. This product uses the same method as the one of OCO-2, which makes the two easier to compare. NASA adds new files every two to three months.'
   }),
   {
     norad: 27424, measures: ['fire'], tech: 'Thermal', swath: 2330, sunlit: false,
@@ -193,7 +193,7 @@ const all = [
     id: 'aqua', name: 'Aqua', alias: 'EOS PM-1 MYD14',
     agencies: { NASA: nasa('aqua') },
     sensor: 'MODIS', instrument: 'Moderate Resolution Imaging Spectroradiometer',
-    image: 'aqua.webp', credit: 'NASA', launch: '2002-05-04', through: 2027, altitude: 705,
+    image: 'aqua.webp', credit: 'NASA', launch: '2002-05-04', through: 2027, altitude: 690,
     artSource: nasa('aqua'),
     pixel: '1 km', km: 1, interval: 12, frequency: 'Twice daily', cycle: 'once by day, once by night',
     coverage: 'Global',
@@ -224,7 +224,7 @@ const all = [
   {
     id:'aura', norad:28376, name:'Aura', alias:'EOS Chem ozone hole',
     agencies:{ NASA:nasa('aura') },
-    image:'aura.webp', credit:'NASA', artSource:'https://images.nasa.gov/details/PIA18178', launch:'2004-07-15', through:2028, altitude:705,
+    image:'aura.webp', credit:'NASA', artSource:'https://images.nasa.gov/details/PIA18178', launch:'2004-07-15', through:2028, altitude:690,
     sensor:'OMI', instrument:'Ozone Monitoring Instrument, from the Netherlands and Finland', tech:'Spectrometer',
     measures:['ozone'], swath:2600, sunlit:true, pixel:'13 × 24 km', km:24,
     interval:48, frequency:'2 days', cycle:'for a full world map', coverage:'Global',
@@ -511,7 +511,7 @@ function moreMissions() {
     {
       id:'grace_fo', wmo:'grace_c_grace_fo', norad:43476, name:'GRACE-FO', alias:'Gravity Recovery and Climate Experiment Follow-On aquifer mascon',
       agencies: { NASA: nasa('grace-fo'), GFZ: 'https://www.gfz.de/' },
-      image:'gracefo.webp', credit:'NASA', launch:'2018-05-22', through:2029, altitude:500, inclined:true,
+      image:'gracefo.webp', credit:'NASA', launch:'2018-05-22', through:2029, altitude:450, inclined:true,
       artSource: nasa('grace-fo'),
       sensor:'MWI', instrument:'Microwave Instrument, measures the distance between the two satellites', tech:'Gravity',
       measures:['storage','ice','drought'], swath:null, monthly:true, sunlit:false,

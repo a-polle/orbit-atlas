@@ -85,12 +85,12 @@ const amsr3 = name => {
 }
 
 // What the lightning mapper on GOES sees, 52° north and south and about 60° to either side.
-const flashes = lon => ({
+const flashes = (lon, share) => ({
   measures:['lightning','storm'], sensor:'GLM', instrument:'Geostationary Lightning Mapper', tech:'Lightning imager', product:'GLM-L2-LCFA',
   frequency:'Continuous', cycle:undefined, interval:1/180, pixel:'8 km', km:8, area:[[-52,lon-60],[-52,lon+60],[52,lon+60],[52,lon-60]],
   source:'https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/geostationary-lightning-mapper-glm',
   swathNote:'The camera sees lightning up to about 52° north and south.',
-  note:'GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. It finds 70 to 90% of all flashes. One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.'
+  note:'GLM sees lightning from above, by day and night, also when a flash stays inside a cloud. ' + share + ' One file covers 20 seconds. Pixels grow from 8 km below the satellite to 14 km at the edge.'
 })
 
 const archive = 'https://data.eumetsat.int/product/EO:EUM:DAT:METOP:'
@@ -101,10 +101,10 @@ const iasi = {
 }
 const metop = other => [{
   ...iasi, measures:['profile','ozone','co'], product:'IASI Level-2 IASSND02', data:archive+'IASSND02', source:archive+'IASSND02', together:'three to five times a day with ' + other,
-  note:'Air temperature and humidity at many heights, which weather forecasts depend on. The same file has ozone, carbon monoxide, methane and carbon dioxide. Few profiles reach the ground where clouds are in the way.'
+  note:'Air temperature and humidity at many heights, which weather forecasts depend on. Profiles exist for most spots, also under clouds, but they are less accurate there. The same file has ozone and carbon monoxide. Its methane and carbon dioxide are only a trial.'
 }, {
   ...iasi, measures:['co'], product:'IASI Level-2 CO', data:archive+'IASIL2COX', source:archive+'IASIL2COX', together:'three to five times a day with ' + other,
-  note:'Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It is most sensitive a few kilometers above the ground.'
+  note:'Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It cannot see through clouds, so leave out the values with QFLAG 0.'
 }, {
   measures:['ozone','air','so2','hcho'], sensor:'GOME-2', instrument:'Global Ozone Monitoring Experiment 2', tech:'Spectrometer', provider:'EUMETSAT Data Store',
   product:'GOME-2 Level-2 NTO', data:archive+'NTO', source:archive+'NTO', pixel:'40 × 80 km', km:80, swath:1920, strips:undefined, swathNote:undefined, sunlit:true, coverage:'Global',
@@ -113,7 +113,8 @@ const metop = other => [{
 }]
 
 export const variants = {
-  metop_b:metop('Metop-C'), metop_c:metop('Metop-B'), goes_18:flashes(-137), goes_19:flashes(-75.2),
+  metop_b:metop('Metop-C'), metop_c:metop('Metop-B'), goes_18:flashes(-137, 'It finds about three of four flashes, and fewer over most of the mainland United States, which lies near the edge of its view.'),
+  goes_19:flashes(-75.2, 'It finds about nine of ten flashes, and fewer over the northwest of the United States.'),
   aura: [{
     measures:['ozone'], sensor:'MLS', instrument:'Microwave Limb Sounder', tech:'Microwave limb sounder', ...at('ML2O3'), pixel:'300–650 km', km:500,
     nadir:true, swath:20, sunlit:false, interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
@@ -135,7 +136,7 @@ export const variants = {
     note:'MODIS has mapped how green the land is since 2002, so you can compare a season with more than twenty others. Aqua has passed later in the day every year since 2022. That changes the light, so check recent trends with NOAA-20.'
   }, {
     measures:['heat'], ...at('MYD11A1'), coverage:'Global land', source:lpdaac+'MOD11_User_Guide_V61.pdf',
-    note:'Daily maps of land surface temperature, one for the day and one for the night, since 2002. Aqua has passed later in the day every year since 2022, so its recent daytime values are not directly comparable with older ones.'
+    note:'Daily maps of land surface temperature, one for the day and one for the night, since 2002. Clouds leave gaps. Aqua has passed later in the day every year since 2022, so its recent daytime values are not directly comparable with older ones.'
   }, {
     measures:['evaporation','drought'], tech:'Optical', ...at('MYD16A2GF'), pixel:'500 m', km:0.5,
     interval:192, frequency:'8 days', cycle:'one map', coverage:'Global land', source:lpdaac+'MOD16_User_Guide_V61.pdf',
@@ -257,10 +258,10 @@ export const variants = {
     note:'Carbon monoxide comes from fires, traffic and industry. It stays in the air for weeks, so you can follow smoke across an ocean. Low clouds do not hide it, but the value then counts mainly the air above them.'
   }, {
     measures:['so2'], product:'L2__SO2___', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__SO2____HiR', source:guides+'S5P/S5P-L2-DLR-PUM-400E-Sentinel-5P-Level-2-Product-User-Manual-Sulphur-Dioxide-SO2-2024-2.8.0.pdf',
-    note:'Volcanoes, coal power plants and smelters stand out as sources of sulfur dioxide. Weak sources disappear in the noise of a single day, so average many days to see them.'
+    note:'Volcanoes, coal power plants and smelters stand out as sources of sulfur dioxide. Weak sources only show in the average of many days. The main value is meant for gas near the ground. For volcanic clouds, the file has others for 1, 7 and 15 km height.'
   }, {
     measures:['hcho'], product:'L2__HCHO__', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__HCHO___HiR', source:guides+'S5P/S5P-L2-DLR-PUM-400F-Sentinel-5P-Level-2-Product-User-Manual-Formaldehyde-HCHO-2022-2.4.pdf',
-    note:'Formaldehyde forms when vapors from plants, fires, traffic and industry react in the air, so it shows where such vapors come from. Single pixels are noisy. Average several days or a larger area.'
+    note:'Formaldehyde forms when vapors from plants, fires, traffic and industry react in the air, so it shows where such vapors come from. Single pixels are noisy, so average several days or a larger area. Values are about 30% too high in clean air and 30% too low in polluted air.'
   }, {
     measures:['ozone'], product:'L2__O3____', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__O3_TOT_HiR', source:guides+'S5P/S5P-L2-DLR-PUM-400A-Sentinel-5P-Level-2-Product-User-Manual-Ozone-Total-Column-2022-2.4.pdf',
     note:'The total amount of ozone between the ground and space, for example to follow the ozone hole over Antarctica. On average the final values are about 1% higher than those of stations on the ground. They say nothing about ozone at street level.'
@@ -290,7 +291,7 @@ variants.noaa_20 = [
   ...greenery(1),
   {
     ...daylight, measures:['burn'], ...at('VJ164A1'), interval:720, frequency:'Monthly', cycle:'one map', source:lpdaac+'VJ164A1_User_Guide_v1.2.pdf',
-    note:'Each pixel shows on which day of the month it burned. Treat farmland with caution, because burned fields are hard to map reliably. Fires much smaller than a pixel can be missed.'
+    note:'Each pixel shows on which day of the month it burned. Treat farmland with caution, because burned fields are hard to map reliably. Small fires can be missed, because the sensor sees 750 m and the map only has a finer grid.'
   }, {
     measures:['sst'], ...at('VIIRS_N20-STAR-L2P-v2.80'), pixel:'750 m', km:0.75, coverage:'Global waters', together:undefined, source:'https://doi.org/10.5067/GHV20-2PO28',
     note:'Temperature of the sea surface by day and night, under a clear sky. Use only values with quality level 5, because others can contain clouds. Pixels grow to about 1.5 km at the edge of the swath.'
@@ -301,7 +302,7 @@ variants.noaa_20 = [
   }, {
     measures:['profile','ozone','co'], sensor:'CrIS', instrument:'Cross-track Infrared Sounder, used together with the microwave sounder ATMS', tech:'Infrared sounder', ...at('SNDRJ1IML2CCPRET'),
     pixel:'≈ 50 km', km:50, swath:2200, together:undefined, source:guides+'Sounder/CLIMCAPS.V2.Test.Report.pdf', swathSource:oscar+'cris',
-    note:'Air temperature and water vapor at many heights, from the ground to the stratosphere, along with ozone, carbon monoxide and methane. The method fills in from a weather model where the sensor sees little, so do not use it for climate trends. Thick rain clouds leave gaps.'
+    note:'Air temperature and water vapor at many heights, from the ground to the stratosphere, along with ozone, carbon monoxide and methane. The method fills in from a weather model where the sensor sees little, so do not use it for climate trends. Multiply the variable co_mmr_midtrop by 0.64 to correct a known error.'
   }, {
     measures:['radiation'], sensor:'CERES', instrument:'Clouds and the Earth’s Radiant Energy System', tech:'Radiometer', ...at('FLASH_TISA_NOAA20'),
     pixel:'1° (≈ 110 km)', km:110, swath:3000, interval:24, frequency:'Daily', cycle:'one global map', together:undefined, source:'https://ceres.larc.nasa.gov/data/', swathSource:oscar+'ceres',
