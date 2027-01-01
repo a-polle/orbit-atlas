@@ -87,7 +87,7 @@ const metop = {
   source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
   swathSource:oscar+'ascat',
   swathNote:'The radar sees a strip of about 550 km on each side. Between them, about 700 km below the satellite stay empty.',
-  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Rain disturbs it little. Values are less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.'
+  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.'
 }
 
 const gems = {
@@ -227,7 +227,7 @@ const all = [
     image:'aura.webp', credit:'NASA', artSource:'https://images.nasa.gov/details/PIA18178', launch:'2004-07-15', through:2028, altitude:705,
     sensor:'OMI', instrument:'Ozone Monitoring Instrument, from the Netherlands and Finland', tech:'Spectrometer',
     measures:['ozone'], swath:2600, sunlit:true, pixel:'13 × 24 km', km:24,
-    interval:24, frequency:'Daily', cycle:'in daylight', coverage:'Global',
+    interval:48, frequency:'2 days', cycle:'for a full world map', coverage:'Global',
     product:'OMTO3', provider:'NASA Earthdata', data:earthdata+'OMTO3',
     source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/OMI/OMTO3_ReleaseDetails_V004.pdf', reference:nasa('aura'),
     swathSource:oscar+'omi',
@@ -355,16 +355,16 @@ function moreMissions() {
       product:'SWOT_L2_HR_Raster_100m_D', provider:'NASA Earthdata', data:earthdata+'SWOT_L2_HR_Raster_100m_D',
       source:'https://doi.org/10.5067/SWOT-RASTER-D',
       reference:'https://science.nasa.gov/science-research/earth-science/summary-of-the-10th-swot-applications-workshop/',
-      note:'The points of the map are 100 m apart, and each has its own uncertainty. The average over a larger area of water is more accurate than a single point.'
+      note:'The points of the map are 100 m apart, and each has its own uncertainty. The average over a larger area of water is more accurate than a single point. Until July 2023 SWOT crossed a few places daily, and since then it has covered the globe every 21 days.'
     },
     {
       id:'icesat_2', norad:43613, name:'ICESat-2', alias:'Ice Cloud and Land Elevation Satellite glaciers ice sheets',
       agencies: { NASA: nasa('icesat-2') },
-      image:'icesat.webp', credit:'NASA', launch:'2018-09-15', through:2029, altitude:475, inclined:true,
+      image:'icesat.webp', credit:'NASA', launch:'2018-09-15', through:2029, altitude:480, inclined:true,
       artSource: nasa('icesat-2'),
       sensor:'ATLAS', instrument:'Advanced Topographic Laser Altimeter System', tech:'Lidar',
       measures:['ice','height'], swath:6.6, sunlit:false,
-      swathNote:'The six laser beams trace separate paths across a strip about 6.6 km wide. Over land they can also point to either side.',
+      swathNote:'The six laser beams trace separate paths across a strip about 6.6 km wide. Between 65° south and north the satellite points to one side over land, so it does not measure the same line again there.',
       pixel:'40 m', km:0.04, interval:2184, frequency:'91 days', cycle:'until the track repeats', coverage:'Global tracks',
       product:'ATL06', provider:'NASA Earthdata', data:earthdata+'ATL06',
       source:'https://nsidc.org/sites/default/files/documents/user-guide/atl06-v007-userguide.pdf#page=8',
@@ -458,7 +458,7 @@ function moreMissions() {
       image:'iss.webp', photo:true, credit:'NASA', launch:'2022-07-15', through:2029, altitude:424, inclined:true,
       artSource: 'https://images.nasa.gov/details/iss066e081311',
       sensor:'EMIT', instrument:'Earth Surface Mineral Dust Source Investigation', tech:'Spectrometer',
-      measures:['methane'], swath:80, strips:[[-32,48]], sunlit:true,
+      measures:['methane'], swath:75, strips:[[-30,45]], sunlit:true,
       swathNote:'EMIT takes images only over scheduled areas.',
       pixel:'60 m', km:0.06, interval:null, frequency:'Variable', cycle:'differs by place', coverage:'52° S to 52° N',
       product:'EMITL2BCH4ENH', provider:'NASA Earthdata', data:earthdata+'EMITL2BCH4ENH',
@@ -480,7 +480,7 @@ function moreMissions() {
       agencies:{ EUMETSAT:'https://www.eumetsat.int/sentinel-6', NASA:nasa('sentinel-6-michael-freilich') },
       pictured:undefined, launch:'2020-11-21', through:2028,
       product:'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01', data:earthdata+'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01',
-      note:'Sentinel-6A added its measurements to the sea level record in December 2020. In January 2027 Sentinel-6B takes over from it, and 6A moves to a track between those of 6B. The 300 m resolution applies along the track.'
+      note:'Sentinel-6A was the reference satellite for the sea level record from April 2022, when it took over from Jason-3. Sentinel-6B is due to replace it in January 2027, and 6A then moves to a track between those of 6B. The 300 m resolution applies along the track.'
     }),
     ...others,
     {

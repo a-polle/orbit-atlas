@@ -231,7 +231,7 @@ const records = {
   },
   'iss:ECO_L2T_LSTE': {
     kind: 'Map', level: 2, gives: 'Maps of surface temperature with 70 m pixels. The download below is the temperature layer. Clouds are included and look cold. The layer ending in cloud.tif marks them.',
-    format: 'GeoTIFF', opens: gis, account: 'Free', hours: 91, arrives: '2 to 6 days, at times longer', size: '55 MB for all layers',
+    format: 'GeoTIFF', opens: gis, account: 'Free', hours: 91, arrives: '2 to 6 days. Nothing new since 21 December 2026, when a cooling fault on the Space Station switched ECOSTRESS off.', size: '55 MB for all layers',
     from: '2018-07-09', version: '3', doi: '10.5067/ECOSTRESS/ECO_L2T_LSTE.003', terms: terms.nasa, ee: ['NASA/ECOSTRESS/L2T_LSTE/V2', 'version 2'], series: ['ECO_L2T_LSTE', 'version 2'],
     files: searchEarthdata('ECO_L2T_LSTE'), search: { archive: 'nasa', id: 'ECO_L2T_LSTE', version: '003', file: /_LST\.tif$/ }
   },
@@ -349,14 +349,14 @@ Object.assign(records, {
     validation: 'https://modis-land.gsfc.nasa.gov/MODLAND_val.html'
   }),
   'aqua:MYD16A2GF': nasa('MYD16A2GF', {
-    kind: 'Map', level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days.',
+    kind: 'Map', level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days. The last map of a year covers 5 or 6 days.',
     format: 'HDF4', arrives: 'Once a year, in February', size: '1 MB per tile',
     from: '2002-07-04', to: '2025-12-27', version: '6.1', doi: '10.5067/MODIS/MYD16A2GF.061', search: { version: '061', file: /\.hdf$/ },
     validation: 'https://modis-land.gsfc.nasa.gov/MODLAND_val.html'
   }),
   'sentinel_3b:SL_2_WST': {
     kind: 'Map', level: 2, gives: 'Maps of sea surface temperature in kelvins, with a quality level for each pixel. Look for SL_2_WST.',
-    format: 'SAFE with NetCDF', opens: ['SNAP', ...python], account: 'Free', hours: 1, arrives: 'About 1 hour for early files', size: '25–35 MB',
+    format: 'SAFE with NetCDF', opens: ['SNAP', ...python], account: 'Free', hours: 1, arrives: 'About 1 hour for early files, longer for final ones', size: '20–40 MB early, 600 MB per orbit final',
     from: '2019-03-12', terms: terms.copernicus, files: [['Open Copernicus Browser', copernicusMap(seaWarmth)]], validation: 'https://metis.eumetsat.int/sst/',
     search: { archive: 'copernicus', id: 'SENTINEL-3', name: 'S3B_SL_2_WST', layer: seaWarmth }
   },
@@ -387,7 +387,7 @@ Object.assign(records, {
     files: searchEarthdata('S5P_L2__O3_TOT_HiR'), map: gas('O3'), validation: tropomi + 'index.php/total-ozone', search: { id: 'S5P_L2__O3_TOT_HiR', early: 'S5P_L2__O3_TOT_HiR_NRT' }
   }),
   'tempo:TEMPO_HCHO_L3': alike(records.tempo, {
-    gives: 'Hourly maps of formaldehyde from Mexico to southern Canada.', doi: '10.5067/IS-40e/TEMPO/HCHO_L3.004', ee: 'NASA/TEMPO/HCHO_L3_V4',
+    gives: 'Hourly maps of formaldehyde from Mexico to southern Canada.', doi: '10.5067/IS-40e/TEMPO/HCHO_L3.004', ee: ['NASA/TEMPO/HCHO_L3_V4_QA', 'only good values'],
     files: searchEarthdata('TEMPO_HCHO_L3'), search: { id: 'TEMPO_HCHO_L3' }
   }),
   'tempo:TEMPO_O3TOT_L3': alike(records.tempo, {
@@ -405,25 +405,25 @@ Object.assign(records, {
   }),
   'iss:EMITL2ARFL': nasa('EMITL2ARFL', {
     kind: 'Image', gives: 'Images of reflected light in 285 bands from 380 to 2,500 nm, corrected for haze and water vapor.',
-    hours: 31, arrives: '1 to 2 days', size: '1.9 GB', from: '2022-08-10', version: '2', doi: '10.5067/EMIT/EMITL2ARFL.002', ee: 'NASA/EMIT/L2A/RFL', search: { version: '002', file: /_RFL_0\d\d_[^/]*\.nc$/ }
+    hours: 31, arrives: '1 to 2 days', size: '1.9 GB', from: '2022-08-10', version: '2', doi: '10.5067/EMIT/EMITL2ARFL.002', ee: ['NASA/EMIT/L2A/RFL', 'version 1, until August 2026'], search: { version: '002', file: /_RFL_0\d\d_[^/]*\.nc$/ }
   }),
   'iss:ECO_L3T_JET': nasa('ECO_L3T_JET', {
-    kind: 'Map', level: 3, gives: 'Maps of evapotranspiration with 70 m pixels. The download below is the estimate for the whole day, in millimeters of water.',
-    format: 'GeoTIFF', opens: gis, hours: 126, arrives: 'About 5 days', size: '20 MB for all layers',
+    kind: 'Map', level: 3, gives: 'Maps of evapotranspiration with 70 m pixels. The download below is the estimate from sunrise to sunset, in millimeters of water.',
+    format: 'GeoTIFF', opens: gis, hours: 126, arrives: '2 to 5 days until November 2026, nothing newer since', size: '20 MB for all layers',
     from: '2018-07-10', version: '3 (2 for the years still being processed)', doi: [['10.5067/ECOSTRESS/ECO_L3T_JET.003', 'version 3'], ['10.5067/ECOSTRESS/ECO_L3T_JET.002', 'version 2']], series: 'ECO_L3T_JET',
     search: { version: '003', file: /_ETdaily\.tif$/ }
   }),
   'iss:OCO3_L2_Lite_FP': nasa('OCO3_L2_Lite_FP', {
     kind: 'Points', gives: 'Each daily file contains corrected, quality-checked carbon dioxide measurements along the tracks worldwide.',
-    hours: 1088, arrives: 'About 6 weeks', size: '80 MB per day', from: '2019-08-06', version: '11r', doi: '10.5067/8U0VGVQC7HZG', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_FP']
+    hours: 1088, arrives: 'About 6 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '80 MB per day', from: '2019-08-06', version: '11r', doi: '10.5067/8U0VGVQC7HZG', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_FP']
   }),
   'iss:OCO3_L2_Lite_SIF': nasa('OCO3_L2_Lite_SIF', {
     kind: 'Points', gives: 'Each daily file contains quality-checked fluorescence values along the tracks worldwide.',
-    hours: 1303, arrives: 'About 8 weeks', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: '10.5067/BOAS71QCXZHD', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
+    hours: 1303, arrives: 'About 8 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: '10.5067/BOAS71QCXZHD', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
   }),
   'smap:SMAP_JPL_L2B_SSS_CAP_V5': nasa('SMAP_JPL_L2B_SSS_CAP_V5', {
     kind: 'Map', gives: 'Maps of salinity at the sea surface with an uncertainty for each point, and of strong winds.',
-    format: 'HDF5', hours: 51, arrives: 'About 2 days', size: '20 MB per orbit', from: '2015-03-31', version: '5', doi: '10.5067/SMP50-2TOCS'
+    format: 'HDF5', hours: 51, arrives: 'About 2 days', size: '20 MB per orbit', from: '2015-03-31', gap: ['2026-05-19', '2026-05-25'], version: '5', doi: '10.5067/SMP50-2TOCS'
   }),
   'swot:SWOT_L2_HR_LakeSP_D': nasa('SWOT_L2_HR_LakeSP_D', {
     kind: 'Map', gives: 'Outlines of lakes with their water level, area and uncertainty. One file covers a pass over a continent.',
@@ -431,7 +431,7 @@ Object.assign(records, {
   }),
   'swot:SWOT_L2_LR_SSH_D': nasa('SWOT_L2_LR_SSH_D', {
     kind: 'Map', gives: 'The height of the sea surface on a 2 km grid. A second kind of file has points 250 m apart.',
-    hours: 51, arrives: 'About 2 days', size: '35 MB', from: '2023-01-19', version: 'D', doi: '10.5067/SWOT-SSH-D'
+    hours: 51, arrives: 'About 2 days', size: '35 MB, 800 MB with 250 m points', from: '2023-01-19', version: 'D', doi: '10.5067/SWOT-SSH-D'
   }),
   'icesat_2:ATL08': nasa('ATL08', {
     kind: 'Points', level: 3, gives: 'Height of the ground, height of the canopy and a canopy cover estimate for each 100 m of track.',
@@ -458,7 +458,7 @@ Object.assign(records, {
     files: [['Open archive', 'https://noaa-goes19.s3.amazonaws.com/index.html#GLM-L2-LCFA/']], id: ['Folder at Amazon', 's3://noaa-goes19/GLM-L2-LCFA/']
   },
   metop_c: nasa('ASCATC-L2-Coastal', {
-    kind: 'Map', gives: 'Wind speed and direction at 10 m above the sea, with quality flags for rain, ice and land.',
+    kind: 'Map', gives: 'Wind speed and direction at 10 m above the sea, with a quality flag for each point.',
     hours: 2, arrives: 'About 2 hours', size: '3.5 MB per orbit', from: '2019-10-22', terms: terms.metop
   }),
   'metop_c:IASI Level-2 IASSND02': eumetsat('EO:EUM:DAT:METOP:IASSND02', {
@@ -533,7 +533,7 @@ const active = {
   'noaa_21:VJ215A2H': sister21('VJ115A2H', 'VJ215A2H', { doi: '10.5067/VIIRS/VJ215A2H.002', ee: 'NASA/VIIRS/002/VJ215A2H', series: undefined }),
   'noaa_21:VJ210A1': sister21('VJ110A1', 'VJ210A1', { doi: '10.5067/IX3NQYYS3MOV', ee: undefined, series: undefined }),
   sentinel_6a: like('sentinel_6b', {
-    from: '2020-11-30', version: 'G01 (early files F)', doi: [['10.5067/S6AP4-2HSNTR-G01', 'final files'], ['10.5067/S6AP4-2HSNR', 'early files']],
+    from: '2020-12-17', version: 'G01', doi: [['10.5067/S6AP4-2HSNTR-G01', 'final files'], ['10.5067/S6AP4-2HSNR', 'early files']],
     files: [...searchEarthdata('JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01'), records.sentinel_6b.files[1]],
     search: { id: 'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01', early: 'JASON_CS_S6A_L2_ALT_HR_STD_OST_NRT_F', final: undefined }
   }),

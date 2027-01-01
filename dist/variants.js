@@ -81,7 +81,7 @@ const oco3 = {
 // JAXA gives each AMSR3 product its own page.
 const amsr3 = name => {
   const product = 'GOSAT-GW_AMSR3_L2_' + name, page = 'https://eolp.jaxa.jp/' + product + '.html'
-  return { product, data:page, source:page, coverage:'Global waters' }
+  return { product, data:page, source:page, coverage:'Global waters', interval:72, frequency:'1–3 days', cycle:'to cover the globe' }
 }
 
 // What the lightning mapper on GOES sees, 52° north and south and about 60° to either side.
@@ -115,14 +115,14 @@ const metop = other => [{
 export const variants = {
   metop_b:metop('Metop-C'), metop_c:metop('Metop-B'), goes_18:flashes(-137), goes_19:flashes(-75.2),
   aura: [{
-    measures:['ozone'], sensor:'MLS', instrument:'Microwave Limb Sounder', tech:'Microwave limb sounder', ...at('ML2O3'), pixel:'≈ 300 km', km:300,
+    measures:['ozone'], sensor:'MLS', instrument:'Microwave Limb Sounder', tech:'Microwave limb sounder', ...at('ML2O3'), pixel:'300–650 km', km:500,
     nadir:true, swath:20, sunlit:false, interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
     source:'https://mls.jpl.nasa.gov/data/v6-0_data_quality_document.pdf', swathSource:oscar+'mls_eos_aura',
     swathNote:'MLS looks ahead along the track, sideways through the air. A profile is measured every 165 km.',
-    note:'Ozone at different heights, from about 10 km up to 95 km, by day and night. This shows which layer loses ozone, while OMI adds up all layers. Each value stands for a layer 2.5 to 6 km thick.'
+    note:'Ozone at different heights, from about 10 km up to 95 km, by day and night. This shows which layer loses ozone, while OMI adds up all layers. Each value stands for a layer 2.5 to 7 km thick. Above about 75 km single profiles are too noisy, so average many.'
   }, {
     measures:['air'], ...at('OMNO2'), source:'https://doi.org/10.5067/AURA/OMI/DATA2417',
-    note:'Nitrogen dioxide since October 2004 from one instrument, which makes it useful for trends over cities and industry. The row anomaly also affects this product, so leave out the values that are flagged. Sentinel-5P has shown more detail since 2018.'
+    note:'Nitrogen dioxide since October 2004 from one instrument, which makes it useful for trends over cities and industry. The row anomaly also affects this product. Leave out the values that are flagged, and a full world map takes about two days. Sentinel-5P has shown more detail since 2018.'
   }],
   sentinel_3a:thermal, sentinel_3b:thermal,
   oco_2: {
@@ -139,7 +139,7 @@ export const variants = {
   }, {
     measures:['evaporation','drought'], tech:'Optical', ...at('MYD16A2GF'), pixel:'500 m', km:0.5,
     interval:192, frequency:'8 days', cycle:'one map', coverage:'Global land', source:lpdaac+'MOD16_User_Guide_V61.pdf',
-    note:'This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. The version without gaps appears once a year, after the year has ended. For the current year, use MYD16A2.'
+    note:'This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. Deserts, cities and wetlands have no values. This version fills cloudy days better and appears once a year. For the current year, use MYD16A2.'
   }],
   geo_kompsat_2b: {
     measures:['aerosol'], pixel:'3.5 × 8 km', product:'GEMS L2 AOD',
@@ -159,7 +159,7 @@ export const variants = {
   }],
   tempo: [{
     measures:['hcho'], ...at('TEMPO_HCHO_L3'), source:'https://asdc.larc.nasa.gov/documents/tempo/guide/TEMPO_Level-2-3_trace_gas_clouds_user_guide_V2.1.pdf',
-    note:'Formaldehyde forms when vapors from plants, fires and industry react in the air. TEMPO shows how it builds up during the day. NASA calls this product provisional, because its checks are not finished.'
+    note:'Formaldehyde forms when vapors from plants, fires and industry react in the air. TEMPO shows how it builds up during the day. The maps still contain bad values, so use the quality flag and leave out cloudy pixels. Values are too high in thick smoke. NASA calls this product provisional.'
   }, {
     measures:['ozone'], ...at('TEMPO_O3TOT_L3'), source:'https://asdc.larc.nasa.gov/documents/tempo/guide/V2.3_User_guide_O3TOT.pdf',
     note:'The total amount of ozone between the ground and space. Most of it is in the stratosphere, so the map does not show smog near the ground. NASA calls this product provisional, because its checks are not finished.'
@@ -171,10 +171,10 @@ export const variants = {
   },
   swot: [{
     measures:['level','water'], ...at('SWOT_L2_HR_LakeSP_D'), pixel:'250 × 250 m lakes', km:0.25, source:'https://doi.org/10.5067/SWOT-LAKESP-D',
-    note:'One entry for each lake, with its outline, water level and area on that day, ready for map software. SWOT was designed for lakes larger than 250 by 250 m. For lakes in its database, the file also says how much the stored water has changed.'
+    note:'One entry for each lake, with its outline, water level and area on that day, ready for map software. SWOT was designed for lakes larger than 250 by 250 m. The files with “Prior” in their name also say how much the stored water has changed, but that number and the uncertainties are not fully checked yet.'
   }, {
     measures:['sea'], ...at('SWOT_L2_LR_SSH_D'), pixel:'2 km', km:2, source:'https://doi.org/10.5067/SWOT-SSH-D',
-    note:'Maps of the height of the sea surface on both sides of the track. They show eddies and currents that are too small for altimeters that measure only one line.'
+    note:'Maps of the height of the sea surface on both sides of the track. They show eddies and currents that are too small for altimeters that measure only one line. Until July 2023 SWOT followed only a few tracks, and since then it has covered the globe every 21 days.'
   }],
   icesat_2: [{
     measures:['canopy','forest','height'], ...at('ATL08'), pixel:'100 m', km:0.1, source:nsidc+'atl08-v007-userguide.pdf',
@@ -199,11 +199,11 @@ export const variants = {
     note:'EMIT recognizes minerals in bare, dry ground, for example clays, carbonates and iron oxides. The number shows how strong the signal of a mineral is, which is not the same as its amount. Plants hide the ground below them.'
   }, {
     measures:['land','crops','minerals'], ...at('EMITL2ARFL'), source:lpdaac+'EMITL2ARFL_User_Guide_v1.pdf',
-    note:'Each pixel has the reflected light in 285 narrow bands, from violet to shortwave infrared. That is enough to tell many kinds of plants, soils and rocks apart. The files are large, about 1.9 GB each.'
+    note:'Each pixel has the reflected light in 285 narrow bands, from violet to shortwave infrared. That is enough to tell many kinds of plants, soils and rocks apart. Clouds are not marked in the file, so get the mask EMITL2AMASK as well. The files are large, about 1.9 GB each.'
   }, {
-    ...ecostress, measures:['evaporation','drought'], ...at('ECO_L3T_JET'),
+    ...ecostress, measures:['evaporation','drought'], sunlit:true, ...at('ECO_L3T_JET'),
     source:'https://github.com/ECOSTRESS-Collection-3/ECOv003-L3T-L4T-JET/blob/main/documentation/ECOv003_L3_L4_JET_User_Guide.md',
-    note:'See how much water single fields give off at the moment the station passes, along with an estimate for the whole day. That estimate is the median of four models, and the spread between them is its uncertainty. NASA is still processing the older years again, so some are missing.'
+    note:'See how much water single fields give off at the moment the station passes, along with an estimate for the time from sunrise to sunset. That estimate is the median of four models, and the spread between them is its uncertainty. NASA is still processing the older years again, so some are missing.'
   }, {
     ...oco3, measures:['carbon'], ...at('OCO3_L2_Lite_FP'), source:guides+'OCO/OCO2_V11.2_OCO3_V11_L2_Data_Users_Guide_250304.pdf',
     note:'OCO-3 measures carbon dioxide like OCO-2, but from the Space Station, at a different time of day on each visit. The instrument was in storage from November 2023 to July 2024, so that period has no data. The launch date is the instrument’s.'
@@ -225,10 +225,11 @@ export const variants = {
     source:'https://lsa-saf.eumetsat.int/en/news/news/release-of-mtg-fire-radiative-power-product-as-demonstration/',
     note:'The 10-minute steps show how a large fire grows and fades through the day. This is a demonstration product. Its checks are not finished and files can be missing. The 1 km pixels are directly below the satellite and grow toward the edge of the view.'
   }, {
-    measures:['lightning','storm'], sensor:'LI', instrument:'Lightning Imager', tech:'Lightning imager', product:'LI Level-2 Lightning Flashes',
+    measures:['lightning','storm'], sensor:'LI', instrument:'Lightning Imager', tech:'Lightning imager', product:'LI Level-2 Lightning Flashes', coverage:'Europe, Africa, Middle East',
+    swathNote:'The four cameras cover 84% of the visible side of Earth.',
     frequency:'Continuous', cycle:undefined, pixel:'4.5 km', km:4.5, data:'https://data.eumetsat.int/product/EO:EUM:DAT:0691',
     source:oscar+'li',
-    note:'Four cameras watch for lightning day and night over Europe, Africa and the Atlantic. They see it from above, so flashes that stay inside a cloud are included. Each file lists the flashes of 10 minutes.'
+    note:'Four cameras watch for lightning from above, so flashes that stay inside a cloud are included. They find about 95% of the flashes at night, but only about 70% by day. Each file lists the flashes of 10 minutes.'
   }],
   gosat_gw: [{
     measures:['soil','drought'], product:'GOSAT-GW_AMSR3_L2_SMC', pixel:'50 km', km:50, coverage:'Global land',
@@ -237,13 +238,13 @@ export const variants = {
     note:'The map shows how wet the soil is near the surface. The method does not work near coasts and large lakes or in dense forest.'
   }, {
     ...amsr3('SST'), measures:['sst'], pixel:'50 km', km:50,
-    note:'Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. In return it shows less detail, with one value for about 50 km.'
+    note:'Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. In return it shows less detail, with a value every 50 km.'
   }, {
     ...amsr3('SSW'), measures:['wind'],
     note:'Wind speed over the sea, also under clouds. AMSR3 does not measure the direction, and there are no values where it rains. For the direction, choose Metop.'
   }, {
     ...amsr3('SND'), measures:['depth','snow'], pixel:'30 km', km:30, coverage:'Global land',
-    note:'Depth of the snow on land in centimeters. One value stands for about 30 km, so it suits plains and whole regions better than single mountains. Snow on sea ice is not included.'
+    note:'Depth of the snow on land in centimeters. One value stands for about 30 km, so it suits plains better than mountains. The depth comes out too low in deep snow, and melting snow cannot be measured.'
   }],
   sentinel_5p: [{
     measures:['air'], product:'L2__NO2___', pixel:'3.5 × 5.5 km', km:5.5, data:earthdata+'S5P_L2__NO2____HiR', source:wiki+'s5p-products',

@@ -244,8 +244,8 @@ Sentinel-6B continues a sea level record that began with TOPEX/Poseidon in 1992.
 <p>EUMETSAT, NASA. Launched 21 Nov 2020.</p>
 <ul>
 <li><b>Sea level and waves</b>. <a href="https://search.earthdata.nasa.gov/search?q=JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01">JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01</a> at NASA Earthdata<br>
-Poseidon-4, since 30 Nov 2020, 300 m, 10 days (until the track repeats)<br>
-Sentinel-6A added its measurements to the sea level record in December 2020. In January 2027 Sentinel-6B takes over from it, and 6A moves to a track between those of 6B. The 300 m resolution applies along the track.</li>
+Poseidon-4, since 17 Dec 2020, 300 m, 10 days (until the track repeats)<br>
+Sentinel-6A was the reference satellite for the sea level record from April 2022, when it took over from Jason-3. Sentinel-6B is due to replace it in January 2027, and 6A then moves to a track between those of 6B. The 300 m resolution applies along the track.</li>
 </ul>
 </section>
 <section id="sentinel_3b">
@@ -320,7 +320,7 @@ GLM sees lightning from above, by day and night, also when a flash stays inside 
 <ul>
 <li><b>Ocean wind, Storms</b>. <a href="https://search.earthdata.nasa.gov/search?q=ASCATC-L2-Coastal">ASCATC-L2-Coastal</a> at NASA Earthdata<br>
 ASCAT, since 22 Oct 2019, 25 km, 1.5 days (to cover the globe), daily in most places with Metop-B<br>
-ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Rain disturbs it little. Values are less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.</li>
+ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.</li>
 <li><b>Air temperature and humidity, Ozone (O₃), Carbon monoxide (CO)</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:METOP:IASSND02">IASI Level-2 IASSND02</a> at EUMETSAT Data Store<br>
 IASI, since 24 Oct 2019, 12 km, twice daily (in the morning and the evening), three to five times a day with Metop-B<br>
 Air temperature and humidity at many heights, which weather forecasts depend on. The same file has ozone, carbon monoxide, methane and carbon dioxide. Few profiles reach the ground where clouds are in the way.</li>
@@ -395,7 +395,7 @@ MODIS, since 4 Jul 2002, 1 km, twice daily (once by day, once by night)<br>
 Daily maps of land surface temperature, one for the day and one for the night, since 2002. Aqua has passed later in the day every year since 2022, so its recent daytime values are not directly comparable with older ones.</li>
 <li><b>Evapotranspiration, Drought</b>. <a href="https://search.earthdata.nasa.gov/search?q=MYD16A2GF">MYD16A2GF</a> at NASA Earthdata<br>
 MODIS, 4 Jul 2002 to 27 Dec 2025, 500 m, 8 days (one map)<br>
-This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. The version without gaps appears once a year, after the year has ended. For the current year, use MYD16A2.</li>
+This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. Deserts, cities and wetlands have no values. This version fills cloudy days better and appears once a year. For the current year, use MYD16A2.</li>
 </ul>
 </section>
 <section id="nisar">
@@ -425,10 +425,10 @@ EMIT, since 10 Aug 2022, 60 m, variable (differs by place)<br>
 EMIT recognizes minerals in bare, dry ground, for example clays, carbonates and iron oxides. The number shows how strong the signal of a mineral is, which is not the same as its amount. Plants hide the ground below them.</li>
 <li><b>Land cover, Vegetation and crops, Minerals</b>. <a href="https://search.earthdata.nasa.gov/search?q=EMITL2ARFL">EMITL2ARFL</a> at NASA Earthdata<br>
 EMIT, since 10 Aug 2022, 60 m, variable (differs by place)<br>
-Each pixel has the reflected light in 285 narrow bands, from violet to shortwave infrared. That is enough to tell many kinds of plants, soils and rocks apart. The files are large, about 1.9 GB each.</li>
+Each pixel has the reflected light in 285 narrow bands, from violet to shortwave infrared. That is enough to tell many kinds of plants, soils and rocks apart. Clouds are not marked in the file, so get the mask EMITL2AMASK as well. The files are large, about 1.9 GB each.</li>
 <li><b>Evapotranspiration, Drought</b>. <a href="https://search.earthdata.nasa.gov/search?q=ECO_L3T_JET">ECO_L3T_JET</a> at NASA Earthdata<br>
 ECOSTRESS, since 10 Jul 2018, 70 m, variable (differs by place)<br>
-See how much water single fields give off at the moment the station passes, along with an estimate for the whole day. That estimate is the median of four models, and the spread between them is its uncertainty. NASA is still processing the older years again, so some are missing.</li>
+See how much water single fields give off at the moment the station passes, along with an estimate for the time from sunrise to sunset. That estimate is the median of four models, and the spread between them is its uncertainty. NASA is still processing the older years again, so some are missing.</li>
 <li><b>Carbon dioxide (CO₂)</b>. <a href="https://search.earthdata.nasa.gov/search?q=OCO3_L2_Lite_FP">OCO3_L2_Lite_FP</a> at NASA Earthdata<br>
 OCO-3, since 6 Aug 2019, 1.6 × 2.2 km, variable (differs by place)<br>
 OCO-3 measures carbon dioxide like OCO-2, but from the Space Station, at a different time of day on each visit. The instrument was in storage from November 2023 to July 2024, so that period has no data. The launch date is the instrument’s.</li>
@@ -460,7 +460,7 @@ The pixel and swath shown here are for the 442 km orbit reached in November 2023
 SMAP radiometer, since 31 Mar 2015, 36 km, 2–3 days (on average)<br>
 Each 36 km cell can cover many fields. SMAP works best for regional soil moisture patterns. Frozen ground and dense vegetation can weaken the signal.</li>
 <li><b>Sea surface salinity</b>. <a href="https://search.earthdata.nasa.gov/search?q=SMAP_JPL_L2B_SSS_CAP_V5">SMAP_JPL_L2B_SSS_CAP_V5</a> at NASA Earthdata<br>
-SMAP radiometer, since 31 Mar 2015, ≈ 60 km, 2–3 days (on average)<br>
+SMAP radiometer, since 31 Mar 2015, none from 19 May 2026 to 25 May 2026, ≈ 60 km, 2–3 days (on average)<br>
 See fresh water spread from large rivers and melting ice into the sea. Values are less certain in cold water and near the coast, and every one comes with an uncertainty. The file has a point every 25 km, closer together than the detail the sensor can resolve.</li>
 </ul>
 </section>
@@ -470,13 +470,13 @@ See fresh water spread from large rivers and melting ice into the sea. Values ar
 <ul>
 <li><b>Water level, Surface water, Floods</b>. <a href="https://search.earthdata.nasa.gov/search?q=SWOT_L2_HR_Raster_100m_D">SWOT_L2_HR_Raster_100m_D</a> at NASA Earthdata<br>
 KaRIn, since 28 Mar 2023, 100 m, 21 days (until the track repeats)<br>
-The points of the map are 100 m apart, and each has its own uncertainty. The average over a larger area of water is more accurate than a single point.</li>
+The points of the map are 100 m apart, and each has its own uncertainty. The average over a larger area of water is more accurate than a single point. Until July 2023 SWOT crossed a few places daily, and since then it has covered the globe every 21 days.</li>
 <li><b>Water level, Surface water</b>. <a href="https://search.earthdata.nasa.gov/search?q=SWOT_L2_HR_LakeSP_D">SWOT_L2_HR_LakeSP_D</a> at NASA Earthdata<br>
 KaRIn, since 28 Mar 2023, 250 × 250 m lakes, 21 days (until the track repeats)<br>
-One entry for each lake, with its outline, water level and area on that day, ready for map software. SWOT was designed for lakes larger than 250 by 250 m. For lakes in its database, the file also says how much the stored water has changed.</li>
+One entry for each lake, with its outline, water level and area on that day, ready for map software. SWOT was designed for lakes larger than 250 by 250 m. The files with “Prior” in their name also say how much the stored water has changed, but that number and the uncertainties are not fully checked yet.</li>
 <li><b>Sea level and waves</b>. <a href="https://search.earthdata.nasa.gov/search?q=SWOT_L2_LR_SSH_D">SWOT_L2_LR_SSH_D</a> at NASA Earthdata<br>
 KaRIn, since 19 Jan 2023, 2 km, 21 days (until the track repeats)<br>
-Maps of the height of the sea surface on both sides of the track. They show eddies and currents that are too small for altimeters that measure only one line.</li>
+Maps of the height of the sea surface on both sides of the track. They show eddies and currents that are too small for altimeters that measure only one line. Until July 2023 SWOT followed only a few tracks, and since then it has covered the globe every 21 days.</li>
 </ul>
 </section>
 <section id="icesat_2">
@@ -539,7 +539,7 @@ FCI, since Jan 2025, 1 km, 10 min (full view of Earth)<br>
 The 10-minute steps show how a large fire grows and fades through the day. This is a demonstration product. Its checks are not finished and files can be missing. The 1 km pixels are directly below the satellite and grow toward the edge of the view.</li>
 <li><b>Lightning, Storms</b>. <a href="https://data.eumetsat.int/product/EO:EUM:DAT:0691">LI Level-2 Lightning Flashes</a> at EUMETSAT Data Store<br>
 LI, since 4 Jul 2024, 4.5 km, continuous<br>
-Four cameras watch for lightning day and night over Europe, Africa and the Atlantic. They see it from above, so flashes that stay inside a cloud are included. Each file lists the flashes of 10 minutes.</li>
+Four cameras watch for lightning from above, so flashes that stay inside a cloud are included. They find about 95% of the flashes at night, but only about 70% by day. Each file lists the flashes of 10 minutes.</li>
 </ul>
 </section>
 <section id="grace_fo">
@@ -571,14 +571,14 @@ AMSR3 sees the ice through clouds and in the polar night. The satellite also car
 AMSR3, since 11 Aug 2025, 50 km, 1–3 days (to cover the globe)<br>
 The map shows how wet the soil is near the surface. The method does not work near coasts and large lakes or in dense forest.</li>
 <li><b>Sea surface temperature</b>. <a href="https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SST.html">GOSAT-GW_AMSR3_L2_SST</a> at JAXA G-Portal<br>
-AMSR3, since 11 Aug 2025, 50 km, daily (in polar seas)<br>
-Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. In return it shows less detail, with one value for about 50 km.</li>
+AMSR3, since 11 Aug 2025, 50 km, 1–3 days (to cover the globe)<br>
+Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. In return it shows less detail, with a value every 50 km.</li>
 <li><b>Ocean wind</b>. <a href="https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SSW.html">GOSAT-GW_AMSR3_L2_SSW</a> at JAXA G-Portal<br>
-AMSR3, since 11 Aug 2025, 15 km, daily (in polar seas)<br>
+AMSR3, since 11 Aug 2025, 15 km, 1–3 days (to cover the globe)<br>
 Wind speed over the sea, also under clouds. AMSR3 does not measure the direction, and there are no values where it rains. For the direction, choose Metop.</li>
 <li><b>Snow depth, Snow cover</b>. <a href="https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SND.html">GOSAT-GW_AMSR3_L2_SND</a> at JAXA G-Portal<br>
-AMSR3, since 11 Aug 2025, 30 km, daily (in polar seas)<br>
-Depth of the snow on land in centimeters. One value stands for about 30 km, so it suits plains and whole regions better than single mountains. Snow on sea ice is not included.</li>
+AMSR3, since 11 Aug 2025, 30 km, 1–3 days (to cover the globe)<br>
+Depth of the snow on land in centimeters. One value stands for about 30 km, so it suits plains better than mountains. The depth comes out too low in deep snow, and melting snow cannot be measured.</li>
 </ul>
 </section>
 <section id="tempo">
@@ -590,7 +590,7 @@ TEMPO, since 2 Aug 2023, 2 × 4.75 km, hourly (in daylight)<br>
 TEMPO scans North America every hour in daylight, so you can follow pollution from the morning rush to the evening. It travels on the communications satellite Intelsat 40e. The pixel size applies to the center of the scan.</li>
 <li><b>Formaldehyde (HCHO)</b>. <a href="https://search.earthdata.nasa.gov/search?q=TEMPO_HCHO_L3">TEMPO_HCHO_L3</a> at NASA Earthdata<br>
 TEMPO, since 2 Aug 2023, 2 × 4.75 km, hourly (in daylight)<br>
-Formaldehyde forms when vapors from plants, fires and industry react in the air. TEMPO shows how it builds up during the day. NASA calls this product provisional, because its checks are not finished.</li>
+Formaldehyde forms when vapors from plants, fires and industry react in the air. TEMPO shows how it builds up during the day. The maps still contain bad values, so use the quality flag and leave out cloudy pixels. Values are too high in thick smoke. NASA calls this product provisional.</li>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=TEMPO_O3TOT_L3">TEMPO_O3TOT_L3</a> at NASA Earthdata<br>
 TEMPO, since 2 Aug 2023, 2 × 4.75 km, hourly (in daylight)<br>
 The total amount of ozone between the ground and space. Most of it is in the stratosphere, so the map does not show smog near the ground. NASA calls this product provisional, because its checks are not finished.</li>
@@ -631,14 +631,14 @@ Follow dust or smoke across the region through the day. The amount near the grou
 <p>NASA. Launched 15 Jul 2004.</p>
 <ul>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=OMTO3">OMTO3</a> at NASA Earthdata<br>
-OMI, since 1 Oct 2004, 13 × 24 km, daily (in daylight)<br>
+OMI, since 1 Oct 2004, 13 × 24 km, 2 days (for a full world map)<br>
 OMI has mapped the ozone layer with the same instrument since October 2004. Something outside the instrument has blocked part of its view since 2007, mostly on the right side of the swath. Leave out the values that are flagged as row anomaly.</li>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=ML2O3">ML2O3</a> at NASA Earthdata<br>
-MLS, since 2 Aug 2004, ≈ 300 km, 16 days (until the track repeats)<br>
-Ozone at different heights, from about 10 km up to 95 km, by day and night. This shows which layer loses ozone, while OMI adds up all layers. Each value stands for a layer 2.5 to 6 km thick.</li>
+MLS, since 2 Aug 2004, 300–650 km, 16 days (until the track repeats)<br>
+Ozone at different heights, from about 10 km up to 95 km, by day and night. This shows which layer loses ozone, while OMI adds up all layers. Each value stands for a layer 2.5 to 7 km thick. Above about 75 km single profiles are too noisy, so average many.</li>
 <li><b>Nitrogen dioxide (NO₂)</b>. <a href="https://search.earthdata.nasa.gov/search?q=OMNO2">OMNO2</a> at NASA Earthdata<br>
-OMI, since 1 Oct 2004, 13 × 24 km, daily (in daylight)<br>
-Nitrogen dioxide since October 2004 from one instrument, which makes it useful for trends over cities and industry. The row anomaly also affects this product, so leave out the values that are flagged. Sentinel-5P has shown more detail since 2018.</li>
+OMI, since 1 Oct 2004, 13 × 24 km, 2 days (for a full world map)<br>
+Nitrogen dioxide since October 2004 from one instrument, which makes it useful for trends over cities and industry. The row anomaly also affects this product. Leave out the values that are flagged, and a full world map takes about two days. Sentinel-5P has shown more detail since 2018.</li>
 </ul>
 </section>
 <h2>Retired satellites</h2>
