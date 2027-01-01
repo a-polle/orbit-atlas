@@ -277,7 +277,7 @@ const records = {
   },
   'gosat_gw:GOSAT-GW_AMSR3_L2_SMC': {
     kind: 'Map', level: 2, gives: 'The share of water in the top layer of soil, in percent of its volume, along each half orbit.',
-    format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.01hmt1aaqvt5sez1zhm9ke0vb3', terms: terms.jaxa,
+    format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.01hmt1aaqvt5sez1zhm9ke0vb3', terms: [terms.jaxa[0], 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html'],
     files: [['Soil moisture data', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
   },
   tempo: {
@@ -294,7 +294,7 @@ const eumetsat = (product, record) => ({
   files: [['Open EUMETSAT archive', 'https://data.eumetsat.int/product/' + product]], id: ['EUMETSAT product ID', product], ...record
 })
 const amsr3 = (name, doi, gives) => ({
-  kind: 'Map', level: 2, gives, format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.' + doi, terms: terms.jaxa,
+  kind: 'Map', level: 2, gives, format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.' + doi, terms: [terms.jaxa[0], 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_' + name + '.html'],
   files: [['Product page', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_' + name + '.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
 })
 const grid = { kind: 'Map', level: 3 }

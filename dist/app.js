@@ -1,5 +1,5 @@
 import { missions, date, age, status, orbit, sunset, today, altitude, wmo, frequency, productKey, rowKey, swath, lighting } from './missions.js'
-import { allProducts, symbolFor, measureName, select, otherMatches, matchingMeasure, byKey, currentKey, color, label, sisters, rowName, sensorFound } from './catalog.js'
+import { allProducts, symbolFor, measureName, select, otherMatches, matchingMeasure, byKey, currentKey, color, label, sisters, rowName, sensorFound, period } from './catalog.js'
 import { accessLabel, catalogRecord } from './fleets.js'
 import { launchRows, launchCard } from './launches.js'
 import { otherSensors, alsoMeasures } from './aboard.js'
@@ -210,10 +210,11 @@ function rowFacts(m) {
 
 // "Flood Porto Alegre" names a topic and a place. Look for both parts in either order.
 async function topicAndPlace(text) {
-  const words = text.trim().split(/[\s,]+/), part = (from, to) => words.slice(from,to).join(' ')
+  const { text: rest, year } = period(text)
+  const words = rest.trim().split(/[\s,]+/), part = (from, to) => words.slice(from,to).join(' ')
   for (let i = 1; i < words.length; i++) {
     for (const [topic, place] of [[part(0,i),part(i)],[part(i),part(0,i)]]) {
-      const search = topic.replace(/ (in|at|over|near|around|for)$/i,'')
+      const search = topic.replace(/ (in|at|over|near|around|for)$/i,'') + (year ? ' ' + year : '')
       const [hit] = await planner.find(place)
       if (hit?.exact && select(filters,search,null,prefs,collection).list.length) return [{ ...hit, search }]
     }
@@ -241,7 +242,7 @@ async function suggestPlaces(submit = false) {
   for (const { title, country, place, search = '' } of found) {
     const button = document.createElement('button')
     button.innerHTML = `${icon('map-pin')}<span>${search ? 'Search for <i></i> and go to <b></b>' : 'Go to <b></b> on the globe'}</span>${icon('chevron-right')}`
-    button.querySelector('b').textContent = country ? title + ', ' + country : title
+    button.querySelector('b').textContent = country && country !== 'Sea' ? title + ', ' + country : title
     if (search) button.querySelector('i').textContent = search
     button.onclick = () => {
       $('#search').value = search

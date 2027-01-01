@@ -1,4 +1,4 @@
-import { missions, products, productKey, rowKey, orbit, status, lighting } from './missions.js'
+import { missions, products, productKey, rowKey, orbit, status, lighting, clouds } from './missions.js'
 import { access, dataFields } from './access.js'
 import { fleets } from './fleets.js'
 import { launches } from './launches.js'
@@ -119,6 +119,7 @@ export const fields = [
   ...mainFilters,
   ['tech','Sensor type',group(products.map(m=>m.tech)), (m,v) => m.tech === v],
   ['lighting','Lighting',group(products.map(lighting)), (m,v) => lighting(m) === v],
+  ['clouds','Sees through clouds',[['Yes','Yes']], (m,v) => clouds(m) === v],
   ['km','Resolution',[[0.01,'Up to 10 m'],[0.03,'Up to 30 m'],[0.1,'Up to 100 m'],[0.5,'Up to 500 m'],[1,'Up to 1 km'],[3,'Up to 3 km'],[7,'Up to 7 km']], (m,v) => m.km <= Number(v)],
   ['interval','Frequency',[[1,'Every hour'],[12,'Every 12 hours'],[24,'Every day'],[72,'Every 3 days'],[168,'Every 7 days'],[384,'Every 16 days']], (m,v) => interval(m) <= Number(v)],
   ['swath','Swath width',[[100,'At least 100 km'],[250,'At least 250 km'],[1000,'At least 1,000 km'],[2000,'At least 2,000 km'],[3000,'At least 3,000 km']], (m,v) => width(m) >= Number(v)],
@@ -142,8 +143,14 @@ export const keysFor = collection => Object.keys(measures).filter(key =>
   collection !== 'commercial' || fleets.some(m => m.measures.includes(key)))
 
 const normalize = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('₂','2').replaceAll('₄','4').replace(/[-_/(),]+/g,' ')
+// "Vegetation since 1985" and "flood May 2024" name a year, which asks for data from then.
+export function period(query) {
+  const pattern = /(^|\s)(?:(?:since|from|in|during|after|year)\s+)?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?((?:19[789]|20[0-3])\d)(?=\s|$)/i
+  const found = query.match(pattern)
+  return { text: found ? query.replace(pattern, ' ').replace(/\s+/g, ' ').trim() : query, year: found && Number(found[2]) }
+}
 // A number belongs to the word before it, so "sentinel 2" does not find Sentinel-5P.
-const split = query => normalize(query).trim().replace(/rain ?forest/,'forest').replace(/\s+/g,' ').split(/ (?!\d)/).filter(Boolean)
+const split = query => normalize(period(query).text).trim().replace(/rain ?forest/,'forest').replace(/\s+/g,' ').split(/ (?!\d)/).filter(Boolean)
 const words = key => [topic(key) === 'gas' ? 'GHG' : topics[topic(key)][0], ...measures[key].slice(1)].join(' ')
 const names = new Set(allProducts.map(m => normalize(m.name)))
 const index = new Map(allProducts.map(m => [
@@ -190,7 +197,7 @@ export function matchingMeasure(m, filters, query) {
 // First satellites with that name, then those with that measurement, then
 // other names such as "ISS", the rest and finally other sensors on board.
 function rank(m, query) {
-  const wanted = normalize(query).trim(), terms = split(query)
+  const wanted = normalize(period(query).text).trim(), terms = split(query)
   if (!terms.length) return 0
   return normalize(m.name).startsWith(wanted) ? 5
     : m.measures.some(key => terms.every(term => has(' ' + normalize(measureName(key)) + ' ', term))) ? 4
@@ -203,10 +210,11 @@ export function matches(m, f, query) {
   const keys = f.measures || []
   if (keys.length && (f.all ? !keys.every(key => m.measures.includes(key))
     : !keys.some(key => m.measures.includes(key)))) return false
-  const text = normalize(query).trim().replace(/^(us|usa|united states of america)$/, 'united states')
+  const { text: asked, year } = period(query)
+  const text = normalize(asked).trim().replace(/^(us|usa|united states of america)$/, 'united states')
   // A complete mission name should not match longer words such as "terrain" for Terra.
   const match = names.has(text) ? index.get(m).includes(' ' + text + ' ') : split(text).every(term => own(m, term)) || Boolean(sensorFound(m, text))
-  return match
+  return match && (!year || (m.commercial ? year >= Number(m.launch.slice(0,4)) : hasYear(m,year)))
     && (m.commercial ? fleetFields : fields).every(([key,,,test]) => !f[key] || !test || test(m, f[key]))
 }
 
@@ -223,7 +231,7 @@ const sorts = {
 // so the user can change sensors without losing the search or comparison.
 export function select(filters = {}, query = '', saved = null, preferences = new Map(), collection = 'open') {
   if (collection === 'upcoming') {
-    const terms = split(query)
+    const terms = normalize(query).trim().split(/\s+/)
     const list = launches.filter(m => {
       const text = ' ' + normalize([m.name,m.name.replace(/[- ]/g,''),m.topic].join(' '))
       return terms.every(term => text.includes(' ' + term))

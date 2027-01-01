@@ -1,4 +1,4 @@
-import { age, altitude, date, frequency, lighting, orbit, productKey, status, sunset, swath, wmo } from './missions.js'
+import { age, altitude, clouds, date, frequency, lighting, orbit, productKey, status, sunset, swath, wmo } from './missions.js'
 import { allProducts, byKey, label, measureName } from './catalog.js'
 import { access, accountText, years } from './access.js'
 import { accessLabel, catalogRecord } from './fleets.js'
@@ -15,7 +15,7 @@ export function comparisonRows(picks, differences, { link, agencies }) {
     ['Product', m => link(m.data,m.product)], ['Available', fact(years)],
     ['Sensor', m => m.sensor], ['Type', m => m.tech],
     ['Resolution', m => m.pixel], ['Frequency', frequency], ['Usual pass time', m => passTime(m) || missing],
-    ['Swath width', swath], ['Coverage', m => m.coverage], ['Lighting', lighting],
+    ['Swath width', swath], ['Coverage', m => m.coverage], ['Lighting', lighting], ['Sees through clouds', clouds],
     ['Typical delay', fact((a,m) => m.ended ? 'Archive' : a.arrives)], ['Typical file size', fact(a => a.size)],
     ['File format', fact(a => a.format)], ['Sign-up', fact(a => a.accountNote || accountText[a.account])], ['Terms of use', fact(a => a.terms && link(a.terms[1],a.terms[0]))],
     ...(picks.some(m => m.commercial) ? [['Access', accessLabel], ['Orbit shown', m => m.craft || m.name]] : []),

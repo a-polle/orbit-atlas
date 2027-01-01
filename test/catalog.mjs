@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { missions, products, productKey, age, status, sunset, wmo } from '../dist/missions.js'
 
 import { aboard, alsoMeasures, otherSensors, sensorsAboard } from '../dist/aboard.js'
-import { countries, fields, measures, select, sensorFound, sisters, rowName } from '../dist/catalog.js'
+import { period, countries, fields, measures, select, sensorFound, sisters, rowName } from '../dist/catalog.js'
 
 test('agency names lead to mission pages and remain searchable', () => {
   const [himawari] = select({agency:'JMA'},'JMA').list
@@ -203,4 +203,15 @@ test('satellites that see a whole continent count as the widest', () => {
   assert.deepEqual(ids({sort:'wide'}).slice(0,5).toSorted(),fixed.toSorted())
   for (const id of fixed) assert.ok(ids({swath:'3000'}).includes(id), id)
   assert.ok(!ids({swath:'100'}).includes('oco_2'))
+})
+
+test('a year in the search asks for data from that year', () => {
+  assert.deepEqual(period('flood Porto Alegre May 2024'), { text: 'flood Porto Alegre', year: 2024 })
+  assert.deepEqual(period('vegetation since 1985'), { text: 'vegetation', year: 1985 })
+  assert.deepEqual(period('sentinel 2'), { text: 'sentinel 2', year: null })
+  const names = query => select({}, query).list.map(m => m.name)
+  assert.ok(names('vegetation since 1985').includes('Landsat 5'))
+  assert.ok(!names('vegetation since 1985').includes('Sentinel-2C'))
+  assert.ok(names('sea level since 1993').includes('TOPEX/Poseidon'))
+  assert.ok(names('flood 2024').includes('Sentinel-1A') && !names('flood 2024').includes('Sentinel-1C'))
 })

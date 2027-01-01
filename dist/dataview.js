@@ -4,6 +4,7 @@ import { accessLabel, catalogRecord } from './fleets.js'
 import { timeline } from './records.js'
 import { request } from './request.js'
 import { measureName } from './catalog.js'
+import { products } from './missions.js'
 
 const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const when = value => new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
@@ -34,7 +35,7 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
 
   // What the provider does not publish is named, so nobody has to look for it.
   function facts(m, a) {
-    const missing = [!years(a) && 'first day with data', !a.arrives && !m.ended && 'delay', !a.size && 'file size', !a.terms && 'terms of use'].filter(Boolean)
+    const missing = [!years(a) && 'first day with data', !a.arrives && !m.ended && 'delay', !a.size && 'file size', !dois(a).length && 'DOI to cite', !a.terms && 'terms of use'].filter(Boolean)
     return table([
       ['File format', a.format], ['Software', opensWith(a)], ['Sign-up', a.accountNote || accountText[a.account]],
       ['Available', years(a)], ['Newest file', !m.ended && a.search && '<span id="last"></span>'], ['Typical delay', a.arrives], ['Typical file size', a.size],
@@ -55,16 +56,25 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
     else line?.closest('div').remove()
   }
 
+  // Whether a satellite has files from this day on or soon after it.
+  const covers = (x, start, days = 120) => {
+    const { from, to } = access[productKey(x)]
+    return !start || !(Date.parse(from) > Date.parse(start) + days * 864e5) && !(x.ended && Date.parse(to) < Date.parse(start))
+  }
   // Active satellites with the same sensor are searched together, because any of
   // them can have the newest file. A start day leaves out those without data then.
-  const family = (m, start) => m.ended ? [m] : sisters(m).filter(x => {
-    const a = access[productKey(x)]
-    return !x.ended && a?.search && !(start && Date.parse(a.from) > Date.parse(start) + 120 * 864e5)
-  })
+  const family = (m, start) => (m.ended ? [m] : sisters(m).filter(x => !x.ended && access[productKey(x)]?.search)).filter(x => covers(x, start))
+
+  // An earlier or later satellite of the same series or with the same sensor.
+  const series = x => x.name.replace(/[- ]?[\dA-Z]$/, '')
+  function substitute(m, start, key) {
+    const others = products.filter(x => x.id !== m.id && x.measures.includes(key) && access[productKey(x)].search && covers(x, start, 0))
+    return others.find(x => series(x) === series(m)) || others.find(x => x.sensor === m.sensor)
+  }
 
   // One line for each row of the catalog, on a common axis of years.
   function yearsWithData(m, key) {
-    const { rows, first, last } = timeline(key)
+    const { rows, undated, first, last } = timeline(key)
     if (rows.length < 2) return ''
     const start = Date.UTC(first), width = Date.UTC(last + 1) - start, at = ms => ((ms - start) / width * 100).toFixed(2)
     const step = last - first > 25 ? 10 : 5, ticks = []
@@ -75,14 +85,16 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
       ${rows.map((row, i) => {
         const text = `<span>${row.name}${row.url ? icon('external-link') : ''}</span><span class="span">${row.years}</span>${bar(row.spans)}`
         return row.url ? link(row.url, text) : `<button data-line="${i}"${row.members.some(x => x.id === m.id) ? ' aria-current="true"' : ''}>${text}</button>`
-      }).join('')}</div>${rows[0].url ? `<p class="fine">${rows[1].url ? 'The first two lines are records that join' : 'The first line is a record that joins'} several satellites, with a link to the provider.</p>` : ''}</details>`
+      }).join('')}</div>${undated.length ? `<p class="fine">${undated.join(' and ')} ${undated.length > 1 ? 'are' : 'is'} missing here, because the provider does not state the first day with data.</p>` : ''}${rows[0].url ? `<p class="fine">${rows[1].url ? 'The first two lines are records that join' : 'The first line is a record that joins'} several satellites, with a link to the provider.</p>` : ''}</details>`
   }
 
+  // The chosen day stays when the reader goes on to another satellite.
+  let chosen = ''
   function finder(m, a, place) {
     if (!place) return `<h3>Find files for a place</h3><button class="outline" id="choose">${icon('map-pin')}Choose a place</button>`
-    const days = family(m).map(x => access[productKey(x)].from).filter(Boolean).sort(), last = a.to || new Date().toISOString().slice(0, 10)
+    const days = family(m).map(x => access[productKey(x)].from).filter(Boolean)
     return `<div class="between"><h3>Files for ${escape(place.name)}</h3><button id="choose" class="textual">Change place</button></div>
-      <form>${days.length ? `<label>From <input type="date" id="from" min="${days[0].padEnd(10, '-01')}" max="${last}"></label>` : ''}<button class="outline">${icon('search')}Find files</button></form>
+      <form>${days.length ? `<label>From <input type="date" id="from" value="${chosen}" max="${new Date().toISOString().slice(0, 10)}"></label>` : ''}<button class="outline">${icon('search')}Find files</button></form>
       <p class="fine">${days.length ? `Leave the date empty for the ${m.ended ? 'last' : 'newest'} files. ` : ''}The archive receives your coordinates rounded to 0.01° (about 1 km).</p>
       <div id="newest"></div>`
   }
@@ -107,6 +119,9 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
     if (modal.querySelector('#last')) showNewest(productKey(m))
     const form = modal.querySelector('.newest form'), choose = modal.querySelector('#choose')
     if (form) form.onsubmit = e => { e.preventDefault(); list(m, a, place, form.querySelector('#from')?.value, key) }
+    // Files found for another day would be wrong under the new one.
+    const from = form?.querySelector('#from')
+    if (from) from.oninput = () => { chosen = from.value; modal.querySelector('#newest').innerHTML = '' }
     if (choose) choose.onclick = () => planner.open(() => open(m, about, key))
     for (const b of modal.querySelectorAll('[data-line]')) b.onclick = () => {
       const { members } = timeline(key).rows[b.dataset.line]
@@ -128,7 +143,7 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
       early && 'These are early files. The final ones replace them later.',
       (line || partly || archive === 'maap' && !exact && id !== 'BiomassLevel1b') && 'The search covers about 50 km around your place.',
       id === 'BiomassLevel1b' && 'Check that the image covers your place.',
-      archive === 'copernicus' ? (layer ? '<b>Open map</b> shows the image of that day. ' : '') + 'To download a file, copy its name, open the Search tab of the Copernicus Browser and paste it under “Product name”. This needs a free Copernicus account.' :
+      archive === 'copernicus' ? (layer ? `<b>Open map</b> shows the ${layer[1] === 'S8_VISUALIZED' ? 'heat image of that day before the correction to sea temperature' : 'image of that day'}. ` : '') + 'To download a file, copy its name, open the Search tab of the Copernicus Browser and paste it under “Product name”. This needs a free Copernicus account.' :
         a.account === 'Free' && `Sign in with a free ${account} account to download.`
     ].filter(Boolean).join(' ')
   }
@@ -137,6 +152,14 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
 
   async function list(m, a, place, start, key) {
     const box = modal.querySelector('#newest'), group = family(m, start), index = indexFor(a, key)
+    if (!group.length) {
+      const next = substitute(m, start, key), early = Date.parse(a.from) > Date.parse(start)
+      box.innerHTML = `<p>${m.name} has files ${early ? 'since ' + day(a.from) : 'until ' + day(a.to)}. ${next ? `<button class="textual">Search ${next.name} instead</button>` :
+        modal.querySelector('.timeline') ? '“Years with data” below shows other satellites.' : ''}</p>`
+      const button = box.querySelector('button')
+      if (button) button.onclick = () => { select(next); open(next, '', key); list(next, access[productKey(next)], place, start, key) }
+      return
+    }
     box.innerHTML = '<p>Searching the archive…</p>'
     const results = (await Promise.all(group.map(async x => {
       const b = access[productKey(x)]

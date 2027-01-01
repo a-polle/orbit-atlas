@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { missions, products, productKey, rowKey, date, frequency } from '../dist/missions.js'
 import { access, accountText, dois, identifiers, years } from '../dist/access.js'
 import { measures, measureName } from '../dist/catalog.js'
+import { records } from '../dist/records.js'
 import { checked } from '../dist/sources.js'
 import { viewLink } from '../dist/links.js'
 
@@ -46,7 +47,7 @@ function list() {
 <ul>
 ${products.filter(x => x.id === m.id).map(x => {
     const a = access[productKey(x)]
-    return `<li><b>${html(x.measures.map(measureName).join(', '))}</b>. ${link(x.data, x.product)} at ${html(x.provider)}<br>
+    return `<li><b>${html(x.measures.map(measureName).join(', '))}</b>. ${link(x.data, x.product)} at ${html(x.provider)}${dois(a).length ? ', DOI ' + dois(a).map(([doi]) => link('https://doi.org/' + doi, doi)).join(' and ') : ''}<br>
 ${html(sentence([x.sensor, lower(years(a)), x.pixel, lower(frequency(x))]))}<br>
 ${html(x.note)}</li>`
   }).join('\n')}
@@ -73,6 +74,11 @@ a{color:#66dcff}ul{padding-left:1.1rem}li{margin:.5rem 0;overflow-wrap:anywhere}
 <h2>Measurements</h2>
 <ul>
 ${topics.join('\n')}
+</ul>
+<h2>Long records from several satellites</h2>
+<p>For trends over many years, use one of these. Their providers join the data of several satellites.</p>
+<ul>
+${records.filter(r => !r.to || r.to > '2001').map(r => `<li><b>${html(r.measures.map(measureName).join(', '))}</b>. ${link(r.url, r.name)}, ${html(r.product)}, ${r.to ? date(r.from) + ' to ' + date(r.to) : 'since ' + date(r.from)}</li>`).join('\n')}
 </ul>
 <h2>Active satellites</h2>
 ${rows.filter(m => !m.ended).map(satellite).join('\n')}

@@ -30,7 +30,8 @@ function words(spans, now) {
 // When each row of the catalog has data for one measurement. Sister satellites
 // share a line, and one without a first day in the archive has none.
 export function timeline(key, now = Date.now()) {
-  const rows = new Map(), dated = products.filter(m => m.measures.includes(key) && access[productKey(m)].from)
+  const wanted = products.filter(m => m.measures.includes(key))
+  const rows = new Map(), dated = wanted.filter(m => access[productKey(m)].from)
   for (const m of dated) {
     const row = rows.get(rowKey(m)) || { members: [], spans: [] }
     if (row.members.some(x => x.id === m.id)) continue
@@ -57,5 +58,6 @@ export function timeline(key, now = Date.now()) {
   satellites.sort((a, b) => a.spans[0][0] - b.spans[0][0])
   const all = [...joined, ...satellites]
   if (!all.length) return { rows: all }
-  return { rows: all, first: year(Math.min(...all.map(r => r.spans[0][0]))), last: year(now) }
+  const undated = [...new Set(wanted.filter(m => !dated.some(x => x.id === m.id)).map(m => m.name))]
+  return { rows: all, undated, first: year(Math.min(...all.map(r => r.spans[0][0]))), last: year(now) }
 }

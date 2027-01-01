@@ -572,4 +572,7 @@ export const products = missions.flatMap(m => {
 export const productKey = m => m.commercial || missions.includes(m) ? m.id : m.id + ':' + m.product
 export const rowKey = m => m.family || m.id
 export const swath = m => m.commercial ? 'Varies by scene' : m.monthly ? 'No swath' : m.area ? m.coverage : m.geo ? 'The whole visible side of Earth' : m.nadir ? 'Track only' : m.spots ? m.pixel + ' spots' : m.swath.toLocaleString('en-US') + ' km'
+// Radio waves and gravity pass through clouds, light and heat do not. Lightning
+// shines through them, and the infrared sounders get help from a microwave one.
+export const clouds = m => /Radar|Microwave|Gravity|Lightning/.test(m.tech) ? 'Yes' : m.tech === 'Infrared sounder' && m.measures.includes('profile') ? 'Partly' : 'No'
 export const lighting = m => m.nightOnly ? 'Night only' : m.sunlit ? 'Daylight' : 'Day and night'

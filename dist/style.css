@@ -488,7 +488,7 @@ input[type=checkbox]{accent-color:var(--bright)}
 @media(max-width:610px){
   dialog.wide .content{padding:14px 10px}
   .table{font-size:.8rem}
-  th,td{min-width:max(102px,calc(47vw - 54px));padding:9px 5px}
+  th,td{min-width:max(102px,calc(47vw - 60px));padding:9px 5px}
   tr>*:first-child{min-width:80px;width:80px;padding-left:1px}
   th img.craft{width:58px;height:38px}
   thead button{height:24px;width:24px}
