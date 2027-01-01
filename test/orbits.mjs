@@ -30,8 +30,8 @@ test('spacecraft still in orbit have recent elements and plausible positions', (
     assert.equal(freshness(m,when),'fresh',m.id)
     const p = locate(m,when)
     assert.ok(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, m.id)
-    // Operators lower a retired satellite, so it can fly well below its old orbit.
-    assert.ok(Math.abs(p.altitude - m.altitude) < (m.ended ? 150 : 90), m.id)
+    // Operators lower a retired satellite. Landsat 5 is now 99 to 192 km below its old orbit.
+    assert.ok(Math.abs(p.altitude - m.altitude) < (m.ended ? 200 : 90), m.id)
     const [,,,mid] = trajectory(m,when,6)
     assert.deepEqual(mid,p)
   }
