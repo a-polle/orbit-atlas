@@ -4,3 +4,5 @@ hosting.json
 .DS_Store
 node_modules/
 .wrangler/
+# The table for scripts belongs to the site, also where CSV files are ignored.
+!dist/satellites.csv
