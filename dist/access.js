@@ -397,7 +397,7 @@ Object.assign(records, {
   'oco_2:OCO2_L2_Lite_SIF': nasa('OCO2_L2_Lite_SIF', {
     kind: 'Points', gives: 'Each daily file contains fluorescence values along the satellite’s tracks worldwide. Use only those with Quality_Flag 0 or 1.',
     hours: 1460, arrives: 'About 2 months', size: '22 MB per day', from: '2014-09-06', version: '11.4r from 2015, 11r before',
-    doi: [['10.5067/FY448JEGNJBK', '11.4r'], ['10.5067/OTRE7KQS8AU8', '11r']], search: undefined, id: ['NASA product ID', 'OCO2_L2_Lite_SIF']
+    doi: [['10.5067/FY448JEGNJBK', '11.4r, NASA’s page behind this link does not open at the moment'], ['10.5067/OTRE7KQS8AU8', '11r']], search: undefined, id: ['NASA product ID', 'OCO2_L2_Lite_SIF']
   }),
   'iss:EMITL2BMIN': nasa('EMITL2BMIN', {
     kind: 'Map', gives: 'EMIT sorts minerals into two groups. For each pixel, the file names the best match in each group and the strength of its signal.',
@@ -419,7 +419,7 @@ Object.assign(records, {
   }),
   'iss:OCO3_L2_Lite_SIF': nasa('OCO3_L2_Lite_SIF', {
     kind: 'Points', gives: 'Each daily file contains fluorescence values along the tracks worldwide. Use only those with Quality_Flag 0 or 1.',
-    hours: 1303, arrives: 'About 8 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: '10.5067/BOAS71QCXZHD', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
+    hours: 1303, arrives: 'About 8 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: [['10.5067/BOAS71QCXZHD', 'NASA’s page behind this link does not open at the moment']], search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
   }),
   'smap:SMAP_JPL_L2B_SSS_CAP_V5': nasa('SMAP_JPL_L2B_SSS_CAP_V5', {
     kind: 'Map', gives: 'Maps of salinity at the sea surface with an uncertainty for each point. The file also has the speed of strong winds.',
