@@ -1,15 +1,18 @@
 import { access, accountText, years, dois, identifiers, indexFor, opensWith } from './access.js'
 import { findFiles, inOrder, signed } from './archives.js'
 import { accessLabel, catalogRecord } from './fleets.js'
+import { timeline } from './records.js'
+import { measureName } from './catalog.js'
 
 const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const when = value => new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
 const link = (url, text) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`
 const table = rows => rows.filter(([, value]) => value).map(([name, value, wide]) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`).join('')
 
+const lower = text => text[0].toLowerCase() + text.slice(1)
 const day = value => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-export function initData({ icon, show, modal, planner, productKey, details, copy, sisters, measure }) {
+export function initData({ icon, show, modal, planner, productKey, details, copy, sisters, measure, choose: select }) {
   const outside = (url, text, symbol, kind = 'outline') =>
     `<a class="${kind} go" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${icon(symbol)}${text}</a>`
 
@@ -49,6 +52,22 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
     return !x.ended && a?.search && !(start && Date.parse(a.from) > Date.parse(start) + 120 * 864e5)
   })
 
+  // One line for each row of the catalog, on a common axis of years.
+  function yearsWithData(m, key) {
+    const { rows, first, last } = timeline(key)
+    if (rows.length < 2) return ''
+    const start = Date.UTC(first), width = Date.UTC(last + 1) - start, at = ms => ((ms - start) / width * 100).toFixed(2)
+    const step = last - first > 25 ? 10 : 5, ticks = []
+    for (let y = Math.ceil(first / step) * step; y <= last; y += step) ticks.push(y)
+    const bar = spans => `<span class="extent">${spans.map(([from, to]) => `<i style="left:${at(from)}%;width:${(at(to) - at(from)).toFixed(2)}%"></i>`).join('')}</span>`
+    return `<details class="timeline"><summary>Years with data on ${lower(measureName(key))}, since ${first}</summary>
+      <div class="years">${ticks.map(y => `<span class="decade" style="left:${at(Date.UTC(y))}%">${y}</span>`).join('')}
+      ${rows.map((row, i) => {
+        const text = `<span>${row.name}${row.url ? icon('external-link') : ''}</span><span class="span">${row.years}</span>${bar(row.spans)}`
+        return row.url ? link(row.url, text) : `<button data-line="${i}"${row.members.some(x => x.id === m.id) ? ' aria-current="true"' : ''}>${text}</button>`
+      }).join('')}</div>${rows[0].url ? `<p class="fine">${rows[1].url ? 'The first two lines are records that join' : 'The first line is a record that joins'} several satellites, with a link to the provider.</p>` : ''}</details>`
+  }
+
   function finder(m, a, place) {
     if (!place) return `<h3>Find files for a place</h3><button class="outline" id="choose">${icon('map-pin')}Choose a place</button>`
     const days = family(m).map(x => access[productKey(x)].from).filter(Boolean).sort(), last = a.to || new Date().toISOString().slice(0, 10)
@@ -59,9 +78,9 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
   }
 
   // "about" says that the search found something without a data page on this satellite.
-  function open(m, about = '') {
+  function open(m, about = '', key = measure(m)) {
     if (m.commercial) return imagery(m)
-    const a = access[productKey(m)], place = planner.place(), names = identifiers(a), key = measure(m), index = indexFor(a, key)
+    const a = access[productKey(m)], place = planner.place(), names = identifiers(a), index = indexFor(a, key)
     show(m.name + ' data', `<div class="content dataview">
       ${about ? `<p class="about">${icon('info')}${about}</p>` : ''}
       <p class="gives">${a.gives}${index ? ' ' + index.text : ''}</p>
@@ -70,32 +89,43 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
       <p class="note">${m.note}</p>
       ${a.search ? `<section class="newest">${finder(m, a, place)}</section>` : ''}
       <dl class="facts">${facts(m, a)}</dl>
+      ${yearsWithData(m, key)}
       <details><summary>Sensor details and sources</summary>${details(m, a)}</details>
       ${names.length ? `<details><summary>For scripts</summary><dl class="ids">${names.map(([name, id]) =>
         `<div><dt>${name}</dt><dd><code>${id}</code><button data-copy="${escape(id)}" aria-label="Copy ${escape(id)}">Copy</button></dd></div>`).join('')}</dl></details>` : ''}
     </div>`)
     const form = modal.querySelector('.newest form'), choose = modal.querySelector('#choose')
-    if (form) form.onsubmit = e => { e.preventDefault(); list(m, a, place, form.querySelector('#from')?.value) }
-    if (choose) choose.onclick = () => planner.open(() => open(m, about))
+    if (form) form.onsubmit = e => { e.preventDefault(); list(m, a, place, form.querySelector('#from')?.value, key) }
+    if (choose) choose.onclick = () => planner.open(() => open(m, about, key))
+    for (const b of modal.querySelectorAll('[data-line]')) b.onclick = () => {
+      const { members } = timeline(key).rows[b.dataset.line]
+      const next = members.find(x => x.id === m.id) || members[0]
+      select(next)
+      open(next, '', key)
+      const line = modal.querySelector('.timeline')
+      line.open = true
+      line.querySelector('[aria-current]')?.focus()
+    }
     copies(modal)
   }
   const copies = box => { for (const b of box.querySelectorAll('[data-copy]')) b.onclick = () => copy(b.dataset.copy, b) }
 
   // What to know before a download, in the order in which it matters.
-  function advice({ archive, id, layer, line, partly }, a, early) {
+  function advice({ archive, id, layer, line, partly, exact }, a, early) {
+    const account = { maap: 'ESA', terrascope: 'Terrascope' }[archive] || 'NASA Earthdata'
     return [
       early && 'These are early files. The final ones replace them later.',
-      (line || partly || archive === 'maap' && id !== 'BiomassLevel1b') && 'The search covers about 50 km around your place.',
+      (line || partly || archive === 'maap' && !exact && id !== 'BiomassLevel1b') && 'The search covers about 50 km around your place.',
       id === 'BiomassLevel1b' && 'Check that the image covers your place.',
       archive === 'copernicus' ? (layer ? '<b>Open map</b> shows the image of that day. ' : '') + 'To download a file, copy its name, open the Search tab of the Copernicus Browser and paste it under “Product name”. This needs a free Copernicus account.' :
-        a.account === 'Free' && `Sign in with a free ${archive === 'maap' ? 'ESA' : 'NASA Earthdata'} account to download.`
+        a.account === 'Free' && `Sign in with a free ${account} account to download.`
     ].filter(Boolean).join(' ')
   }
 
   const nothing = ({ since, until }) => `No files cover this place${since ? ` between ${day(since)} and ${day(until)}. Choose another date` : ''}.`
 
-  async function list(m, a, place, start) {
-    const box = modal.querySelector('#newest'), group = family(m, start), index = indexFor(a, measure(m))
+  async function list(m, a, place, start, key) {
+    const box = modal.querySelector('#newest'), group = family(m, start), index = indexFor(a, key)
     box.innerHTML = '<p>Searching the archive…</p>'
     const results = (await Promise.all(group.map(async x => {
       const b = access[productKey(x)]

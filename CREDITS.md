@@ -1,6 +1,6 @@
 # Image credits
 
-The Open data cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The folder `art/small` holds small copies of the same pictures for the list. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. The clouds on the globe are illustrative.
+The Open data cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. Some cards show a satellite of the same kind and name it: NOAA-20 (NOAA-21), Sentinel-6B (Sentinel-6A), GOES-18 (GOES-19), Landsat 1 and 3 (Landsat 2), Landsat 4 (Landsat 5), ERS-1 (ERS-2), SPOT-4 (Proba-V) and Meteor-3 (Earth Probe). TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The folder `art/small` holds small copies of the same pictures for the list. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. The clouds on the globe are illustrative.
 
 The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license). The [license file](dist/lib/lucide.txt) includes the ISC and MIT notices. Both licenses allow use and redistribution with the copyright and permission notices.
 
@@ -46,6 +46,22 @@ The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license)
 | gosat.webp | JAXA, [GOSAT](https://global.jaxa.jp/projects/sat/gosat/) ([image](https://global.jaxa.jp/projects/sat/gosat/images/gosat_main_001.jpg)) |
 | metop.webp | EUMETSAT, [Metop series](https://www.eumetsat.int/our-satellites/metop-series) ([image](https://www-cdn.eumetsat.int/files/2020-08/ASpot_Metop.jpg)), cropped |
 | aura.webp | NASA, [Aura artist’s concept](https://images.nasa.gov/details/PIA18178), cropped |
+| landsat2.webp | NASA, [Landsat 3](https://science.nasa.gov/mission/landsat-3/), an artist’s rendering of Landsat 2, cropped |
+| topex.webp | NASA / JPL, [TOPEX/Poseidon](https://www.jpl.nasa.gov/missions/topex-poseidon/), cropped |
+| jason1.webp | NASA / JPL, [PIA04237](https://photojournal.jpl.nasa.gov/catalog/PIA04237), cropped |
+| jason2.webp | NASA / JPL, [PIA18158](https://photojournal.jpl.nasa.gov/catalog/PIA18158), cropped |
+| grace1.webp | NASA / JPL, [PIA04236](https://photojournal.jpl.nasa.gov/catalog/PIA04236), cropped |
+| cloudsat.webp | NASA / JPL, [PIA03011](https://photojournal.jpl.nasa.gov/catalog/PIA03011), cropped |
+| aquarius.webp | NASA / JPL, [PIA13971](https://photojournal.jpl.nasa.gov/catalog/PIA13971), cropped |
+| seawifs.webp | NASA, [SeaWiFS](https://science.nasa.gov/mission/seawifs/), cropped |
+| quikscat.webp | NASA / JPL, [QuikSCAT](https://www.jpl.nasa.gov/missions/quick-scatterometer-quikscat/), cropped |
+| toms.webp | NASA, [TOMS-EP](https://science.nasa.gov/mission/toms-ep/), cropped |
+| nimbus7.webp | NASA, [Nimbus rendering](https://commons.wikimedia.org/wiki/File:Nimbus_rendering.jpg), public domain, with a wider background |
+| noaa19.webp | NASA, [KSC-2009-1380](https://images.nasa.gov/details/KSC-2009-1380), a photograph of NOAA-19 (then NOAA-N Prime) before launch, cropped |
+| ers2.webp | ESA, [ERS](https://earth.esa.int/eogateway/missions/ers) |
+| probav.webp | ESA, [Proba-V](https://earth.esa.int/eogateway/missions/proba-v), cropped |
+| jers1.webp | JAXA, [JERS-1](https://global.jaxa.jp/projects/sat/jers1/index.html), cropped |
+| radarsat1.webp | Canadian Space Agency, [RADARSAT-1](https://www.asc-csa.gc.ca/eng/satellites/radarsat1/) |
 | gosatgw.webp | JAXA, [GOSAT-GW](https://www.satnavi.jaxa.jp/ja/project/gosat-gw/) ([image](https://www.satnavi.jaxa.jp/ja/wp-content/uploads/sites/3/2021/08/gosat-gw_top-2.png)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) and reduced to 2,048 pixels |

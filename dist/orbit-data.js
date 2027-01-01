@@ -55,11 +55,13 @@ export async function fetchGP(records) {
     for (const r of packet) missing.delete(r.NORAD_CAT_ID)
     updates.push(...packet)
   }
-  // A retired satellite can leave a group while its individual record stays current.
-  for (const id of missing) {
-    const packet = await ask('CATNR=' + id, [id])
-    if (!packet.length) throw Error('No matching elements for ' + id)
-    updates.push(...packet)
+  // Most retired satellites are in no group. Ask for each of them about once a day,
+  // one after the other, and keep the old record of one that is not found.
+  for (const r of records) {
+    const id = r.NORAD_CAT_ID
+    if (!missing.has(id) || Date.now() - epochMs(r) < 36 * hour) continue
+    try { updates.push(...await ask('CATNR=' + id, [id])) }
+    catch (error) { if (!/404/.test(error.message)) throw error }
   }
   return { checked: new Date().toISOString(), records: combine(records, updates) }
 }

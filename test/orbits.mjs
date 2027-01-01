@@ -83,16 +83,28 @@ test('GP reader keeps the last verified elements when the feed is incomplete or 
 test('retired satellites missing from a group get individual orbit checks', async t => {
   const pair = seed.records.filter(r => [39634,41456].includes(r.NORAD_CAT_ID))
   const calls = []
-  const updated = pair.map(r => ({...r, EPOCH:new Date(epochMs(r) + hour).toISOString()}))
-  t.mock.method(Date, 'now', () => +when + hour)
+  const updated = pair.map(r => ({...r, EPOCH:new Date(epochMs(r) + 48 * hour).toISOString()}))
+  let now = +when + 72 * hour, status = 200
+  t.mock.method(Date, 'now', () => now)
   t.mock.method(globalThis, 'fetch', async url => {
     const query = new URL(url).searchParams
     const id = Number(query.get('CATNR'))
     if (id) calls.push(id)
+    if (id && status !== 200) return new Response('',{status})
     const rows = updated.filter(r => r.NORAD_CAT_ID === (query.get('GROUP') === 'resource' ? 39634 : id))
     return new Response([Object.keys(pair[0]), ...rows.map(Object.values)].join('\n'))
   })
   const result = await fetchGP(pair)
   assert.deepEqual(calls,[41456])
   assert.deepEqual(result.records,updated)
+  // One that CelesTrak no longer lists keeps its old record. Any other error stops the update.
+  status = 404
+  assert.deepEqual((await fetchGP(pair)).records,[updated[0],pair[1]])
+  status = 403
+  await assert.rejects(fetchGP(pair),/403/)
+  // A record from the last day and a half is new enough.
+  now = epochMs(pair[1]) + 30 * hour
+  calls.length = 0
+  await fetchGP(pair)
+  assert.deepEqual(calls,[])
 })

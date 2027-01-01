@@ -256,9 +256,12 @@ async function suggestPlaces(submit = false) {
 // Switch between satellites that carry the same sensor.
 function family(m) {
   const group = sisters(m,groups.get(rowKey(m)))
+  // Sentinel-2A and 2B differ in the last part of the name. Others need the full one.
+  const stems = new Set(group.map(x => x.name.replace(/[- ]?[^- ]+$/,'')))
+  const short = x => stems.size > 1 || stems.has('') ? x.name : x.name.split(/[- ]/).at(-1)
   return group.length < 2 ? '' : `<div class="family" role="group" aria-label="Satellites with this sensor">${
     [...group].sort((a,b) => a.name.localeCompare(b.name)).map(x =>
-      `<button data-sister="${productKey(x)}" aria-label="${x.name}" title="${x.name}" aria-pressed="${x === m}">${x.name.split(/[- ]/).at(-1)}</button>`).join('')}</div>`
+      `<button data-sister="${productKey(x)}" aria-label="${x.name}" title="${x.name}" aria-pressed="${x === m}">${short(x)}</button>`).join('')}</div>`
 }
 
 const productChoices = m => groups.get(rowKey(m)).filter(x => x.id === m.id)
@@ -408,7 +411,14 @@ const twins = m => sisters(m,groups.get(rowKey(m)) || [m])
 const useOf = m => !m.commercial && new Set(productChoices(m).map(lighting)).size > 1 ? label(m) : ''
 const planner = initPlanner({shareLink,locate,epoch,icon,show,modal,listed:()=>list,sisters:twins,nameOf:m=>rowName(twins(m)),useOf,refresh:()=>{ update(); mark() },notify:toast,turn:turnTo,watch})
 const replay = initReplay({icon,showAt,turn:turnTo,reopen:planner.again})
-const data = initData({icon,show,modal,planner,productKey,details,copy,sisters:twins,measure})
+// Show the card of a satellite that was chosen in the data window.
+const choose = m => {
+  if (!groups?.get(rowKey(m))?.includes(m)) return
+  prefs.set(rowKey(m),productKey(m))
+  active = m
+  render(true)
+}
+const data = initData({icon,show,modal,planner,productKey,details,copy,sisters:twins,measure,choose})
 const comparison = initComparison({compared,toggle,icon,image,link,agencies,show,modal})
 
 function watch(next) {

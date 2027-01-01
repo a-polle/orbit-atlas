@@ -1,7 +1,7 @@
 import { date } from './missions.js'
-import { firms, wiki, searchEarthdata, landsatFiles, landsatBands, terms, python, gis, table, alike } from './sources.js'
+import { firms, wiki, searchEarthdata, landsatFiles, landsatBands, terms, python, gis, table, alike, earthdataRecord as nasa } from './sources.js'
 import { copernicusMap, radarLayer } from './archives.js'
-import { legacyAccess } from './legacy.js'
+import { legacyAccess } from './legacy-access.js'
 
 // What each product contains and where to get it. Keys match productKey() in
 // missions.js. Years, versions, sizes and DOIs come from the archives, checked
@@ -289,10 +289,6 @@ const records = {
 }
 
 // Further NASA products have much in common, so each entry names only the rest.
-const nasa = (product, { search, ...record }) => ({
-  level: 2, format: 'NetCDF', opens: python, account: 'Free', terms: terms.nasa,
-  files: searchEarthdata(product), search: { archive: 'nasa', id: product, ...search }, ...record
-})
 const eumetsat = (product, record) => ({
   level: 2, format: 'NetCDF', opens: python, account: 'Free', terms: terms.metop,
   files: [['Open EUMETSAT archive', 'https://data.eumetsat.int/product/' + product]], id: ['EUMETSAT product ID', product], ...record
@@ -565,7 +561,8 @@ export const accountText = { None: 'Not needed', Free: 'Free account', Email: 'E
 // an older version or fewer years.
 const catalogs = {
   nasa: 'NASA product ID', sentinel2: 'Collection at Earth Search', landsat: 'Collection at Planetary Computer',
-  maap: 'Collection at ESA MAAP', copernicus: 'Copernicus file names start with'
+  maap: 'Collection at ESA MAAP', copernicus: 'Copernicus file names start with',
+  terrascope: 'Collection at Terrascope', canada: 'Collection in the Canadian archive'
 }
 export const identifiers = ({ search, id, ee }) => [
   ...(search ? [[catalogs[search.archive], search.name || search.id]] : id ? [id] : []),

@@ -15,8 +15,8 @@ test('agency names lead to mission pages and remain searchable', () => {
 test('the country filter lists a joint mission under each partner', () => {
   const names = country => select({country}).list.map(m => m.name)
   assert.deepEqual(names('India'),['NISAR'])
-  assert.deepEqual(names('France').sort(),['CALIPSO','SWOT'])
-  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GOSAT-GW','GPM Core','Himawari-9','TRMM'])
+  assert.deepEqual(names('France').sort(),['CALIPSO','SPOT-4','SWOT','TOPEX/Poseidon'])
+  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GOSAT-GW','GPM Core','Himawari-9','JERS-1','TRMM'])
   assert.ok(names('Europe').includes('EarthCARE') && !names('Europe').includes('NISAR'))
   assert.equal(select({},'india').list[0].id,'nisar')
   assert.deepEqual(select({},'USA').list, select({country:'United States'}).list)
@@ -67,10 +67,10 @@ test('combine topics and sensor characteristics on the same product', () => {
   const ids = f => select(f).list.map(m => m.id)
   assert.deepEqual(ids({measures:['methane']}).sort(), ['gosat_2','iss','sentinel_5p','tanager_1'])
   assert.deepEqual(ids({measures:['fire'],interval:'1'}), ['goes_19','meteosat_12'])
-  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar','sentinel_1a','alos'])
+  assert.deepEqual(ids({measures:['flood'],tech:'Radar',km:'0.03'}), ['sentinel_1c','nisar','sentinel_1a','ers_2','alos','jers_1'])
   assert.deepEqual(ids({measures:['forest','crops'],all:true}).sort(), ['landsat_7','landsat_9','nisar','sentinel_2c'])
   assert.deepEqual(ids({measures:['lights'],interval:'12'}), [])
-  assert.deepEqual(ids({measures:['aerosol']}).sort(), ['calipso','earthcare','geo_kompsat_2b','noaa_21','pace','sentinel_5p'])
+  assert.deepEqual(ids({measures:['aerosol']}).sort(), ['calipso','earthcare','geo_kompsat_2b','noaa_21','pace','sentinel_5p','terra'])
   assert.ok(select({measures:['aerosol']}).list.every(m => m.measures.includes('aerosol')))
   for (const m of select({measures:['aerosol']}).list) assert.ok(select({},'smoke').list.some(x => x.id === m.id),m.id)
   assert.equal(select({measures:['heat']}).list[0].sensor,'TIRS-2')
@@ -163,7 +163,7 @@ test('the words that scientists type find a satellite that measures it', () => {
     temperature:['landsat_9'], NDVI:['sentinel_2c'], vegetation:['sentinel_2c'], 'sea level':['sentinel_6b'], snow:['sentinel_2c'], MODIS:['aqua'],
     hyperspectral:['iss'], CO:['sentinel_5p'], rain:['gpm_core_observatory'], 'water level':['swot'], dust:['noaa_21'], wind:['metop_c'], IASI:['metop_c'], GOSAT:['gosat_2'],
     salinity:['smap'], evapotranspiration:['aqua'], SIF:['oco_2'], minerals:['iss'], 'ozone hole':['aura'], humidity:['metop_c'], DEM:['iss'], Jason:['sentinel_6b'], IMERG:['gpm_core_observatory'],
-    HLS:['sentinel_2c'], lightning:['goes_19'], albedo:['noaa_20','VIIRS'], LAI:['noaa_21'], permafrost:['sentinel_1c'], coral:['sentinel_2c'], 'PM2.5':['noaa_21']
+    HLS:['sentinel_2c'], lightning:['goes_19'], albedo:['noaa_20','VIIRS'], LAI:['noaa_21'], permafrost:['sentinel_1c'], coral:['sentinel_2c'], AVHRR:['metop_c','AVHRR'], TOPEX:['topex_poseidon'], JERS:['jers_1'], RADARSAT:['radarsat_1'], QuikSCAT:['quikscat'], SeaWiFS:['orbview_2'], Aquarius:['sac_d'], TOMS:['nimbus_7'], ASTER:['terra'], 'PM2.5':['noaa_21']
   }
   for (const [word,[id,sensor]] of Object.entries(expected)) {
     const [first] = select({},word).list

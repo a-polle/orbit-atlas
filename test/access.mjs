@@ -25,7 +25,8 @@ test('every product has years, a level and names that a reader can cite', () => 
     for (const [doi] of dois(a)) assert.match(doi, /^10\.\d{4,}\/\S+$/, key)
     for (const [, url] of [a.terms || [], [, a.validation]]) if (url) assert.equal(new URL(url).protocol, 'https:')
     // The archive of GRACE-FO also holds the months of the first GRACE mission.
-    if (a.from && m.id !== 'grace_fo') assert.ok(day.test(a.from) && a.from >= m.launch.slice(0, a.from.length), key + ' starts before the launch')
+    // NOAA-19 stands for a series that began with NOAA-7.
+    if (a.from && !['grace_fo','noaa_19'].includes(m.id)) assert.ok(day.test(a.from) && a.from >= m.launch.slice(0, a.from.length), key + ' starts before the launch')
     if (a.to) assert.ok(day.test(a.to) && a.to > a.from, key)
     if (a.gap) assert.ok(a.gap.every(d => day.test(d)) && a.gap[0] > a.from && a.gap[1] > a.gap[0] && !(a.gap[1] >= a.to), key)
     if (m.ended) assert.equal(a.to, m.ended, key)
@@ -44,7 +45,7 @@ test('every product has years, a level and names that a reader can cite', () => 
 
 test('data filters find open and fast products', () => {
   const names = filters => select(filters).list.map(m => m.name).sort()
-  assert.deepEqual(names({ account: 'None', opens: 'Map software' }), ['Aqua', 'Landsat 7', 'Landsat 9', 'NOAA-21', 'Sentinel-2C', 'Tanager-1'])
+  assert.deepEqual(names({ account: 'None', opens: 'Map software' }), ['Aqua', 'Landsat 1', 'Landsat 7', 'Landsat 9', 'NOAA-21', 'RADARSAT-1', 'Sentinel-2C', 'Tanager-1'])
   assert.deepEqual(names({ hours: '1' }), ['GOES-19', 'Himawari-9', 'Meteosat-12', 'Metop-C', 'Sentinel-3B', 'Sentinel-5P'])
   assert.deepEqual(names({ opens: 'Spreadsheet' }), ['Aqua', 'Meteosat-12', 'NOAA-21', 'Suomi NPP', 'Tanager-1', 'Terra'])
   assert.deepEqual(names({ account: 'None', measures: ['methane'] }), ['Tanager-1'])
@@ -97,6 +98,32 @@ test('retired satellites are searched in their last months, narrow tracks by are
     assert.equal(sent().get('bounding_box'), '140.73,42.61,141.97,43.51', key)
     assert.equal(sent().get('point'), null)
   }
+})
+
+test('the archives of ESA, Terrascope and Canada look for images that show the place', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ features: [] }))
+  const sent = async (key, start) => {
+    await findFiles(access[key], sapporo, start)
+    const url = new URL(request.mock.calls.at(-1).arguments[0])
+    return { host: url.host, ...Object.fromEntries(url.searchParams) }
+  }
+  for (const [key, host] of [['ers_2','catalog.maap.eo.esa.int'],['proba_v','stac.terrascope.be'],['radarsat_1','www.eodms-sgdot.nrcan-rncan.gc.ca']]) {
+    const query = await sent(key)
+    assert.equal(query.host, host)
+    assert.equal(query.bbox, '141.34,43.05,141.36,43.07', key)
+    assert.equal((await sent(key, '2005-03-01')).datetime, '2005-03-01T00:00:00Z/2005-06-29T00:00:00Z', key)
+  }
+  // The first ERS satellites share one collection, and only the file type tells them apart.
+  const file = name => ({ href: 'https://esar-ds.eo.esa.int/' + name, 'file:size': 125e6 })
+  request.mock.mockImplementation(async () => Response.json({ features: [
+    { properties: { datetime: '1999-05-02T01:00:00Z' }, assets: { enclosure_e2: file('two.E2') } },
+    { properties: { datetime: '1999-05-01T01:00:00Z' }, assets: { enclosure_e1: file('one.E1') } }
+  ] }))
+  assert.deepEqual((await findFiles(access.ers_1, sapporo)).files.map(f => [f.name, f.size]), [['one.E1', '125 MB']])
+  assert.deepEqual((await findFiles(access.ers_2, sapporo)).files.map(f => f.name), ['two.E2'])
+  // A link that leaves the archive is never offered.
+  request.mock.mockImplementation(async () => Response.json({ features: [{ properties: { datetime: '2012-05-02T01:00:00Z' }, assets: { cog: { href: 'https://example.com/a.tif' } } }] }))
+  assert.deepEqual((await findFiles(access.radarsat_1, sapporo)).files, [])
 })
 
 test('SWOT files are asked for by the scenes that cover the place', async t => {

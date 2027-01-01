@@ -1,5 +1,5 @@
 import { missions, products, productKey, rowKey, orbit, status, lighting } from './missions.js'
-import { dataFields } from './access.js'
+import { access, dataFields } from './access.js'
 import { fleets } from './fleets.js'
 import { launches } from './launches.js'
 import { sensorsAboard } from './aboard.js'
@@ -93,12 +93,23 @@ const homes = {
   Japan: ['JAXA','JMA','NIES','MOE'],
   France: ['CNES'],
   Germany: ['GFZ'],
-  India: ['ISRO']
+  India: ['ISRO'],
+  Canada: ['CSA']
 }
 export const countries = m => m.commercial ? [m.country] : Object.keys(homes).filter(name => homes[name].some(agency => Object.hasOwn(m.agencies,agency)))
+// A product whose archive does not name a first day counts from the launch on,
+// and one that keeps only the newest files counts for this year.
+const thisYear = new Date().getUTCFullYear()
+function hasYear(m, year) {
+  const {from,to,gap,recent} = access[productKey(m)]
+  const first = from ? from.slice(0,4) : recent ? thisYear : m.launch.slice(0,4)
+  const without = gap && year > gap[0].slice(0,4) && year < gap[1].slice(0,4)
+  return year >= first && year <= (m.ended ? to.slice(0,4) : thisYear) && !without
+}
 export const mainFilters = [
   ...dataFields(productKey),
-  ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)]
+  ['country','Agency country or region',group(Object.keys(homes)), (m,v) => countries(m).includes(v)],
+  ['data','Data in the year',Array.from({length:thisYear - 1971},(_,i) => [thisYear - i,String(thisYear - i)]), (m,v) => hasYear(m,Number(v))]
 ]
 // Sister satellites count together, for example Sentinel-2B and 2C.
 const interval = m => m.joint ?? m.interval ?? Infinity
@@ -114,7 +125,6 @@ export const fields = [
   ['agency','Agency',group(missions.flatMap(m=>Object.keys(m.agencies))), (m,v) => Object.hasOwn(m.agencies,v)],
   ['orbit','Orbit',group(missions.map(orbit)), (m,v) => orbit(m) === v],
   ['status','Status',[['Active','Active'],['Retired','Retired']], (m,v) => status(m) === v],
-  ['launch','Launch date',[[2005,'By 2005'],[2015,'By 2015'],[2020,'By 2020'],[2022,'By 2022'],[2024,'By 2024']], (m,v) => Number(m.launch.slice(0,4)) <= Number(v)],
   ['year','Planned until at least',[2027,2029,2030,2034,2040].map(v=>[v,String(v)]), (m,v) => !m.ended && m.through >= Number(v)],
   ['sort','Sort by',[['recent','Newest launch'],['old','Oldest launch'],['fast','Most frequent'],['fine','Finest resolution'],['wide','Widest swath'],['name','Name A to Z']]]
 ]

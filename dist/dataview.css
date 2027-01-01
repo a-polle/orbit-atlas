@@ -43,6 +43,19 @@
 .dataview details+details{margin-top:12px}
 .dataview summary{cursor:pointer;color:var(--bright);font-size:.9rem}
 .dataview details dl{margin:14px 0}
+/* Years with data. The open satellite is bright and all others have one color. */
+.years{position:relative;display:grid;margin:14px 0 4px;padding-bottom:20px}
+.decade{position:absolute;inset:0 auto 0 0;display:flex;align-items:flex-end;border-left:1px solid #ffffff14;padding-left:4px;color:var(--muted);font-size:.72rem;line-height:1}
+.years>button,.years>a{position:relative;display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:7px 0;text-align:left;font-size:.84rem;font-weight:400;color:#c9d5e3;border-radius:6px}
+.years>a:hover{text-decoration:none}
+.years>:is(button,a):hover{color:white;background:#ffffff0b}
+.years .icon{width:13px;height:13px;margin-left:5px;vertical-align:-2px}
+.years .span{color:var(--muted);font-variant-numeric:tabular-nums}
+.years .extent{grid-column:1/-1;position:relative;height:6px}
+.years .extent i{position:absolute;inset:0 auto;min-width:4px;border-radius:4px;background:#6f8aa8}
+.years>:hover i{background:#93adc9}
+.years [aria-current]{color:white}
+.years [aria-current] i{background:var(--bright)}
 @media(max-width:480px){
   .facts{gap:14px}
   .dataview .actions .go{flex:1}
@@ -51,7 +64,7 @@
   .newest .go{grid-column:1/-1}
 }
 #options .dataHead{border-top:1px solid var(--line);padding-top:18px}
-#options .dataHead+.fields{margin:13px 0 20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#options .dataHead+.fields{margin:13px 0 20px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #options .dataHead+.fields small{grid-column:2/-1;align-self:center;color:var(--muted);font-size:.8rem}
 @media(max-width:670px){#options .dataHead+.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:610px){#compare svg,#saved svg,#passes svg,#explore svg{display:none}}

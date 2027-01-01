@@ -44,6 +44,9 @@ const stac = (base, field) => ({ id, platform }, p, { after, before }) => base +
   query: JSON.stringify({ platform: { eq: platform } }), ...(before && { datetime: span(after, before, '/') }), sortby: (before ? '+' : '-') + field, limit: 3
 })
 const planetary = 'https://planetarycomputer.microsoft.com/api/'
+// For images, which either show the place or do not.
+const spot = p => [p.lon - 0.01, p.lat - 0.01, p.lon + 0.01, p.lat + 0.01].map(v => v.toFixed(2)).join()
+const newest = before => before ? '+' : '-'
 
 const archives = {
   nasa: {
@@ -86,17 +89,35 @@ const archives = {
     read: ({ features }, { id, bands }) => features.map(f => ({
       time: f.properties.datetime, cloud: f.properties['eo:cloud_cover'], name: f.id,
       bands: bands.filter(([band]) => archiveUrl(f.assets[band]?.href, 'blob.core.windows.net')).map(([band, text]) => ({ text, sign: planetary + 'sas/v1/sign?href=' + encodeURIComponent(f.assets[band].href) })),
-      preview: f.assets.red && planetary + 'data/v1/item/preview.png?' + new URLSearchParams([['collection', id], ['item', f.id], ['assets', 'red'], ['assets', 'green'], ['assets', 'blue'],
-        ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'], ['max_size', '256']])
+      // The first Landsats had no blue band, so show infrared, red and green.
+      preview: f.assets.red && planetary + 'data/v1/item/preview.png?' + new URLSearchParams([['collection', id], ['item', f.id], ...(f.assets.blue ? ['red', 'green', 'blue'] : ['nir08', 'red', 'green']).map(band => ['assets', band]),
+        f.assets.blue ? ['color_formula', 'gamma RGB 2.7, saturation 1.5, sigmoidal RGB 15 0.55'] : ['rescale', '0,255'], ['max_size', '256']])
     }))
   },
   maap: {
-    address: ({ id, type }, p, { after, before }) => 'https://catalog.maap.eo.esa.int/catalogue/collections/' + id + '/items?' +
-      new URLSearchParams({ ...(type && { productType: type }), limit: 3, bbox: around(p), ...(before && { datetime: span(after, before, '/'), sortby: '+datetime' }) }),
+    address: ({ id, type, exact, days, limit = 3 }, p, { after, before, end }) => 'https://catalog.maap.eo.esa.int/catalogue/collections/' + id + '/items?' +
+      new URLSearchParams({ ...(type && { productType: type }), limit, bbox: exact ? spot(p) : around(p), ...((before || days) && { datetime: span(after, before || end, '/'), sortby: newest(before) + 'datetime' }) }),
     read: ({ features }, { asset }) => features.map(f => {
-      const file = f.assets[asset], link = archiveUrl(file?.href, 'maap.eo.esa.int')
+      const file = f.assets[asset], link = archiveUrl(file?.href, 'eo.esa.int')
       return { time: f.properties.datetime, size: file?.['file:size'] && megabytes(file['file:size'] / 1e6), name: fileName(link), link,
-        preview: archiveUrl(f.assets.thumbnail?.href, 'maap.eo.esa.int') }
+        preview: archiveUrl(f.assets.thumbnail?.href.replace(/^http:/, 'https:'), 'eo.esa.int') }
+    })
+  },
+  // Vegetation maps of SPOT and Proba-V, and the Canadian radar images.
+  terrascope: {
+    address: ({ id }, p, { after, before, end }) => 'https://stac.terrascope.be/search?' + new URLSearchParams({
+      collections: id, limit: 3, bbox: spot(p), datetime: span(after, before || end, '/'), sortby: newest(before) + 'properties.datetime' }),
+    read: ({ features }, { asset, picture }) => features.map(f => {
+      const file = f.assets[asset], link = archiveUrl(file?.href, 'terrascope.be')
+      return { time: f.properties.datetime, size: file?.['file:size'] && megabytes(file['file:size'] / 1e6), name: fileName(link), link, preview: archiveUrl(f.assets[picture]?.href, 'terrascope.be') }
+    })
+  },
+  canada: {
+    address: ({ id }, p, { after, before, end }) => 'https://www.eodms-sgdot.nrcan-rncan.gc.ca/search/search?' + new URLSearchParams({
+      collections: id, limit: 3, bbox: spot(p), datetime: span(after, before || end, '/'), sortby: newest(before) + 'datetime' }),
+    read: ({ features }) => features.map(f => {
+      const link = archiveUrl(f.assets.cog?.href, 'amazonaws.com')
+      return { time: f.properties.datetime, size: f.properties.megabytes && megabytes(f.properties.megabytes), name: fileName(link), link, preview: archiveUrl(f.assets.thumbnail?.href, 'nrcan-rncan.gc.ca') }
     })
   },
   copernicus: {
@@ -154,7 +175,8 @@ export async function findFiles({ search, to }, place, start) {
   const { address, read } = archives[search.archive]
   // Round coordinates before sending them to an external archive.
   const p = { lat: Number(place.lat.toFixed(2)), lon: Number(place.lon.toFixed(2)) }
-  const after = start ? Date.parse(start) : to ? Date.parse(to) - 119 * day : Date.now() - 40 * day
+  const end = to && Date.parse(to) + day - 1000
+  const after = start ? Date.parse(start) : to ? Date.parse(to) - (search.days || 119) * day : Date.now() - 40 * day
   const before = start ? after + 120 * day : undefined
   // Early files stay in the archive for a few weeks only, so older days need the final
   // ones. Those of a new satellite may begin later than its early files.
@@ -163,11 +185,11 @@ export async function findFiles({ search, to }, place, start) {
   let url
   for (const id of editions) {
     const options = { ...search, id }
-    url = await address(options, p, { after, before })
+    url = await address(options, p, { after, before, end })
     const files = !url ? [] : single(read(await json(url), options, p).filter(f => f.bands ? f.bands.length : f.name))
     if (files.length) return { files: inOrder(files, start).slice(0, 3), address: url, early: id === search.early }
   }
-  const limited = start || search.partly || search.scene || search.archive === 'copernicus'
+  const limited = start || search.partly || search.scene || to || search.archive === 'copernicus'
   return { files: [], address: url, ...(limited && { since: after, until: before || (to ? Date.parse(to) : Date.now()) }) }
 }
 

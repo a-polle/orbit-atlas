@@ -1,4 +1,4 @@
-import { firms, laads, copernicus, wiki, earthdata, nasa, esaFacts, nier, sister } from './sources.js'
+import { firms, laads, copernicus, wiki, earthdata, nasa, esaFacts, nier, oscar, sister } from './sources.js'
 import { variants } from './variants.js'
 import { legacyMissions } from './legacy.js'
 
@@ -85,7 +85,7 @@ const metop = {
   interval:36, frequency:'1.5 days', cycle:'to cover the globe', joint:24, together:'daily in most places with Metop-B', coverage:'Global waters',
   product:'ASCATC-L2-Coastal', provider:'NASA Earthdata', data:earthdata+'ASCATC-L2-Coastal',
   source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
-  swathSource:'https://space.oscar.wmo.int/instruments/view/ascat',
+  swathSource:oscar+'ascat',
   swathNote:'The radar sees a strip of about 550 km on each side. Between them, about 700 km below the satellite stay empty.',
   note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Rain disturbs it little. Values are less reliable in calm air and above about 30 m/s. The file has a point every 12.5 km.'
 }
@@ -184,7 +184,7 @@ const all = [
     swathNote:'The sensor can point 35° to either side of its track. It measures single spots 10.5 km across, often several hundred kilometers apart.',
     product:'ACOS_L2_Lite_FP', provider:'NASA Earthdata', data:earthdata+'ACOS_L2_Lite_FP',
     source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/ACOS_GOSAT/ACOS_B11_L2_Lite_Data_Users_Guide_20260414.pdf',
-    reference:'https://www.gosat.nies.go.jp/en/', swathSource:'https://space.oscar.wmo.int/instruments/view/tanso_fts',
+    reference:'https://www.gosat.nies.go.jp/en/', swathSource:oscar+'tanso_fts',
     note:'GOSAT has measured carbon dioxide since April 2009, longer than any other satellite still at work. This product uses the same method as OCO-2, so the two records can be combined. NASA adds new files every two to three months.'
   }),
   {
@@ -230,7 +230,7 @@ const all = [
     interval:24, frequency:'Daily', cycle:'in daylight', coverage:'Global',
     product:'OMTO3', provider:'NASA Earthdata', data:earthdata+'OMTO3',
     source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/OMI/OMTO3_ReleaseDetails_V004.pdf', reference:nasa('aura'),
-    swathSource:'https://space.oscar.wmo.int/instruments/view/omi',
+    swathSource:oscar+'omi',
     note:'OMI has mapped the ozone layer with the same instrument since October 2004. Something outside the instrument has blocked part of its view since 2007, mostly on the right side of the swath. Leave out the values that are flagged as row anomaly.'
   },
   ...legacyMissions(viirs, ...['sentinel_1c','landsat_9'].map(id => recent.find(m => m.id === id)))
@@ -400,7 +400,7 @@ function moreMissions() {
     }
   ]
   const sentinel6 = {
-    id:'sentinel_6b', family:'Sentinel-6A/B', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves TOPEX Poseidon',
+    id:'sentinel_6b', family:'Sentinel-6A/B', norad:66514, name:'Sentinel-6B', alias:'S6B Jason-CS altimeter altimetry sea surface height waves',
     agencies: { EUMETSAT: 'https://www.eumetsat.int/sentinel-6', NASA: nasa('sentinel-6b') },
     image:'s6.webp', credit:'NASA', pictured:'Sentinel-6A', launch:'2025-11-17', through:2033, altitude:1336, inclined:true,
     artSource: 'https://images.nasa.gov/details/PIA24105',
@@ -505,7 +505,7 @@ function moreMissions() {
       measures:['cloud','storm'], swath:null, sunlit:false, pixel:'2 km', km:2,
       interval:1/6, frequency:'10 min', cycle:'full view of Earth', coverage:'Europe and Africa',
       product:'FCI Level 1c FDHSI', provider:'EUMETSAT Data Store', data:'https://data.eumetsat.int/product/EO:EUM:DAT:0662',
-      source:'https://space.oscar.wmo.int/instruments/view/fci', reference:'https://www.eumetsat.int/meteosat-third-generation',
+      source:oscar+'fci', reference:'https://www.eumetsat.int/meteosat-third-generation',
       note:'The infrared channels show clouds and storms day and night. Their pixels measure 2 km directly below the satellite, those of the visible channels 1 km.'
     },
     {
@@ -532,7 +532,7 @@ function moreMissions() {
       swathNote:'The radar looks to the left of its path. It stays off over Europe and over North and Central America, because it would disturb radars that track objects in space. It records one strip about 60 km wide at a time and moves between three neighboring strips, so many passes bring no image of your place.',
       pixel:'50–60 m', km:0.06, interval:null, frequency:'Variable', cycle:'series of images 3 days apart', coverage:'Selected regions',
       product:'Biomass Level-1b DGM', provider:'ESA MAAP', data:'https://explorer.maap.eo.esa.int/',
-      source:'https://space.oscar.wmo.int/instruments/view/sar_p', swathSource:'https://www.eoportal.org/satellite-missions/biomass',
+      source:oscar+'sar_p', swathSource:'https://www.eoportal.org/satellite-missions/biomass',
       reference:'https://www.eoportal.org/satellite-missions/biomass',
       note:'Radar waves about 70 cm long pass through leaves and reflect from trunks and large branches. The archive only covers selected regions, so check it before planning a study.'
     },
@@ -545,7 +545,7 @@ function moreMissions() {
       measures:['seaIce'], swath:1535, sunlit:false, pixel:'15 km', km:15,
       interval:24, frequency:'Daily', cycle:'in polar seas', coverage:'Polar seas',
       product:'GOSAT-GW_AMSR3_L2_SIC', provider:'JAXA G-Portal', data:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html',
-      source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html', reference:'https://space.oscar.wmo.int/instruments/view/amsr3',
+      source:'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html', reference:oscar+'amsr3',
       note:'AMSR3 sees the ice through clouds and in the polar night. The satellite also carries TANSO-3 for greenhouse gases, which is not listed here yet.'
     },
     {

@@ -1,4 +1,5 @@
-import { laads, wiki, earthdata, nasa, nier } from './sources.js'
+import { laads, wiki, earthdata, nasa, nier, oscar, at, guides, lpdaac, nsidc } from './sources.js'
+import { legacyVariants } from './legacy.js'
 
 // Further products of the satellites in missions.js and legacy.js. An entry names
 // only what differs from the first product of its satellite.
@@ -51,10 +52,6 @@ const gedi = {
 }
 
 // NASA product with its search page.
-const at = product => ({ product, provider:'NASA Earthdata', data:earthdata+product })
-const guides = 'https://docserver.gesdisc.eosdis.nasa.gov/public/project/'
-const lpdaac = 'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-public/documents/'
-const nsidc = 'https://nsidc.org/sites/default/files/documents/user-guide/'
 
 // Maps that both NOAA-20 and NOAA-21 deliver. The number in the product name tells them apart.
 const daylight = { tech:'Optical', sunlit:true, coverage:'Global land', together:undefined, pixel:'500 m', km:0.5 }
@@ -100,7 +97,7 @@ const archive = 'https://data.eumetsat.int/product/EO:EUM:DAT:METOP:'
 const iasi = {
   sensor:'IASI', instrument:'Infrared Atmospheric Sounding Interferometer', tech:'Infrared sounder', provider:'EUMETSAT Data Store',
   pixel:'12 km', km:12, swath:2130, strips:undefined, interval:12, frequency:'Twice daily', cycle:'in the morning and the evening', joint:undefined, coverage:'Global',
-  swathNote:'IASI measures round spots 12 km wide, about 25 km apart.', swathSource:'https://space.oscar.wmo.int/instruments/view/iasi'
+  swathNote:'IASI measures round spots 12 km wide, about 25 km apart.', swathSource:oscar+'iasi'
 }
 const metop = other => [{
   ...iasi, measures:['profile','ozone','co'], product:'IASI Level-2 IASSND02', data:archive+'IASSND02', source:archive+'IASSND02', together:'four times a day with ' + other,
@@ -111,7 +108,7 @@ const metop = other => [{
 }, {
   measures:['ozone','air','so2','hcho'], sensor:'GOME-2', instrument:'Global Ozone Monitoring Experiment 2', tech:'Spectrometer', provider:'EUMETSAT Data Store',
   product:'GOME-2 Level-2 NTO', data:archive+'NTO', source:archive+'NTO', pixel:'40 × 80 km', km:80, swath:1920, strips:undefined, swathNote:undefined, sunlit:true, coverage:'Global',
-  together:'daily with ' + other, swathSource:'https://space.oscar.wmo.int/instruments/view/gome_2',
+  together:'daily with ' + other, swathSource:oscar+'gome_2',
   note:'Ozone, nitrogen dioxide, sulfur dioxide and formaldehyde in one file. The pixels are much larger than those of Sentinel-5P. Metop passes in the morning and Sentinel-5P after noon, so together they show how the air changes in between.'
 }]
 
@@ -120,7 +117,7 @@ export const variants = {
   aura: [{
     measures:['ozone'], sensor:'MLS', instrument:'Microwave Limb Sounder', tech:'Microwave limb sounder', ...at('ML2O3'), pixel:'≈ 300 km', km:300,
     nadir:true, swath:20, sunlit:false, interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
-    source:'https://mls.jpl.nasa.gov/data/v6-0_data_quality_document.pdf', swathSource:'https://space.oscar.wmo.int/instruments/view/mls_eos_aura',
+    source:'https://mls.jpl.nasa.gov/data/v6-0_data_quality_document.pdf', swathSource:oscar+'mls_eos_aura',
     swathNote:'MLS looks ahead along the track, sideways through the air. A profile is measured every 165 km.',
     note:'Ozone at different heights, from about 10 km up to 95 km, by day and night. This shows which layer loses ozone, while OMI adds up all layers. Each value stands for a layer 2.5 to 6 km thick.'
   }, {
@@ -230,7 +227,7 @@ export const variants = {
   }, {
     measures:['lightning','storm'], sensor:'LI', instrument:'Lightning Imager', tech:'Lightning imager', product:'LI Level-2 Lightning Flashes',
     frequency:'Continuous', cycle:undefined, pixel:'4.5 km', km:4.5, data:'https://data.eumetsat.int/product/EO:EUM:DAT:0691',
-    source:'https://space.oscar.wmo.int/instruments/view/li',
+    source:oscar+'li',
     note:'Four cameras watch for lightning day and night over Europe, Africa and the Atlantic. They see it from above, so flashes that stay inside a cloud are included. Each file lists the flashes of 10 minutes.'
   }],
   gosat_gw: [{
@@ -298,17 +295,18 @@ variants.noaa_20 = [
     note:'Temperature of the sea surface by day and night, under a clear sky. Use only values with quality level 5, because others can contain clouds. Pixels grow to about 1.5 km at the edge of the swath.'
   }, {
     measures:['ozone'], sensor:'OMPS', instrument:'Ozone Mapping and Profiler Suite, the part that looks straight down', tech:'Spectrometer', ...at('OMPS_N20_NMTO3_L2'),
-    pixel:'13 × 17 km', km:17, swath:2800, sunlit:true, interval:24, frequency:'Daily', cycle:'in daylight', together:undefined, source:'https://doi.org/10.5067/T4BRYY6L5HFD', swathSource:'https://space.oscar.wmo.int/instruments/view/omps_nadir',
+    pixel:'13 × 17 km', km:17, swath:2800, sunlit:true, interval:24, frequency:'Daily', cycle:'in daylight', together:undefined, source:'https://doi.org/10.5067/T4BRYY6L5HFD', swathSource:oscar+'omps_nadir',
     note:'The total amount of ozone between the ground and space. Look at Antarctica from September to November to see the ozone hole. The sensor needs sunlight, so the polar night stays empty.'
   }, {
     measures:['profile','ozone','co'], sensor:'CrIS', instrument:'Cross-track Infrared Sounder, used together with the microwave sounder ATMS', tech:'Infrared sounder', ...at('SNDRJ1IML2CCPRET'),
-    pixel:'≈ 50 km', km:50, swath:2200, together:undefined, source:guides+'Sounder/CLIMCAPS.V2.Test.Report.pdf', swathSource:'https://space.oscar.wmo.int/instruments/view/cris',
+    pixel:'≈ 50 km', km:50, swath:2200, together:undefined, source:guides+'Sounder/CLIMCAPS.V2.Test.Report.pdf', swathSource:oscar+'cris',
     note:'Air temperature and water vapor at many heights, from the ground to the stratosphere, along with ozone, carbon monoxide and methane. The method fills in from a weather model where the sensor sees little, so do not use it for climate trends. Thick rain clouds leave gaps.'
   }, {
     measures:['radiation'], sensor:'CERES', instrument:'Clouds and the Earth’s Radiant Energy System', tech:'Radiometer', ...at('FLASH_TISA_NOAA20'),
-    pixel:'1° (≈ 110 km)', km:110, swath:3000, interval:24, frequency:'Daily', cycle:'one global map', together:undefined, source:'https://ceres.larc.nasa.gov/data/', swathSource:'https://space.oscar.wmo.int/instruments/view/ceres',
+    pixel:'1° (≈ 110 km)', km:110, swath:3000, interval:24, frequency:'Daily', cycle:'one global map', together:undefined, source:'https://ceres.larc.nasa.gov/data/', swathSource:oscar+'ceres',
     note:'How much sunlight Earth reflects and how much heat it sends back to space, day by day. These fast maps are not made for climate trends, so NASA recommends its CERES EBAF record for them.'
   }
 ]
 variants.noaa_21.push(...greenery(2))
 variants.landsat_8 = { ...variants.landsat_9, sensor:'TIRS', instrument:'Thermal Infrared Sensor', product:'LC08 Level-2 ST' }
+Object.assign(variants, legacyVariants)
