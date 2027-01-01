@@ -672,16 +672,16 @@ MODIS, 24 Feb 2000 to 1 Dec 2026, 1 km, twice daily (once by day, once by night)
 Daily maps of land surface temperature, one for the late morning and one for the evening. Terra has passed earlier since 2020, so its last years are not directly comparable with older ones.</li>
 <li><b>Evapotranspiration, Drought</b>. <a href="https://search.earthdata.nasa.gov/search?q=MOD16A2GF">MOD16A2GF</a> at NASA Earthdata<br>
 MODIS, 1 Jan 2000 to 27 Dec 2025, 500 m, 8 days (one map)<br>
-The water that soil and plants gave off in eight days, from a model that combines MODIS maps with weather data. Deserts, cities and lakes have no values.</li>
+The water that soil and plants gave off in eight days, from a model that combines MODIS maps with weather data. Deserts, cities, wetlands and lakes have no values. The first weeks of 2000 are filled with later ones, because Terra started on 24 February.</li>
 <li><b>Snow cover</b>. <a href="https://search.earthdata.nasa.gov/search?q=MOD10A1">MOD10A1</a> at NASA Earthdata<br>
-MODIS, 24 Feb 2000 to 1 Dec 2026, 500 m, daily (in daylight)<br>
+MODIS, 24 Feb 2000 to 30 Nov 2026, 500 m, daily (in daylight)<br>
 Each pixel has a value from 0 to 100 for how strongly it looks like snow. Clouds leave gaps, and dark forest can hide snow on the ground. With 26 winters, this shows how the snow season has changed.</li>
 <li><b>Land cover, Minerals</b>. <a href="https://search.earthdata.nasa.gov/search?q=AST_L1T">AST_L1T</a> at NASA Earthdata<br>
-ASTER, 4 Mar 2000 to 29 Nov 2026, 15 m, 16 days (at most, and only on request)<br>
-Images in visible light with 15 m pixels and in five heat bands with 90 m pixels, often used in geology and for volcanoes. The shortwave infrared bands have been unusable since April 2008.</li>
+ASTER, 4 Mar 2000 to 29 Nov 2026, 15 m, 16 days or less (only on request)<br>
+Images in visible light with 15 m pixels and in five heat bands with 90 m pixels, often used in geology and for volcanoes. The six shortwave infrared bands that show minerals are good only until April 2008. The heat bands ended in January 2026.</li>
 <li><b>Carbon monoxide (CO)</b>. <a href="https://search.earthdata.nasa.gov/search?q=MOP02J">MOP02J</a> at NASA Earthdata<br>
-MOPITT, 3 Mar 2000 to 31 Jan 2025, 22 km, 5 days (to cover the globe)<br>
-The longest record of carbon monoxide from one sensor, 25 years. It shows smoke from fires and how polluted air became cleaner in many regions. Sentinel-5P shows more detail since 2018.</li>
+MOPITT, 3 Mar 2000 to 31 Jan 2025, none from 7 May 2001 to 24 Aug 2001, 22 km, 5 days (to cover the globe)<br>
+This record of carbon monoxide covers 25 years with one sensor. It shows smoke from fires and how polluted air became cleaner in many regions. Sentinel-5P shows more detail since 2018.</li>
 <li><b>Aerosols</b>. <a href="https://search.earthdata.nasa.gov/search?q=MIL2ASAE">MIL2ASAE</a> at NASA Earthdata<br>
 MISR, 1 Mar 2000 to 12 Oct 2022, 4.4 km, 9 days (to cover the globe)<br>
 Nine cameras look at the same place from nine angles, which tells large dust particles from small smoke particles. It also works over bright deserts. For November 2017 to December 2026 there is a faster version, MIL2ASAF.</li>
@@ -717,10 +717,10 @@ Two images of the same place, taken on different days, show how far the ground m
 <ul>
 <li><b>Land cover, Forests, Vegetation and crops, Surface water, Snow cover, Burn scars</b>. <a href="https://earthexplorer.usgs.gov/">LE07 Level-2 SR</a> at USGS EarthExplorer<br>
 ETM+, 28 May 1999 to 19 Jan 2024, 30 m, 16 days (until the track repeats), 8 days with Landsat 5 until 2011<br>
-A mirror that corrected the scan lines failed on 31 May 2003. Images after that date, called SLC-off, have striped gaps that cover about 22% of each scene.</li>
+A mirror that corrected the scan lines failed on 31 May 2003. Images after that date, called SLC-off, have striped gaps that cover about 22% of each scene. From May 2022 on, Landsat 7 flew lower and off its usual track.</li>
 <li><b>Land surface temperature</b>. <a href="https://earthexplorer.usgs.gov/">LE07 Level-2 ST</a> at USGS EarthExplorer<br>
 ETM+, 28 May 1999 to 19 Jan 2024, 60 m, 16 days (until the track repeats), 8 days with Landsat 5 until 2011<br>
-Surface temperature of cities, fields and lakes. Landsat measured heat with 60 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images.</li>
+Surface temperature of cities, fields and lakes. Landsat measured heat with 60 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images. Since 31 May 2003 striped gaps cover about 22% of each scene.</li>
 </ul>
 </section>
 <section id="landsat_5">
@@ -729,10 +729,10 @@ Surface temperature of cities, fields and lakes. Landsat measured heat with 60 m
 <ul>
 <li><b>Land cover, Forests, Vegetation and crops, Surface water, Snow cover, Burn scars</b>. <a href="https://earthexplorer.usgs.gov/">LT05 Level-2 SR</a> at USGS EarthExplorer<br>
 TM, 5 Mar 1984 to 5 May 2012, 30 m, 16 days (until the track repeats), 8 days with Landsat 7 from 1999<br>
-Compare these images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Some regions have few images, because Landsat 5 sent them straight to the ground stations in view. Regular imaging stopped in November 2011.</li>
+Compare these images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Some regions have few images, because Landsat 5 sent them straight to the ground stations in view. Regular imaging stopped in November 2011, and only a few scenes are from 2012.</li>
 <li><b>Land surface temperature</b>. <a href="https://earthexplorer.usgs.gov/">LT05 Level-2 ST</a> at USGS EarthExplorer<br>
 TM, 5 Mar 1984 to 5 May 2012, 120 m, 16 days (until the track repeats), 8 days with Landsat 7 from 1999<br>
-Surface temperature of cities, fields and lakes. Landsat measured heat with 120 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images.</li>
+Surface temperature of cities, fields and lakes. Landsat measured heat with 120 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images. Regular imaging stopped in November 2011.</li>
 </ul>
 </section>
 <section id="landsat_4">
@@ -740,11 +740,11 @@ Surface temperature of cities, fields and lakes. Landsat measured heat with 120 
 <p>USGS, NASA. Launched 16 Jul 1982, last data 18 Nov 1993.</p>
 <ul>
 <li><b>Land cover, Forests, Vegetation and crops, Surface water, Snow cover, Burn scars</b>. <a href="https://earthexplorer.usgs.gov/">LT04 Level-2 SR</a> at USGS EarthExplorer<br>
-TM, 22 Aug 1982 to 18 Nov 1993, 30 m, 16 days (until the track repeats), 8 days with Landsat 5 from 1984<br>
-Landsat 4 was the first satellite with 30 m pixels in this archive, two years before Landsat 5. It took few images after 1983, when parts of its power supply and radio link failed.</li>
+TM, 22 Aug 1982 to 18 Nov 1993, 30 m, 16 days (until the track repeats), 8 days with Landsat 5 from 1987<br>
+Landsat 4 was the first satellite with 30 m pixels in this archive, two years before Landsat 5. Its radio link and part of its power supply failed within a year. There are almost no images from 1984 to 1986, and most are from 1988 and 1989.</li>
 <li><b>Land surface temperature</b>. <a href="https://earthexplorer.usgs.gov/">LT04 Level-2 ST</a> at USGS EarthExplorer<br>
-TM, 22 Aug 1982 to 18 Nov 1993, 120 m, 16 days (until the track repeats), 8 days with Landsat 5 from 1984<br>
-Surface temperature of cities, fields and lakes. Landsat measured heat with 120 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images.</li>
+TM, 22 Aug 1982 to 18 Nov 1993, 120 m, 16 days (until the track repeats), 8 days with Landsat 5 from 1987<br>
+Surface temperature of cities, fields and lakes. Landsat measured heat with 120 m pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images. Most images are from 1988 and 1989.</li>
 </ul>
 </section>
 <section id="landsat_1">
@@ -753,7 +753,7 @@ Surface temperature of cities, fields and lakes. Landsat measured heat with 120 
 <ul>
 <li><b>Land cover, Forests, Surface water</b>. <a href="https://earthexplorer.usgs.gov/">LM01 Level-1</a> at USGS EarthExplorer<br>
 MSS, 25 Jul 1972 to 7 Jan 1978, 79 m, 18 days (until the track repeats), 9 days with Landsat 2 from 1975<br>
-See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze, and some are shifted by several pixels.</li>
+See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze. About half of them lie several pixels off, so look for files with L1TP in the name.</li>
 </ul>
 </section>
 <section id="landsat_2">
@@ -762,7 +762,7 @@ See how a coast, a forest or a city looked in the 1970s. The scanner had two vis
 <ul>
 <li><b>Land cover, Forests, Surface water</b>. <a href="https://earthexplorer.usgs.gov/">LM02 Level-1</a> at USGS EarthExplorer<br>
 MSS, 24 Jan 1975 to 12 Mar 1982, 79 m, 18 days (until the track repeats), 9 days with Landsat 3 from 1978<br>
-See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze, and some are shifted by several pixels.</li>
+See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze. About half of them lie several pixels off, so look for files with L1TP in the name.</li>
 </ul>
 </section>
 <section id="landsat_3">
@@ -771,7 +771,7 @@ See how a coast, a forest or a city looked in the 1970s. The scanner had two vis
 <ul>
 <li><b>Land cover, Forests, Surface water</b>. <a href="https://earthexplorer.usgs.gov/">LM03 Level-1</a> at USGS EarthExplorer<br>
 MSS, 7 Mar 1978 to 31 Mar 1983, 79 m, 18 days (until the track repeats), 9 days with Landsat 2<br>
-See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze, and some are shifted by several pixels.</li>
+The last satellite with only this scanner and its 79 m pixels. From 1980 on, the left third of many images is damaged. The files are not corrected for haze. About half of them lie several pixels off, so look for files with L1TP in the name.</li>
 </ul>
 </section>
 <section id="noaa_19">
@@ -779,7 +779,7 @@ See how a coast, a forest or a city looked in the 1970s. The scanner had two vis
 <p>NOAA. Launched 6 Feb 2009, last data 31 Dec 2013.</p>
 <ul>
 <li><b>Vegetation and crops, Drought</b>. <a href="https://noaa-cdr-ndvi-pds.s3.amazonaws.com/index.html#data/">NOAA NDVI record, version 5</a> at NOAA Open Data<br>
-AVHRR, 24 Jun 1981 to 31 Dec 2013, 0.05° (≈ 5.5 km), daily (one global map)<br>
+AVHRR, 24 Jun 1981 to 31 Dec 2013, none from 16 Sept 1994 to 30 Dec 1994, 0.05° (≈ 5.5 km), daily (one global map)<br>
 The longest daily record of how green the land is. It joins seven satellites that carried the same kind of sensor. Each of them drifted to a later time of day as it aged, which changes the light. Since 2014, VIIRS continues the record in the same archive.</li>
 <li><b>Sea surface temperature</b>. <a href="https://www.ncei.noaa.gov/data/oceans/pathfinder/Version5.3/L3C/">Pathfinder SST, version 5.3</a> at NOAA NCEI<br>
 AVHRR, 25 Aug 1981 to 31 Dec 2023, 4 km, twice daily (one map by day, one by night)<br>
@@ -795,7 +795,7 @@ MERIS, 17 May 2002 to 8 Apr 2012, 300 m, 3 days (to cover the globe)<br>
 MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight tonnes it is one of the largest pieces of debris in orbit.</li>
 <li><b>Sea ice, Floods, Land cover</b>. <a href="https://earth.esa.int/eogateway/catalog/envisat-asar-ws-medium-resolution-l1-asa_wsm_1p-">ENVISAT.ASA.WSM_1P</a> at ESA<br>
 ASAR, 28 Oct 2002 to 8 Apr 2012, 150 m, variable (differs by place)<br>
-Wide radar images of sea ice, floods and oil on the sea, by night and through clouds. Polar seas were covered often, other regions only on request. Sentinel-1 has continued this since 2014 with finer pixels.</li>
+Wide radar images of sea ice, floods and oil on the sea, by night and through clouds. Polar seas were covered most often. Sentinel-1 has continued this since 2014 with finer pixels.</li>
 </ul>
 </section>
 <section id="ers_2">
@@ -807,7 +807,7 @@ AMI, 1 May 1995 to 4 Jul 2011, 30 m, 35 days (until the track repeats)<br>
 Radar images from before Sentinel-1, for example of floods, sea ice and coasts. The radar was only switched on within view of a ground station, so some regions have hundreds of images and others none. Images are not on a map grid, so open them in SNAP.</li>
 <li><b>Nitrogen dioxide (NO₂)</b>. <a href="https://search.earthdata.nasa.gov/search?q=GOME_MINDS_NO2">GOME_MINDS_NO2</a> at NASA Earthdata<br>
 GOME, 30 Jun 1995 to 22 Jun 2003, 40 × 320 km, 3 days (to cover the globe)<br>
-The first maps of nitrogen dioxide, from 1995. A pixel is as wide as a small country, so compare regions and not cities. Global files end in June 2003, when the tape recorders on board had failed. Aura continues from October 2004.</li>
+The first maps of nitrogen dioxide in the lower atmosphere, from 1995. A pixel is as wide as a small country, so compare regions and not cities. Global files end in June 2003, when the tape recorders on board had failed. Aura continues from October 2004.</li>
 </ul>
 </section>
 <section id="ers_1">
@@ -816,7 +816,7 @@ The first maps of nitrogen dioxide, from 1995. A pixel is as wide as a small cou
 <ul>
 <li><b>Floods, Sea ice, Forests, Land cover</b>. <a href="https://earth.esa.int/eogateway/catalog/ers-1-2-sar-im-precision-l1-sar_imp_1p-">SAR_IMP_1P</a> at ESA<br>
 AMI, 27 Jul 1991 to 10 Mar 2000, 30 m, 35 days (until the track repeats)<br>
-ERS-1 was the first European radar satellite. In 1995 and 1996 it flew one day ahead of ERS-2, and pairs from those months are still used for elevation and ice movement. Its orbit changed several times before that, with repeats of 3, 35 and 168 days.</li>
+ERS-1 was the first European radar satellite. In 1995 and 1996 it flew one day ahead of ERS-2, and pairs from those months are still used for elevation and ice movement. Its orbit changed several times before that, with repeats of 3, 35 and 168 days. From June 1996 on it was only a backup.</li>
 </ul>
 </section>
 <section id="alos">
@@ -834,7 +834,7 @@ The long radar waves of PALSAR pass through leaves, so they can show ground move
 <ul>
 <li><b>Forests, Floods, Land cover</b>. <a href="https://earth.esa.int/eogateway/catalog/jers-1-sar-level-1-precision-image">JERS-1.SAR.PRI</a> at ESA<br>
 SAR, 13 Jul 1992 to 8 Oct 1998, 18 m, 44 days (until the track repeats)<br>
-The first long-wave radar with years of images. Its waves pass through leaves, so clearings and flooded forest stand out. ESA’s archive holds only what its own ground stations received, mostly Europe, Africa and the Americas. East Asia and Australia are missing.</li>
+The long waves of this radar pass through leaves, so clearings and flooded forest stand out. ESA’s archive holds only what its own ground stations received, mostly Europe, North Africa, Greenland and the Arctic seas. The Americas, Australia and nearly all of East Asia are missing.</li>
 </ul>
 </section>
 <section id="radarsat_1">
@@ -843,7 +843,7 @@ The first long-wave radar with years of images. Its waves pass through leaves, s
 <ul>
 <li><b>Sea ice, Floods, Land cover</b>. <a href="https://registry.opendata.aws/radarsat-1/">Radarsat-1-L1-COG</a> at Canadian government<br>
 SAR, 4 Mar 1996 to 29 Mar 2013, 8–100 m, 24 days (until the track repeats)<br>
-Canada built this radar to watch sea ice, and its whole archive is open without an account. Most images show Canada and the Arctic. Other regions have gaps of years. The satellite also mapped all of Antarctica in 1997.</li>
+Canada built this radar to watch sea ice. About a third of its images are open here without an account. Most show Canada, Alaska and the Arctic, and some Antarctica. There are few images before 1998, and other regions have gaps of years.</li>
 </ul>
 </section>
 <section id="topex_poseidon">
@@ -852,7 +852,7 @@ Canada built this radar to watch sea ice, and its whole archive is open without 
 <ul>
 <li><b>Sea level and waves</b>. <a href="https://search.earthdata.nasa.gov/search?q=TOPEX_POSEIDON_GDR_F">TOPEX_POSEIDON_GDR_F</a> at NASA Earthdata<br>
 NRA, 13 Oct 1992 to 4 Oct 2005, ≈ 6 km, 10 days (until the track repeats)<br>
-The record of global sea level starts with this satellite. Jason-1, Jason-2, Jason-3 and Sentinel-6 followed on the same track. For trends, use the weekly maps that join all of them, because each altimeter has its own offset.</li>
+The record of global sea level starts with this satellite. Jason-1, Jason-2, Jason-3 and Sentinel-6 followed on the same track, and TOPEX itself moved to another one in August 2002. For trends, use the weekly maps that join all of them, because each altimeter has its own offset.</li>
 </ul>
 </section>
 <section id="jason_1">
@@ -879,7 +879,7 @@ Jason-2 carried the sea level record from 2008 until Jason-3 took over in 2016. 
 <ul>
 <li><b>Ocean color, Water quality</b>. <a href="https://search.earthdata.nasa.gov/search?q=SeaWiFS_L2_GAC_OC">SeaWiFS_L2_GAC_OC</a> at NASA Earthdata<br>
 SeaWiFS, 4 Sept 1997 to 11 Dec 2010, 4.5 km, 2 days (to cover the globe)<br>
-The modern record of ocean color starts here. It shows where phytoplankton grew, for example during the strong El Niño of 1997 and 1998. Files are missing for several months from January 2008. Some regions also have files with 1.1 km pixels, called SeaWiFS_L2_MLAC_OC.</li>
+The long daily record of ocean color starts here. It shows where phytoplankton grew, for example during the strong El Niño of 1997 and 1998. Files are missing for months in 2008 and 2009. Some regions also have files with 1.1 km pixels, called SeaWiFS_L2_MLAC_OC.</li>
 </ul>
 </section>
 <section id="proba_v">
@@ -897,7 +897,7 @@ How green the land was, in steps of ten days that leave out most clouds. Proba-V
 <ul>
 <li><b>Vegetation and crops, Drought</b>. <a href="https://stacbrowser.terrascope.be/collections/terrascope-spotvgt-s10-ndvi-v2">SPOT-VGT S10 NDVI</a> at Terrascope<br>
 VEGETATION, 1 Apr 1998 to 31 May 2014, 1 km, 10 days (one map)<br>
-Sixteen years of vegetation maps in steps of ten days. They come from SPOT-4 until the end of January 2003 and from SPOT-5 after that. The marker shows SPOT-4. For a single field, Landsat has more detail but far fewer dates.</li>
+Sixteen years of vegetation maps in steps of ten days. They come from SPOT-4 and, since the start of 2003, from SPOT-5. The marker shows SPOT-4. For a single field, Landsat has more detail but far fewer dates.</li>
 </ul>
 </section>
 <section id="grace">
@@ -906,7 +906,7 @@ Sixteen years of vegetation maps in steps of ten days. They come from SPOT-4 unt
 <ul>
 <li><b>Groundwater and ice mass, Ice sheets, Drought</b>. <a href="https://search.earthdata.nasa.gov/search?q=TELLUS_GRAC_L3_JPL_RL06_LND_v04">TELLUS_GRAC_L3_JPL_RL06_LND_v04</a> at NASA Earthdata<br>
 HAIRS, 4 Apr 2002 to 29 Jun 2017, ≈ 300 km, monthly (one global map)<br>
-GRACE first showed how much groundwater India and California lose and how fast Greenland melts. There are maps for 163 months. About 20 are missing, most of them after 2011, when the batteries had to rest. For a record until today, use the file of GRACE-FO, which includes these years.</li>
+GRACE showed how much groundwater India and California lose. Each map holds all water together, so subtract snow, lakes and soil moisture to get the groundwater. There are maps for 163 months, and about 20 are missing, most of them after 2011. For a record until today, use the file of GRACE-FO, which includes these years.</li>
 </ul>
 </section>
 <section id="calipso">
@@ -923,8 +923,8 @@ CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthC
 <p>NASA. Launched 28 Apr 2006, last data 20 Dec 2023.</p>
 <ul>
 <li><b>Clouds, Storms</b>. <a href="https://search.earthdata.nasa.gov/search?q=CLDSAT_2B_GEOPROF">CLDSAT_2B_GEOPROF</a> at NASA Earthdata<br>
-CPR, 2 Jun 2006 to 20 Dec 2023, 1.4 × 3.5 km, 16 days (until the track repeats)<br>
-CloudSat cut through clouds and showed their layers, rain and snow from the top to the ground. After a battery failure in April 2011 it measured only in daylight, so do not mix day and night when you compare years. EarthCARE continues with a more sensitive radar.</li>
+CPR, 2 Jun 2006 to 20 Dec 2023, none from 27 Aug 2020 to 15 Dec 2021, 1.4 × 3.5 km, 16 days (until the track repeats)<br>
+CloudSat cut through clouds and showed their layers, rain and snow. The echo of the ground hides the lowest kilometer or so. After a battery failure in April 2011 it paused for six months and then measured only in daylight. For trends, NASA recommends 2B-GEOPROF-CS. EarthCARE continues with a more sensitive radar.</li>
 </ul>
 </section>
 <section id="trmm">
@@ -972,7 +972,7 @@ TOMS, 1 Nov 1978 to 6 May 1993, 1° × 1.25°, daily (one global map)<br>
 These maps confirmed the ozone hole over Antarctica in the 1980s and show how it grew. The sensor needed sunlight, so the polar night is empty. Aura and Sentinel-5P measure ozone today.</li>
 <li><b>Ocean color</b>. <a href="https://search.earthdata.nasa.gov/search?q=CZCS_L2_OC">CZCS_L2_OC</a> at NASA Earthdata<br>
 CZCS, 30 Oct 1978 to 22 Jun 1986, 825 m, variable (differs by place)<br>
-The first ocean color sensor in space, built as a test. It was switched on only for short times, mostly near coasts, so some seas have many images and others almost none. The next such sensor, SeaWiFS, started in 1997.</li>
+The first ocean color sensor in space, built as a test. It was switched on for only about two hours a day, so some seas have many images and others almost none. Its blue band grew weaker from 1981 on, so do not use it for trends. SeaWiFS started the long daily record in 1997.</li>
 </ul>
 </section>
 <section id="meteor_3">
@@ -980,8 +980,8 @@ The first ocean color sensor in space, built as a test. It was switched on only 
 <p>NASA. Launched 15 Aug 1991, last data 24 Nov 1994.</p>
 <ul>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=TOMSM3L3">TOMSM3L3</a> at NASA Earthdata<br>
-TOMS, 22 Aug 1991 to 24 Nov 1994, 1° × 1.25°, daily (one global map)<br>
-NASA’s ozone sensor flew on this Soviet weather satellite. Its orbit drifted through all times of day. For several weeks at a time the sun stood too low for good values, so these maps have gaps.</li>
+TOMS, 22 Aug 1991 to 24 Nov 1994, 1° × 1.25°, daily (with long gaps)<br>
+NASA’s ozone sensor flew on this Soviet weather satellite. Its orbit drifted through all times of day. For several weeks at a time the sun stood too low for good values, so four of ten days have no map.</li>
 </ul>
 </section>
 <section id="earth_probe">
@@ -990,7 +990,7 @@ NASA’s ozone sensor flew on this Soviet weather satellite. Its orbit drifted t
 <ul>
 <li><b>Ozone (O₃)</b>. <a href="https://search.earthdata.nasa.gov/search?q=TOMSEPL3">TOMSEPL3</a> at NASA Earthdata<br>
 TOMS, 22 Jul 1996 to 14 Dec 2005, 1° × 1.25°, daily (one global map)<br>
-Earth Probe resumed the ozone maps in July 1996, after twenty months without any. Its mirror aged from 2000 on, so do not use the later years for trends. Aura has continued the maps since October 2004.</li>
+Earth Probe resumed the ozone maps in July 1996, after twenty months without any. Until December 1997 it flew at 500 km, so its maps have gaps between the orbits. Its mirror aged, so do not use the years from 2002 on for trends. Aura has continued the maps since October 2004.</li>
 </ul>
 </section>
 <p>Maintained by Alexander Polle, University of Bremen and Hokkaido University. <a href="https://github.com/a-polle/orbit-atlas/issues">Report a mistake</a></p>

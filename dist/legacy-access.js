@@ -55,13 +55,13 @@ export function legacyAccess(active) {
     landsat_1: {
       kind: 'Image', level: 1, gives: 'Images in two visible and two infrared bands, on a 60 m grid and not corrected for haze.',
       format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands below', size: '5–10 MB per band',
-      from: '1972-07-25', to: '1978-01-07', version: 'Collection 2', doi: '10.5066/P9AF14YV', terms: terms.usgs, ee: 'LANDSAT/LM01/C02/T1',
+      from: '1972-07-25', to: '1978-01-07', version: 'Collection 2', doi: '10.5066/P9AF14YV', terms: terms.usgs, ee: ['LANDSAT/LM01/C02/T2', 'nearly all scenes'],
       files: [landsatFiles[0], ['About the copy at Microsoft', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l1']],
       search: { archive: 'landsat', id: 'landsat-c2-l1', platform: 'landsat-1', bands: [['green', 'Green'], ['red', 'Red'], ['nir08', 'Near infrared']] }
     },
     noaa_19: {
       kind: 'Map', level: 3, gives: 'Daily world maps of the vegetation index NDVI, with a quality flag for each pixel.',
-      format: 'NetCDF', opens: python, account: 'None', size: '60 MB', from: '1981-06-24', to: '2013-12-31', version: '5', doi: '10.7289/V5ZG6QH9', terms: terms.noaa, ee: 'NOAA/CDR/AVHRR/NDVI/V5',
+      format: 'NetCDF', opens: python, account: 'None', size: '60 MB', from: '1981-06-24', to: '2013-12-31', gap: ['1994-09-16', '1994-12-30'], version: '5', doi: '10.7289/V5ZG6QH9', terms: [terms.noaa[0], 'https://registry.opendata.aws/noaa-cdr-terrestrial/'], ee: 'NOAA/CDR/AVHRR/NDVI/V5',
       files: [['Open archive', 'https://noaa-cdr-ndvi-pds.s3.amazonaws.com/index.html#data/']], id: ['Folder at Amazon', 's3://noaa-cdr-ndvi-pds/data/']
     },
     'noaa_19:Pathfinder SST, version 5.3': {
@@ -70,7 +70,7 @@ export function legacyAccess(active) {
       files: [['Open archive', 'https://www.ncei.noaa.gov/data/oceans/pathfinder/Version5.3/L3C/']]
     },
     'snpp:VNP46A4': nasa('VNP46A4', {
-      ...tile, level: 4, gives: 'One map per year of the average brightness at night, on a grid of about 500 m.',
+      ...tile, gives: 'One map per year of the average brightness at night, on a grid of about 500 m.',
       format: 'HDF5', size: '120–150 MB per tile', from: '2012-01-01', to: '2025-12-31', version: '2', doi: '10.5067/VIIRS/VNP46A4.002', search: { version: '2', file: /\.h5$/ }
     }),
     'snpp:VNP13A1': nasa('VNP13A1', {
@@ -87,20 +87,20 @@ export function legacyAccess(active) {
       size: '0.2–3 MB per tile', from: '2000-02-24', to: '2026-12-01', version: '6.1', doi: '10.5067/MODIS/MOD11A1.061', ee: 'MODIS/061/MOD11A1', series: 'MOD11A1', validation: land
     }),
     'terra:MOD16A2GF': nasa('MOD16A2GF', {
-      ...tile, level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days.',
+      ...tile, level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days. The last map of a year covers 5 or 6 days.',
       size: '1 MB per tile', from: '2000-01-01', to: '2025-12-27', version: '6.1', doi: '10.5067/MODIS/MOD16A2GF.061', ee: 'MODIS/061/MOD16A2GF', series: 'MOD16A2GF', validation: land
     }),
     'terra:MOD10A1': nasa('MOD10A1', {
       ...tile, gives: 'Daily maps of snow on a 500 m grid. Clouds, night and water have their own codes.',
-      size: '0.1–6 MB per tile', from: '2000-02-24', to: '2026-12-01', version: '6.1', doi: '10.5067/MODIS/MOD10A1.061', ee: 'MODIS/061/MOD10A1', series: 'MOD10A1', search: { version: '61', file: /\.hdf$/ }
+      format: 'HDF5', size: '0.1–10 MB per tile', from: '2000-02-24', to: '2026-11-30', version: '7', doi: '10.5067/84NIJJLNHWTZ', ee: ['MODIS/061/MOD10A1', 'version 6.1'], series: ['MOD10A1', 'version 6.1'], search: { version: '7', file: /\.h5$/ }
     }),
     'terra:AST_L1T': nasa('AST_L1T', {
-      kind: 'Image', level: 1, gives: 'Images on a map grid, in three bands of visible and near infrared light and five heat bands. Scenes at night have only the heat bands.',
+      kind: 'Image', level: 1, gives: 'Images on a map grid, in three bands of visible and near infrared light, six of shortwave infrared until April 2008 and five of heat until January 2026. Scenes at night have only the heat bands.',
       format: 'GeoTIFF', opens: gis, size: '5–60 MB', from: '2000-03-04', to: '2026-11-29', version: '4', doi: '10.5067/ASTER/AST_L1T.004', search: { version: '004', file: /_(VNIR|TIR)\.tif$/ }
     }),
     'terra:MOP02J': nasa('MOP02J', {
       kind: 'Points', gives: 'The total amount of carbon monoxide and its amount at ten heights, for each pixel. One file holds a whole day.',
-      format: 'HDF5', size: '160–380 MB', from: '2000-03-03', to: '2025-01-31', gap: undefined, version: '10', doi: '10.5067/TERRA/MOPITT/MOP02J_L2.010', search: { globe: true, file: /\.he5$/ }
+      format: 'HDF5', size: '160–380 MB', from: '2000-03-03', to: '2025-01-31', gap: ['2001-05-07', '2001-08-24'], version: '10', doi: '10.5067/TERRA/MOPITT/MOP02J_L2.010', search: { globe: true, file: /\.he5$/ }
     }),
     'terra:MIL2ASAE': nasa('MIL2ASAE', {
       kind: 'Map', gives: 'How much light the particles block, and the share of small, large and non-round ones.',
@@ -152,7 +152,7 @@ export function legacyAccess(active) {
     }),
     proba_v: {
       kind: 'Map', level: 3, gives: 'Maps of the vegetation index NDVI, one every ten days, in tiles of 10 by 10 degrees.',
-      format: 'GeoTIFF', opens: gis, account: 'Free', size: '11 MB', from: '2013-10-16', to: '2020-06-30', version: '2', doi: '10.5270/PRV-7dte3c2', terms: ['Free, the data policy of Proba-V applies', 'https://proba-v.vgt.vito.be/en/data-policy'],
+      format: 'GeoTIFF', opens: gis, account: 'Free', size: '11 MB', from: '2013-10-16', to: '2020-06-30', version: '2', doi: '10.71570/ebq9-q955', terms: ['Free, the data policy of Proba-V applies', 'https://proba-v.vgt.vito.be/en/data-policy'],
       files: [['Open Terrascope', 'https://stacbrowser.terrascope.be/collections/terrascope-probav-s10-toc-ndvi-333m-cog-v2']],
       search: { archive: 'terrascope', id: 'terrascope-probav-s10-toc-ndvi-333m-cog-v2', asset: 'NDVI', picture: 'preview' }
     },
@@ -167,8 +167,8 @@ export function legacyAccess(active) {
       format: 'NetCDF or GeoTIFF', opens: gis, size: '5 MB', from: '2002-04-04', to: '2017-06-29', version: 'RL06v04', doi: '10.5067/TELND-3AJ64', search: { globe: true }
     }),
     cloudsat: nasa('CLDSAT_2B_GEOPROF', {
-      kind: 'Points', gives: 'Profiles of cloud and rain from the ground up to about 25 km, in layers of 240 m.',
-      size: '3–5 MB per orbit', from: '2006-06-02', to: '2023-12-20', version: 'R06', doi: '10.5067/CLDSAT_2B_GEOPROF/P_R06', search: { line: true }
+      kind: 'Points', gives: 'Profiles of cloud and rain up to about 25 km, with a value every 240 m.',
+      size: '3–5 MB per orbit', from: '2006-06-02', to: '2023-12-20', gap: ['2020-08-27', '2021-12-15'], version: 'R06', doi: '10.5067/CLDSAT_2B_GEOPROF/P_R06', search: { line: true }
     }),
     quikscat: nasa('QSCAT_LEVEL_2B_OWV_COMP_12_KUSST_LCRES_4.1', {
       kind: 'Map', gives: 'Wind speed and direction at 10 m above the sea, with flags for rain and ice.',
@@ -197,8 +197,8 @@ export function legacyAccess(active) {
     terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', from: '2000-11-01', to: '2026-12-01', version: '6.1', doi: [['10.5067/FIRMS/MODIS/MCD14ML', 'NASA’s page behind this link is missing at the moment']], ee: 'FIRMS', validation: undefined }),
     sentinel_1a: like('sentinel_1c', { ...retired, from: '2014-10-03', to: '2026-06-29', search: { name: 'S1A_IW_GRDH' } }),
     sentinel_1b: like('sentinel_1c', { ...retired, from: '2016-09-26', to: '2021-12-23', search: { name: 'S1B_IW_GRDH' } }),
-    landsat_2: like('landsat_1', { from: '1975-01-24', to: '1982-03-12', ee: 'LANDSAT/LM02/C02/T1', search: { platform: 'landsat-2' } }),
-    landsat_3: like('landsat_1', { from: '1978-03-07', to: '1983-03-31', ee: 'LANDSAT/LM03/C02/T1', search: { platform: 'landsat-3' } }),
+    landsat_2: like('landsat_1', { from: '1975-01-24', to: '1982-03-12', ee: ['LANDSAT/LM02/C02/T2', 'nearly all scenes'], search: { platform: 'landsat-2' } }),
+    landsat_3: like('landsat_1', { from: '1978-03-07', to: '1983-03-31', ee: ['LANDSAT/LM03/C02/T2', 'nearly all scenes'], search: { platform: 'landsat-3' } }),
     landsat_4: like('landsat_7', { from: '1982-08-22', to: '1993-11-18', doi: '10.5066/P9IAXOVV', ee: 'LANDSAT/LT04/C02/T1_L2', search: { platform: 'landsat-4' } }),
     'landsat_7:LE07 Level-2 ST': like('landsat_7', hot),
     'landsat_5:LT05 Level-2 ST': like('landsat_7', { ...hot, from: '1984-03-05', to: '2012-05-05', doi: '10.5066/P9IAXOVV', ee: 'LANDSAT/LT05/C02/T1_L2', search: { ...hot.search, platform: 'landsat-5' } }),

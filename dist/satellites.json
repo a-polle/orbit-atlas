@@ -4331,7 +4331,7 @@
     "Night lights"
    ],
    "product": "VNP46A4",
-   "level": "4",
+   "level": "3",
    "version": "2",
    "doi": [
     "10.5067/VIIRS/VNP46A4.002"
@@ -4558,13 +4558,13 @@
    ],
    "product": "MOD10A1",
    "level": "3",
-   "version": "6.1",
+   "version": "7",
    "doi": [
-    "10.5067/MODIS/MOD10A1.061"
+    "10.5067/84NIJJLNHWTZ"
    ],
-   "available": "24 Feb 2000 to 1 Dec 2026",
+   "available": "24 Feb 2000 to 30 Nov 2026",
    "first_day": "2000-02-24",
-   "last_day": "2026-12-01",
+   "last_day": "2026-11-30",
    "resolution": "500 m",
    "resolution_km": 0.5,
    "swath_km": 2330,
@@ -4572,7 +4572,7 @@
    "interval_hours": 24,
    "daylight_only": true,
    "typical_delay": null,
-   "file_format": "HDF4",
+   "file_format": "HDF5",
    "sign_up": "Free account",
    "terms": "Free for any use, NASA asks for a citation",
    "terms_url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",
@@ -4606,9 +4606,9 @@
    "resolution": "15 m",
    "resolution_km": 0.015,
    "swath_km": 60,
-   "frequency": "16 days (at most, and only on request)",
+   "frequency": "16 days or less (only on request)",
    "interval_hours": 384,
-   "daylight_only": true,
+   "daylight_only": false,
    "typical_delay": null,
    "file_format": "GeoTIFF",
    "sign_up": "Free account",
@@ -4637,7 +4637,7 @@
    "doi": [
     "10.5067/TERRA/MOPITT/MOP02J_L2.010"
    ],
-   "available": "3 Mar 2000 to 31 Jan 2025",
+   "available": "3 Mar 2000 to 31 Jan 2025, none from 7 May 2001 to 24 Aug 2001",
    "first_day": "2000-03-03",
    "last_day": "2025-01-31",
    "resolution": "22 km",
@@ -5037,7 +5037,7 @@
    "resolution": "30 m",
    "resolution_km": 0.03,
    "swath_km": 185,
-   "frequency": "16 days (until the track repeats), 8 days with Landsat 5 from 1984",
+   "frequency": "16 days (until the track repeats), 8 days with Landsat 5 from 1987",
    "interval_hours": 384,
    "daylight_only": true,
    "typical_delay": null,
@@ -5075,7 +5075,7 @@
    "resolution": "120 m",
    "resolution_km": 0.12,
    "swath_km": 185,
-   "frequency": "16 days (until the track repeats), 8 days with Landsat 5 from 1984",
+   "frequency": "16 days (until the track repeats), 8 days with Landsat 5 from 1987",
    "interval_hours": 384,
    "daylight_only": true,
    "typical_delay": null,
@@ -5125,7 +5125,7 @@
    "terms_url": "https://www.usgs.gov/faqs/are-there-any-restrictions-use-or-redistribution-landsat-data",
    "archive_url": "https://earthexplorer.usgs.gov/",
    "id_in_archive": "landsat-c2-l1",
-   "earth_engine_id": "LANDSAT/LM01/C02/T1",
+   "earth_engine_id": "LANDSAT/LM01/C02/T2",
    "page": "https://orbit-atlas-eo.pages.dev/#satellite=landsat_1"
   },
   {
@@ -5165,7 +5165,7 @@
    "terms_url": "https://www.usgs.gov/faqs/are-there-any-restrictions-use-or-redistribution-landsat-data",
    "archive_url": "https://earthexplorer.usgs.gov/",
    "id_in_archive": "landsat-c2-l1",
-   "earth_engine_id": "LANDSAT/LM02/C02/T1",
+   "earth_engine_id": "LANDSAT/LM02/C02/T2",
    "page": "https://orbit-atlas-eo.pages.dev/#satellite=landsat_2"
   },
   {
@@ -5205,7 +5205,7 @@
    "terms_url": "https://www.usgs.gov/faqs/are-there-any-restrictions-use-or-redistribution-landsat-data",
    "archive_url": "https://earthexplorer.usgs.gov/",
    "id_in_archive": "landsat-c2-l1",
-   "earth_engine_id": "LANDSAT/LM03/C02/T1",
+   "earth_engine_id": "LANDSAT/LM03/C02/T2",
    "page": "https://orbit-atlas-eo.pages.dev/#satellite=landsat_3"
   },
   {
@@ -5227,7 +5227,7 @@
    "doi": [
     "10.7289/V5ZG6QH9"
    ],
-   "available": "24 Jun 1981 to 31 Dec 2013",
+   "available": "24 Jun 1981 to 31 Dec 2013, none from 16 Sept 1994 to 30 Dec 1994",
    "first_day": "1981-06-24",
    "last_day": "2013-12-31",
    "resolution": "0.05° (≈ 5.5 km)",
@@ -5240,7 +5240,7 @@
    "file_format": "NetCDF",
    "sign_up": "Not needed",
    "terms": "Free for any use",
-   "terms_url": "https://registry.opendata.aws/noaa-goes/",
+   "terms_url": "https://registry.opendata.aws/noaa-cdr-terrestrial/",
    "archive_url": "https://noaa-cdr-ndvi-pds.s3.amazonaws.com/index.html#data/",
    "id_in_archive": "s3://noaa-cdr-ndvi-pds/data/",
    "earth_engine_id": "NOAA/CDR/AVHRR/NDVI/V5",
@@ -5758,7 +5758,7 @@
    "level": "3",
    "version": "2",
    "doi": [
-    "10.5270/PRV-7dte3c2"
+    "10.71570/ebq9-q955"
    ],
    "available": "16 Oct 2013 to 30 Jun 2020",
    "first_day": "2013-10-16",
@@ -5915,7 +5915,7 @@
    "doi": [
     "10.5067/CLDSAT_2B_GEOPROF/P_R06"
    ],
-   "available": "2 Jun 2006 to 20 Dec 2023",
+   "available": "2 Jun 2006 to 20 Dec 2023, none from 27 Aug 2020 to 15 Dec 2021",
    "first_day": "2006-06-02",
    "last_day": "2023-12-20",
    "resolution": "1.4 × 3.5 km",
@@ -6184,7 +6184,7 @@
    "resolution": "1° × 1.25°",
    "resolution_km": 139,
    "swath_km": 3000,
-   "frequency": "Daily (one global map)",
+   "frequency": "Daily (with long gaps)",
    "interval_hours": 24,
    "daylight_only": true,
    "typical_delay": null,
