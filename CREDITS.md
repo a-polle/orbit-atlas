@@ -1,6 +1,6 @@
 # Image credits
 
-The Open data cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. The clouds on the globe are illustrative.
+The Open data cards use published photographs and illustrations. Sentinel-1, Sentinel-2 and Sentinel-3 use illustrations of each family. The Himawari-9 card shows its twin, Himawari-8, before launch. The NOAA-20 and Sentinel-6B cards show NOAA-21 and Sentinel-6A respectively. TEMPO is shown on its host satellite, Intelsat 40e. The globe uses maps converted to WebP. Larger card pictures were reduced to at most 960 pixels wide and saved as WebP. The folder `art/small` holds small copies of the same pictures for the list. The picture for shared links, share.jpg, is a view of the globe in Orbit Atlas. The clouds on the globe are illustrative.
 
 The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license). The [license file](dist/lib/lucide.txt) includes the ISC and MIT notices. Both licenses allow use and redistribution with the copyright and permission notices.
 
@@ -45,7 +45,7 @@ The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license)
 | biomass.webp | ESA, [Biomass](https://earth.esa.int/eogateway/missions/biomass) ([image](https://earth.esa.int/eogateway/documents/20142/885837/Biomass_orbit_510x300.jpg)) |
 | gosatgw.webp | JAXA, [GOSAT-GW](https://www.satnavi.jaxa.jp/ja/project/gosat-gw/) ([image](https://www.satnavi.jaxa.jp/ja/wp-content/uploads/sites/3/2021/08/gosat-gw_top-2.png)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
-| clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) |
+| clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) and reduced to 2,048 pixels |
 | night.webp | [Three.js night map](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_night_4096.jpg) |
 
 ## Observation previews
