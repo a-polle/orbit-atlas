@@ -35,6 +35,18 @@ export const launches = [
     id:'mtg_i2', name:'MTG-I2', topic:'Storms and lightning', symbol:'cloud-rain', launched:'2026-08-27',
     purpose:'MTG-I2 takes frequent pictures of Europe and records lightning, so that forecasters can follow storms.',
     agency:'ESA', source:'https://www.esa.int/articles/about-us/directorates/earth-observation-programmes/meteorological-missions/meteosat-third-generation/mtg-i2-weather-satellite-delivers-first-images'
+  },
+  {
+    id:'metop_sg_a1', name:'Metop-SG A1', topic:'Weather and air quality', symbol:'thermometer', launched:'2025-08-13',
+    purpose:'Metop-SG A1 measures temperature and humidity at many heights and carries Sentinel-5, which will map air pollution every day.',
+    data:'Measurements from its microwave sounder have been operational since August 2026. A release of Sentinel-5 data is not confirmed yet.',
+    agency:'EUMETSAT', source:'https://www.eumetsat.int/metop-second-generation-services'
+  },
+  {
+    id:'mtg_s1', name:'MTG-S1', topic:'Weather and air quality over Europe', symbol:'thermometer', launched:'2025-07-01',
+    purpose:'MTG-S1 watches how temperature and humidity change over Europe and Africa. It carries Sentinel-4, which will map air pollution over Europe every hour.',
+    data:'The measurements of its infrared sounder have been open since 30 July 2026. A release of Sentinel-4 data is not confirmed yet.',
+    agency:'EUMETSAT', source:'https://www.eumetsat.int/mtg-infrared-sounder-data-debut-european-forecasters'
   }
 ]
 
@@ -66,8 +78,8 @@ export function launchCard(m, {icon, link, controls, share = ''}) {
       <p class="window">${icon('calendar-clock')}${m.launched ? 'Launched ' : late ? 'Last estimate ' : ''}${m.launched ? date(m.launched) : m.estimate}</p>
       <h3>${m.topic}</h3>
       <p>${m.purpose}</p>
-      <div class="sources">${link(m.source, m.agency + (m.launched ? ' launch report' : ' launch schedule'))}</div>
-      <p class="checked">Checked 1 January 2027. ${m.launched ? 'A public data release is not confirmed yet.' :
+      <div class="sources">${link(m.source, m.agency + (m.data ? ' mission page' : m.launched ? ' launch report' : ' launch schedule'))}</div>
+      <p class="checked">Checked 1 January 2027. ${m.launched ? m.data || 'A public data release is not confirmed yet.' :
         late ? 'The estimated launch window has passed. Check the latest announcement.' : 'The launch date may change.'}</p>
     </div>`
 }

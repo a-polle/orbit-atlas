@@ -128,9 +128,9 @@ test('commercial passes use distance from the pin without assuming a sensor widt
 test('a missed launch estimate requires review and never creates a spacecraft or download', () => {
   const planned = launches.filter(m => !m.launched)
   assert.equal(planned.length,3)
-  assert.equal(launches.length - planned.length,3)
+  assert.equal(launches.length - planned.length,5)
   for (const m of launches) {
-    assert.match(m.source,/^https:\/\/(www\.esa\.int|database\.eohandbook\.com)\//)
+    assert.match(m.source,/^https:\/\/(www\.esa\.int|www\.eumetsat\.int|database\.eohandbook\.com)\//)
     assert.equal(byKey(m.id),undefined)
     assert.equal(epoch(m),null)
     if (m.launched) assert.equal(needsReview(m,Date.UTC(2030,0,1)),false)
