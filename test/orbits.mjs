@@ -106,5 +106,7 @@ test('retired satellites missing from a group get individual orbit checks', asyn
   now = epochMs(pair[1]) + 30 * hour
   calls.length = 0
   await fetchGP(pair)
+  now += 300 * hour
+  await fetchGP(pair,false)
   assert.deepEqual(calls,[])
 })

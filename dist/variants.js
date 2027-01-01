@@ -100,10 +100,10 @@ const iasi = {
   swathNote:'IASI measures round spots 12 km wide, about 25 km apart.', swathSource:oscar+'iasi'
 }
 const metop = other => [{
-  ...iasi, measures:['profile','ozone','co'], product:'IASI Level-2 IASSND02', data:archive+'IASSND02', source:archive+'IASSND02', together:'four times a day with ' + other,
+  ...iasi, measures:['profile','ozone','co'], product:'IASI Level-2 IASSND02', data:archive+'IASSND02', source:archive+'IASSND02', together:'three to five times a day with ' + other,
   note:'Air temperature and humidity at many heights, which weather forecasts depend on. The same file has ozone, carbon monoxide, methane and carbon dioxide. Few profiles reach the ground where clouds are in the way.'
 }, {
-  ...iasi, measures:['co'], product:'IASI Level-2 CO', data:archive+'IASIL2COX', source:archive+'IASIL2COX', together:'four times a day with ' + other,
+  ...iasi, measures:['co'], product:'IASI Level-2 CO', data:archive+'IASIL2COX', source:archive+'IASIL2COX', together:'three to five times a day with ' + other,
   note:'Carbon monoxide shows where smoke and polluted air travel. IASI works with heat, so it also measures at night, when Sentinel-5P sees nothing. It is most sensitive a few kilometers above the ground.'
 }, {
   measures:['ozone','air','so2','hcho'], sensor:'GOME-2', instrument:'Global Ozone Monitoring Experiment 2', tech:'Spectrometer', provider:'EUMETSAT Data Store',

@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://orbit-atlas-eo.pages.dev/sitemap.xml

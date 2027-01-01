@@ -1,4 +1,4 @@
-import { firms, laads, earthdata, nasa, oscar, at, guides, lpdaac, nsidc, sister } from './sources.js'
+import { firms, laads, earthdata, nasa, oscar, at, guides, lpdaac, sister } from './sources.js'
 
 // The scanner of the first three Landsats. The pixels were 79 m apart.
 const mss = {
@@ -27,11 +27,11 @@ const topex = {
 // Ozone maps from four satellites with the same kind of sensor, three of them here.
 const toms = {
   id:'nimbus_7', family:'Nimbus-7, Meteor-3, Earth Probe', norad:11080, name:'Nimbus-7', alias:'TOMS ozone hole',
-  agencies: { NASA: nasa('nimbus-7') },
+  agencies: { NASA: nasa('nimbus') },
   image:'nimbus7.webp', credit:'NASA', artSource:'https://commons.wikimedia.org/wiki/File:Nimbus_rendering.jpg', launch:'1978-10-24', ended:'1993-05-06', altitude:947,
   sensor:'TOMS', instrument:'Total Ozone Mapping Spectrometer', tech:'Spectrometer', measures:['ozone'], swath:3000, sunlit:true,
   pixel:'1° × 1.25°', km:139, interval:24, frequency:'Daily', cycle:'one global map', coverage:'Global',
-  provider:'NASA Earthdata', ...at('TOMSN7L3'), source:'https://doi.org/10.5067/TOMS/N7/8300', reference: nasa('nimbus-7'), swathSource:oscar+'toms',
+  provider:'NASA Earthdata', ...at('TOMSN7L3'), source:'https://doi.org/10.5067/TOMS/N7/8300', reference: nasa('nimbus'), swathSource:oscar+'toms',
   note:'These maps confirmed the ozone hole over Antarctica in the 1980s and show how it grew. The sensor needed sunlight, so the polar night is empty. Aura and Sentinel-5P measure ozone today.'
 }
 
@@ -184,7 +184,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
     }),
     sister(topex, {
       id:'jason_2', norad:33105, name:'Jason-2', alias:'Jason OSTM altimeter altimetry sea surface height waves', launch:'2008-06-20', ended:'2019-10-01', altitude:1309,
-      agencies: { NOAA: 'https://www.ncei.noaa.gov/products/jason-satellite-products', NASA: nasa('ostm-jason-2'), CNES: 'https://cnes.fr/en/projects/jason', EUMETSAT: 'https://www.eumetsat.int/our-satellites/jason-series' }, image:'jason2.webp', artSource:'https://photojournal.jpl.nasa.gov/catalog/PIA18158',
+      agencies: { NOAA: 'https://www.ncei.noaa.gov/products/jason-satellite-products', NASA: 'https://sealevel.nasa.gov/missions/jason-2', CNES: 'https://cnes.fr/en/projects/jason', EUMETSAT: 'https://www.eumetsat.int/our-satellites/jason-series' }, image:'jason2.webp', artSource:'https://photojournal.jpl.nasa.gov/catalog/PIA18158',
       sensor:'Poseidon-3', instrument:'Poseidon-3 radar altimeter', product:'OSTM/Jason-2 GDR', provider:'NOAA NCEI', data:'https://www.ncei.noaa.gov/products/jason-satellite-products',
       source:'https://www.ncei.noaa.gov/products/jason-satellite-products', reference:'https://www.eumetsat.int/our-satellites/jason-series', swathSource:oscar+'poseidon_3',
       note:'Jason-2 carried the sea level record from 2008 until Jason-3 took over in 2016. It then moved to a track between those of Jason-3, and in July 2017 to a lower orbit. Use the years before October 2016 for a record on one track.'
@@ -335,7 +335,7 @@ export const legacyVariants = {
     ...land, measures:['evaporation','drought'], ...at('MOD16A2GF'), ended:'2025-12-27', pixel:'500 m', km:0.5, interval:192, frequency:'8 days', cycle:'one map', source:lpdaac+'MOD16_User_Guide_V61.pdf',
     note:'The water that soil and plants gave off in eight days, from a model that combines MODIS maps with weather data. Deserts, cities and lakes have no values.'
   }, {
-    ...land, measures:['snow'], ...at('MOD10A1'), pixel:'500 m', km:0.5, interval:24, frequency:'Daily', cycle:'in daylight', source:nsidc+'multi_mod10a1-v061-userguide.pdf',
+    ...land, measures:['snow'], ...at('MOD10A1'), pixel:'500 m', km:0.5, interval:24, frequency:'Daily', cycle:'in daylight', source:'https://nsidc.org/data/mod10a1/versions/61',
     note:'Each pixel has a value from 0 to 100 for how strongly it looks like snow. Clouds leave gaps, and dark forest can hide snow on the ground. With 26 winters, this shows how the snow season has changed.'
   }, {
     ...land, measures:['land','minerals'], sensor:'ASTER', instrument:'Advanced Spaceborne Thermal Emission and Reflection Radiometer, from Japan', ...at('AST_L1T'), ended:'2026-11-29', swath:60, swathSource:oscar+'aster',

@@ -1,5 +1,7 @@
 // Addresses, terms and small helpers that missions.js, variants.js, access.js
 // and legacy.js share.
+// The day on which all facts were last compared with their sources.
+export const checked = '2027-01-01'
 export const firms = 'https://firms.modaps.eosdis.nasa.gov/'
 export const laads = 'https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/'
 export const copernicus = 'https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/'

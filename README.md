@@ -32,6 +32,16 @@ Open [localhost on port 8080](http://127.0.0.1:8080/). The site needs no build s
 - **Copy link** in **Passes** opens the same place, filters and satellite for someone else. Passes are counted from the day the link is opened. The link button on a satellite card shares the satellite and product. The view stands after the `#` in the address, so the web server does not receive the place. A place from a link does not replace the one saved in the browser.
 - **Get data** shows the file format, the years with data, the typical delay, the version, the terms of use and the DOI for citations. **Find files** searches the archive for files that cover your place. It lists the newest ones, or the first ones from a date you choose. **Years with data** shows since when satellites have measured the same thing and which of them overlap. Select a line to open that satellite. Lines with an arrow are records that join several satellites. **For scripts** lists the names under which NASA, Copernicus or Google Earth Engine hold the same product. After a search, it also holds the address of that query.
 
+## The catalog as a table
+
+The catalog is also a table with one line for each product, as [CSV](https://orbit-atlas-eo.pages.dev/satellites.csv) and [JSON](https://orbit-atlas-eo.pages.dev/satellites.json). It holds the sensor, measurements, years, resolution, delay, terms, DOI and the names of the product in the archives. For example, this lists all products with ozone:
+
+```sh
+curl -s https://orbit-atlas-eo.pages.dev/satellites.csv | grep -i ozone
+```
+
+To download the data themselves, use the product names with [earthaccess](https://earthaccess.readthedocs.io/), [pystac-client](https://pystac-client.readthedocs.io/) or Google Earth Engine. A [plain page](https://orbit-atlas-eo.pages.dev/satellites) shows the same catalog without JavaScript.
+
 ## Reading the results
 
 **Open data** covers 40 active and 33 retired satellites with 163 data products as of 1 January 2027. It is a selection. A satellite is listed if its data are free to download and it adds a measurement, a second source or earlier years. Satellites that carry the same sensor, such as Sentinel-2A, 2B and 2C, share one row. Buttons in the details switch between them, and **Passes** combines them. Launch dates and planned end years come from the WMO satellite database [OSCAR](https://space.oscar.wmo.int/satellites). For active satellites, **Planned until** is the earliest year in which the mission may end. There are two exceptions. Sentinel-2A has the end date [announced by Copernicus](https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027), and the year of Landsat 8 comes from the [CEOS database](https://database.eohandbook.com/). For **Retired satellites**, **Last data** is the last day with files in the archive. Most of them still circle Earth, so the globe shows where they are. The row NOAA-7 to NOAA-19 stands for seven satellites whose data form one record, and the globe shows NOAA-19.
@@ -95,6 +105,9 @@ For Sentinel-5P, the links open the full NASA sets of methane, nitrogen dioxide 
 | Years with data and records that join several satellites | `dist/records.js` |
 | Searches in the archives | `dist/archives.js` and `dist/request.js` |
 | Shared links | `dist/links.js` |
+| Days of the newest files, updated once a day | `ops/newest.mjs` writes `dist/newest.json` |
+| Weekly check of links, searches, versions and dates | `ops/check.mjs` |
+| Table for scripts and plain page | `ops/export.mjs` writes `dist/satellites.csv`, `.json` and `.html` |
 | Maps, spacecraft artwork, fonts and libraries | `dist/art/` with list pictures in `small/`, `dist/fonts/` and `dist/lib/`. See [credits and licenses](CREDITS.md). |
 
 ## Checking changes
@@ -103,19 +116,23 @@ Run `node --test test/*.mjs` with Node 22.12 or newer. The pass tests compare pr
 
 `test/browsers.mjs` stops code and styles that only newer browsers understand. The page is meant to work in Chrome and Edge from version 100, Safari from 15.4 and Firefox from 102. Older browsers and those without JavaScript show a short note instead of the list.
 
+After a change of the catalog, run `node ops/export.mjs` to update the table and the plain page. A test fails if they are out of date.
+
 When editing the catalog, keep units, dates and measurements with their sources. Distinguish projected mission lifetimes from confirmed end dates. Check that the status **Retired** finds all 33 retired satellites. Envisat should have a position and Suomi NPP should have none. **Active fires** with the frequency **Every hour** should find GOES-19 and Meteosat-12.
 
 After interface changes, check hover, keyboard focus, pinning and comparisons. On a touch screen, tap a marker, open **Get data** and return to the catalog. Compare the WebGL 2 and 2D views if you change how Earth is drawn.
 
 ## Hosting your own copy
 
-Serve only `dist/`. The user timer `ops/orbit-atlas.timer` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, with up to five minutes of jitter. It runs while the user service manager is active, skips checks less than ten hours apart and validates new records before updating `dist/elements.json`. Preserve the host’s copy during deployment if it is newer.
+Serve only `dist/`. The user timer `ops/orbit-atlas.timer` runs `node ops/refresh.mjs` at 00:40 and 12:40 UTC, with up to five minutes of jitter. It runs while the user service manager is active, skips checks less than ten hours apart and validates new records before updating `dist/elements.json`. Preserve the host’s copy during deployment if it is newer. Most retired satellites are in none of the CelesTrak groups, so the script asks for each of them about once a day.
+
+`ops/orbit-atlas-check.timer` runs `ops/check.mjs` once a week. It opens every link, tries **Find files** at five places and looks for newer versions, products that stopped and dates that have passed. The service counts as failed if it finds the same problem twice in a row. The report is in `check.txt` beside the copy of the site.
 
 ## Public site
 
 `ops/cloudflare.sh release` uploads the files committed on `main` to https://orbit-atlas-eo.pages.dev. `stage` prepares and checks a copy without uploading it. The timer `ops/orbit-atlas-public.timer` uploads fresh orbit records twice a day with the files of the last release. If the computer was asleep, it catches up afterwards. The security headers are in `dist/_headers`. Add the address of any new archive to `connect-src` there.
 
-If the shared file is more than 24 hours old, the browser can request fresh records directly from CelesTrak. It sends only public group names and catalog numbers. Each browser limits requests to one attempt per site every 12 hours and keeps the last valid records if a request fails.
+If the shared file is more than 24 hours old, the browser can request fresh records directly from CelesTrak. It sends only the names of three public groups. Each browser limits requests to one attempt per site every 12 hours and keeps the last valid records if a request fails.
 
 ## License
 

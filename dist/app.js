@@ -12,6 +12,7 @@ import { initComparison } from './comparison.js'
 import { access, since } from './access.js'
 import { epoch, locate, freshness, passTime, loadOrbits } from './orbits.js'
 import { gpLink } from './orbit-data.js'
+import { checked } from './sources.js'
 import { minutes } from './coverage.js'
 import { fullDiskLimit } from './passes.js'
 import { viewLink, readLink } from './links.js'
@@ -498,7 +499,8 @@ function guide() {
     <p>Search for a city or country and choose <b>Go to</b>. <b>Passes</b> lists when satellites could see that place. Clouds and schedules can still leave gaps. <b>Watch</b> plays a pass on the globe, 30 times faster than in reality. <b>Copy link</b> opens the same place, filters and satellite for someone else, with passes from the day they open it.</p>
     <p>Your browser keeps bookmarks, comparisons and the last place. Select × beside the place to clear it. When you search for files or open a map, the archive receives the coordinates rounded to 0.01° (about 1 km).</p>
     <h3>How the catalog was made</h3>
-    <p>The catalog is a selection. A satellite is listed if its data are free to download and it adds a measurement, a second source or earlier years. Launch dates and orbits come from the WMO satellite database (OSCAR) and CelesTrak, and product facts from the providers and their archives. Delays are those a provider states, or were measured on the files of several days between October and December 2026. Everything was last checked on 1 January 2027.</p>
+    <p>The catalog is a selection. A satellite is listed if its data are free to download and it adds a measurement, a second source or earlier years. Launch dates and orbits come from the WMO satellite database (OSCAR) and CelesTrak, and product facts from the providers and their archives. Delays are those a provider states, or were measured on the files of several days between October and December 2026. Everything was last checked on ${date(checked)}.</p>
+    <p>The same catalog is available as ${link('./satellites.html','a plain page')} and as a table for scripts, ${link('./satellites.csv','satellites.csv')} or ${link('./satellites.json','satellites.json')}.</p>
     <p>Is something wrong or missing? ${link(repository + '/issues','Report a mistake')} on GitHub, where you also find the ${link(repository,'source code')}.</p>
     <h3>Who runs this</h3>
     <p>Maintained by Alexander Polle (University of Bremen and Hokkaido University). Orbit Atlas is independent of the space agencies.</p>

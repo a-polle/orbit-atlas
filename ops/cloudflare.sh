@@ -2,7 +2,7 @@
 # Publishes Orbit Atlas on Cloudflare Pages. The site is public.
 #   ops/cloudflare.sh stage     copy the committed files and check them, upload nothing
 #   ops/cloudflare.sh release   stage, then upload
-#   ops/cloudflare.sh orbits    upload fresh orbit records with the files of the last release
+#   ops/cloudflare.sh orbits    upload fresh orbit records and newest file days with the files of the last release
 project=orbit-atlas-eo
 base=${XDG_DATA_HOME:-$HOME/.local/share}/orbit-atlas-public
 mkdir -p "$base" || exit 1
@@ -26,6 +26,8 @@ esac
 cd "$site" || exit 1
 # A release can go out with the committed orbit records if the feed is down.
 node ops/refresh.mjs || [ "$1" != orbits ] || exit 1
+# The days of the newest files are a bonus. The old ones stay if this fails.
+[ ! -f ops/newest.mjs ] || timeout 120 node ops/newest.mjs || echo "The newest files were not checked"
 for file in index.html _headers elements.json app.js; do
   [ -s "dist/$file" ] || { echo "$file is missing, nothing uploaded"; exit 1; }
 done

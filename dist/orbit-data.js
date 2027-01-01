@@ -46,7 +46,7 @@ export function combine(records, updates, now = Date.now()) {
 const ask = async (query, ids) => readGP(await request(base + query + '&FORMAT=csv', 18, 'text',
   { redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer' }), ids)
 
-export async function fetchGP(records) {
+export async function fetchGP(records, one = true) {
   const missing = new Set(records.map(r => r.NORAD_CAT_ID))
   const updates = []
   for (const group of groups) {
@@ -57,7 +57,8 @@ export async function fetchGP(records) {
   }
   // Most retired satellites are in no group. Ask for each of them about once a day,
   // one after the other, and keep the old record of one that is not found.
-  for (const r of records) {
+  // A visitor's browser leaves them out to keep its requests few.
+  for (const r of one ? records : []) {
     const id = r.NORAD_CAT_ID
     if (!missing.has(id) || Date.now() - epochMs(r) < 36 * hour) continue
     try { updates.push(...await ask('CATNR=' + id, [id])) }

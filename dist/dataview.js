@@ -2,6 +2,7 @@ import { access, accountText, years, dois, identifiers, indexFor, opensWith } fr
 import { findFiles, inOrder, signed } from './archives.js'
 import { accessLabel, catalogRecord } from './fleets.js'
 import { timeline } from './records.js'
+import { request } from './request.js'
 import { measureName } from './catalog.js'
 
 const escape = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
@@ -36,13 +37,22 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
     const missing = [!years(a) && 'first day with data', !a.arrives && !m.ended && 'delay', !a.size && 'file size', !a.terms && 'terms of use'].filter(Boolean)
     return table([
       ['File format', a.format], ['Software', opensWith(a)], ['Sign-up', a.accountNote || accountText[a.account]],
-      ['Available', years(a)], ['Typical delay', a.arrives], ['Typical file size', a.size],
+      ['Available', years(a)], ['Newest file', !m.ended && a.search && '<span id="last"></span>'], ['Typical delay', a.arrives], ['Typical file size', a.size],
       ['Processing', 'Level ' + a.level + (a.version ? ', version ' + a.version : '')],
       ['Terms of use', a.terms && link(a.terms[1], a.terms[0])],
       ['Citation', dois(a).map(([doi, part]) => link('https://doi.org/' + doi, doi) + (part ? ` (${part})` : '')).join('<br>'), dois(a).length > 1],
       ['Time series of a point', a.series && link('https://appeears.earthdatacloud.nasa.gov/', 'NASA AppEEARS') + ', product ' + [a.series].flat().join(', ')],
       ['Not stated by the provider', missing.join(', ').replace(/^./, c => c.toUpperCase()), true]
     ])
+  }
+
+  // The days come from a file that is updated once a day. Without it the line goes away.
+  let latest
+  async function showNewest(key) {
+    latest ||= request('./newest.json', 15, 'json').catch(() => { latest = null })
+    const found = (await latest)?.files[key], line = modal.querySelector('#last')
+    if (line && found) line.textContent = day(found)
+    else line?.closest('div').remove()
   }
 
   // Active satellites with the same sensor are searched together, because any of
@@ -94,6 +104,7 @@ export function initData({ icon, show, modal, planner, productKey, details, copy
       ${names.length ? `<details><summary>For scripts</summary><dl class="ids">${names.map(([name, id]) =>
         `<div><dt>${name}</dt><dd><code>${id}</code><button data-copy="${escape(id)}" aria-label="Copy ${escape(id)}">Copy</button></dd></div>`).join('')}</dl></details>` : ''}
     </div>`)
+    if (modal.querySelector('#last')) showNewest(productKey(m))
     const form = modal.querySelector('.newest form'), choose = modal.querySelector('#choose')
     if (form) form.onsubmit = e => { e.preventDefault(); list(m, a, place, form.querySelector('#from')?.value, key) }
     if (choose) choose.onclick = () => planner.open(() => open(m, about, key))

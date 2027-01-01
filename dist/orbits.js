@@ -112,7 +112,7 @@ export async function refreshOrbits(onUpdate) {
     const pull = async () => {
       if (Date.now() - Number(cached(storage + '.attempt')) < 12 * hour) return
       localStorage.setItem(storage + '.attempt', String(Date.now()))
-      const batch = await fetchGP(current.records)
+      const batch = await fetchGP(current.records,false)
       localStorage.setItem(storage, JSON.stringify(batch))
       install(batch)
       onUpdate()

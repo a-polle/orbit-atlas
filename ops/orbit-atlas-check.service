@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the links, searches and dates of Orbit Atlas
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/orbit-atlas-public/live
+ExecStart=/usr/bin/node ops/check.mjs %h/.local/share/orbit-atlas-public/check.txt
+TimeoutStartSec=900
+NoNewPrivileges=yes

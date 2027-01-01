@@ -6,3 +6,10 @@
   Cross-Origin-Opener-Policy: same-origin
 /elements.json
   Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
+/newest.json
+  Cache-Control: no-cache
+/satellites.csv
+  Access-Control-Allow-Origin: *
+/satellites.json
+  Access-Control-Allow-Origin: *
