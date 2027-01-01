@@ -196,7 +196,7 @@ select{width:100%;appearance:none;border:1px solid var(--border);border-radius:8
 form .actions{margin-top:22px}
 .empty{text-align:center;padding:30px;color:#dae4ef}
 .empty>svg{display:block;width:30px;height:30px;margin:0 auto 14px;color:var(--bright)}
-.table{overflow:auto;max-height:49vh;margin-top:20px}
+.table{overflow:auto;max-height:49vh;margin-top:20px;isolation:isolate}
 table{border-collapse:separate;border-spacing:0;font-size:.86rem;min-width:100%}
 td,th{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;font-weight:500;min-width:170px}
 tr>*:first-child{position:sticky;left:0;min-width:108px;background:#0d1420;color:var(--muted)}
@@ -268,7 +268,8 @@ td a{font-size:.82rem}
   #viewArea button{height:32px;padding:0 10px;font-size:.75rem;gap:5px}
   #cone:before{margin:0 4px 0 -10px}
   #controls em{display:none}
-  #controls button{width:33px;height:33px}
+  #controls{max-height:calc(100% - 14px);gap:0}
+  #controls button{width:36px;height:37px;min-height:0;flex:0 1 auto}
   #about{left:12px;transform:none;bottom:9px;background:#080e18c9;padding:4px 7px;border-radius:6px}
   .expanded #stage{height:100%}
   .marker span{padding:6px 8px;font-size:.8rem}
@@ -301,7 +302,6 @@ td a{font-size:.82rem}
   #stage{height:37%;min-height:192px}
   .top{padding:8px 12px}
   .search{margin:6px 0}
-  #controls button{height:30px}
 }
 @media(min-width:931px){
   #planet{top:calc(50% - 19px)}
@@ -445,15 +445,12 @@ input[type=checkbox]{accent-color:var(--bright)}
 }
 @media(max-height:810px) and (max-width:930px){
   #controls{bottom:7px}
-  #controls button{height:27px}
-}
-@media(max-height:850px) and (max-width:930px){
-  #stage:has(~#details.sheet .family) #controls button{height:27px}
 }
 @media(max-height:715px) and (max-width:930px){
   .lead{display:none}
-  #categories button{min-height:27px}
+  #categories button{min-height:32px}
   .top{padding:7px 12px}
+  #stage{min-height:246px}
 }
 @media(max-width:610px){
   dialog.wide .content{padding:14px 10px}
@@ -480,7 +477,7 @@ input[type=checkbox]{accent-color:var(--bright)}
   .search{margin:7px 0}
   .search input{height:34px}
   #categories{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  #categories button{flex:none;min-height:30px;padding:0 10px}
+  #categories button{flex:none;min-height:34px;padding:0 10px}
 }
 /* On a phone held sideways, place the list or the open card beside the globe. */
 @media(min-width:550px) and (max-width:930px) and (max-height:549px){
@@ -502,7 +499,7 @@ input[type=checkbox]{accent-color:var(--bright)}
   .sheet .payload{margin:8px 0}
   #viewArea button{padding:0 7px;gap:4px}
   #cone:before{margin:0 2px 0 -7px}
-  #controls,.expanded #controls{bottom:50%;transform:translateY(50%);right:6px}
+  #controls,.expanded #controls{bottom:50%;transform:translateY(50%);right:6px;max-height:calc(100% - 92px)}
   #about{bottom:5px}
   #notice{top:calc(var(--header) + 48px)}
 }
@@ -570,11 +567,18 @@ th .missionIcon{width:60px;height:48px;margin-bottom:6px}
 }
 @media(max-height:720px) and (max-width:930px){
   #collections{margin-top:6px;padding:2px}
-  #collections button{min-height:28px}
+  #collections button{min-height:32px}
   #collections+.search{margin:6px 0}
   .top .search input{height:33px}
 }
 @media(max-height:620px) and (max-width:930px){
+  #stage{min-height:192px}
   #categories{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  #categories button{min-height:28px;flex:none;padding:0 8px}
+  #categories button{flex:none;padding:0 8px}
+}
+
+/* Small text links take a touch a little above and below the text. */
+@media(pointer:coarse){
+  .more,.agency a{position:relative}
+  .more:after,.agency a:after{content:"";position:absolute;inset:-6px -3px}
 }

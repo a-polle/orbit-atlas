@@ -105,3 +105,34 @@ button:disabled{opacity:.45;cursor:default}
   .long .axis b:not(:nth-child(3n+1)){display:none}
   .long .tick{width:2px}
 }
+
+/* On a phone, the button to watch a pass stays at the right edge of the table. */
+@media(max-width:610px){
+  .planner tr>:last-child{position:sticky;right:0;background:#0d1420;padding-right:0;text-align:right}
+  .planner thead th:last-child{z-index:2}
+  .planner .table{--end:66px;background-position:right var(--end) top,right var(--end) top}
+  .where label{flex-wrap:wrap;white-space:nowrap}
+  .where select{padding:8px 25px 8px 8px}
+  .where label .icon{right:6px}
+  .where label>span{flex:1 0 auto}
+  .where label>span+span{margin-left:0}
+}
+@media(max-width:359px){
+  .planner .search{padding:0 8px;gap:6px}
+  .passhead .outline{padding:0 6px;white-space:nowrap;font-size:.84rem}
+}
+/* The header hides its clock on small screens, but a replay needs its time. */
+#replay time{display:block}
+/* On an upright phone, the playback bar sits below the globe and covers nothing. */
+@media(max-width:930px) and (min-height:550px), (max-width:549px){
+  .replaying:not(.expanded) #replay{top:calc(100% + 8px);bottom:auto;box-shadow:none}
+  .replaying:not(.expanded) #catalog{margin-top:126px}
+}
+@media(max-width:610px){
+  #replay .between:first-child{flex-direction:column;align-items:flex-start;gap:1px}
+  #replay b{max-width:100%}
+  #replay .outline{min-height:36px}
+}
+@media(pointer:coarse){
+  [data-watch]{min-height:38px;margin:-9px 0}
+}

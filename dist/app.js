@@ -426,7 +426,7 @@ function comparison() {
     </table></div><p class="fine">¹ Active missions show the earliest expected end year from WMO or, for Sentinel-2A, Copernicus. Retired missions show when observations ended.</p>`
   show('Compare satellites',`<div class="content">
     <label class="addPick"><select aria-label="Add product" id="addPick" ${options?'':'disabled'}>
-      <option value="">${options?'Add a satellite or data product':'All products added'}</option>${options}</select>${icon('chevron-down')}</label>
+      <option value="">${options?'Add a satellite or product':'All products added'}</option>${options}</select>${icon('chevron-down')}</label>
     ${picks.length ? table : '<p class="fine">Add two satellites to see them side by side.</p>'}</div>`,true)
   $('#addPick').onchange = e => {
     if (!e.target.value) return
