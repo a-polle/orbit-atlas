@@ -78,7 +78,7 @@
    "frequency": "16 days (until the track repeats), 8 days with Landsat 8",
    "interval_hours": 384,
    "daylight_only": true,
-   "typical_delay": "1 to 4 days at USGS, about a week in the copy that “Find files” searches",
+   "typical_delay": "1 to 4 days at USGS, about a week in “Find files”",
    "file_format": "GeoTIFF",
    "sign_up": "Not needed",
    "terms": "Free for any use, USGS asks to be named as the source",
@@ -116,7 +116,7 @@
    "frequency": "16 days (until the track repeats), 8 days with Landsat 8",
    "interval_hours": 384,
    "daylight_only": true,
-   "typical_delay": "1 to 4 days at USGS, about a week in the copy that “Find files” searches",
+   "typical_delay": "1 to 4 days at USGS, about a week in “Find files”",
    "file_format": "GeoTIFF",
    "sign_up": "Not needed",
    "terms": "Free for any use, USGS asks to be named as the source",
@@ -221,7 +221,7 @@
    "doi": [
     "10.5067/FIRMS/VIIRS/VJ214IMGT_NRT.002"
    ],
-   "available": "Past 7 days. The FIRMS archive starts on 1 March 2023.",
+   "available": "Past 7 days. FIRMS, NASA’s fire archive, starts on 1 March 2023.",
    "first_day": "2023-03-01",
    "last_day": null,
    "resolution": "375 m",
@@ -768,7 +768,7 @@
    "resolution": "300 m",
    "resolution_km": 0.3,
    "swath_km": 1270,
-   "frequency": "< 3.8 days (at the equator), < 2 days with 3A",
+   "frequency": "Less than 4 days (at the equator), less than 2 days with 3A",
    "interval_hours": 91.2,
    "daylight_only": true,
    "typical_delay": "2 hours for early files, about 30 hours for final ones",
@@ -1171,7 +1171,7 @@
    "doi": [
     "10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002"
    ],
-   "available": "Past 7 days. The FIRMS archive starts on 1 April 2018.",
+   "available": "Past 7 days. FIRMS, NASA’s fire archive, starts on 1 April 2018.",
    "first_day": "2018-04-01",
    "last_day": null,
    "resolution": "375 m",
@@ -1945,7 +1945,7 @@
    "swath_km": 2330,
    "frequency": "8 days (one map)",
    "interval_hours": 192,
-   "daylight_only": false,
+   "daylight_only": true,
    "typical_delay": "Once a year, in February",
    "file_format": "HDF4",
    "sign_up": "Free account",
@@ -2230,7 +2230,7 @@
    "frequency": "16 days (until the track repeats), 8 days with Landsat 9",
    "interval_hours": 384,
    "daylight_only": true,
-   "typical_delay": "4 to 14 days at USGS, 2 to 3 weeks in the copy that “Find files” searches",
+   "typical_delay": "4 to 14 days at USGS, 2 to 3 weeks in “Find files”",
    "file_format": "GeoTIFF",
    "sign_up": "Not needed",
    "terms": "Free for any use, USGS asks to be named as the source",
@@ -2268,7 +2268,7 @@
    "frequency": "16 days (until the track repeats), 8 days with Landsat 9",
    "interval_hours": 384,
    "daylight_only": true,
-   "typical_delay": "4 to 14 days at USGS, 2 to 3 weeks in the copy that “Find files” searches",
+   "typical_delay": "4 to 14 days at USGS, 2 to 3 weeks in “Find files”",
    "file_format": "GeoTIFF",
    "sign_up": "Not needed",
    "terms": "Free for any use, USGS asks to be named as the source",
@@ -2463,7 +2463,7 @@
    "frequency": "Variable (differs by place)",
    "interval_hours": null,
    "daylight_only": true,
-   "typical_delay": "2 to 5 days until November 2026, nothing newer since",
+   "typical_delay": "2 to 5 days. Nothing new since November 2026. ECOSTRESS has been off since 21 December 2026, after a cooling fault on the Space Station.",
    "file_format": "GeoTIFF",
    "sign_up": "Free account",
    "terms": "Free for any use, NASA asks for a citation",
@@ -2569,7 +2569,7 @@
    "doi": [
     "10.5067/GEDI/GEDI02_A.003"
    ],
-   "available": "18 Apr 2019 to 11 Jun 2026, none from 17 Mar 2023 to 25 Apr 2024",
+   "available": "18 Apr 2019 to 11 Jun 2026, no data from 17 Mar 2023 to 25 Apr 2024",
    "first_day": "2019-04-18",
    "last_day": null,
    "resolution": "25 m",
@@ -2607,7 +2607,7 @@
    "doi": [
     "10.3334/ORNLDAAC/2508"
    ],
-   "available": "4 Apr 2019 to 10 Jul 2025, none from 17 Mar 2023 to 25 Apr 2024",
+   "available": "4 Apr 2019 to 10 Jul 2025, no data from 17 Mar 2023 to 25 Apr 2024",
    "first_day": "2019-04-04",
    "last_day": null,
    "resolution": "25 m",
@@ -2721,7 +2721,7 @@
    "doi": [
     "10.5067/SMP50-2TOCS"
    ],
-   "available": "Since 31 Mar 2015, none from 19 May 2026 to 25 May 2026",
+   "available": "Since 31 Mar 2015, no data from 19 May 2026 to 25 May 2026",
    "first_day": "2015-03-31",
    "last_day": null,
    "resolution": "≈ 60 km",
@@ -2764,7 +2764,7 @@
    "resolution": "300 m",
    "resolution_km": 0.3,
    "swath_km": 1270,
-   "frequency": "< 3.8 days (at the equator), < 2 days with 3B",
+   "frequency": "Less than 4 days (at the equator), less than 2 days with 3B",
    "interval_hours": 91.2,
    "daylight_only": true,
    "typical_delay": "2 hours for early files, about 30 hours for final ones",
@@ -3446,7 +3446,7 @@
    "interval_hours": 0.17,
    "daylight_only": false,
    "typical_delay": "About 20 minutes",
-   "file_format": "CSV or NetCDF. Before 24 March 2026 only the CSV lists the fires.",
+   "file_format": "CSV or NetCDF. For dates before 24 March 2026, choose CSV, because the NetCDF files do not list the fires.",
    "sign_up": "Free account",
    "terms": "CC BY 4.0",
    "terms_url": "https://lsa-saf.eumetsat.int/en/data/",
@@ -3513,7 +3513,7 @@
    "doi": [
     "10.5067/TEMSC-3JC634"
    ],
-   "available": "Since Apr 2002, none from Jul 2017 to May 2018",
+   "available": "Since Apr 2002, no data from Jul 2017 to May 2018",
    "first_day": "2002-04",
    "last_day": null,
    "resolution": "≈ 300 km",
@@ -4637,7 +4637,7 @@
    "doi": [
     "10.5067/TERRA/MOPITT/MOP02J_L2.010"
    ],
-   "available": "3 Mar 2000 to 31 Jan 2025, none from 7 May 2001 to 24 Aug 2001",
+   "available": "3 Mar 2000 to 31 Jan 2025, no data from 7 May 2001 to 24 Aug 2001",
    "first_day": "2000-03-03",
    "last_day": "2025-01-31",
    "resolution": "22 km",
@@ -5227,7 +5227,7 @@
    "doi": [
     "10.7289/V5ZG6QH9"
    ],
-   "available": "24 Jun 1981 to 31 Dec 2013, none from 16 Sept 1994 to 30 Dec 1994",
+   "available": "24 Jun 1981 to 31 Dec 2013, no data from 16 Sept 1994 to 30 Dec 1994",
    "first_day": "1981-06-24",
    "last_day": "2013-12-31",
    "resolution": "0.05° (≈ 5.5 km)",
@@ -5915,7 +5915,7 @@
    "doi": [
     "10.5067/CLDSAT_2B_GEOPROF/P_R06"
    ],
-   "available": "2 Jun 2006 to 20 Dec 2023, none from 27 Aug 2020 to 15 Dec 2021",
+   "available": "2 Jun 2006 to 20 Dec 2023, no data from 27 Aug 2020 to 15 Dec 2021",
    "first_day": "2006-06-02",
    "last_day": "2023-12-20",
    "resolution": "1.4 × 3.5 km",

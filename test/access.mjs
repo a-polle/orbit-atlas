@@ -37,7 +37,7 @@ test('every product has years, a level and names that a reader can cite', () => 
   // Only the two GEMS products come from a page that does not say when they begin.
   assert.deepEqual(products.filter(m => !years(access[productKey(m)])).map(m => m.sensor), ['GEMS', 'GEMS'])
   assert.equal(years(access.landsat_5), '5 Mar 1984 to 5 May 2012')
-  assert.equal(years(access['iss:GEDI02_A']), '18 Apr 2019 to 11 Jun 2026, none from 17 Mar 2023 to 25 Apr 2024')
+  assert.equal(years(access['iss:GEDI02_A']), '18 Apr 2019 to 11 Jun 2026, no data from 17 Mar 2023 to 25 Apr 2024')
   assert.equal(since(access.landsat_5), 'Mar 1984 to May 2012')
   assert.equal(since(access.sentinel_1c), 'since Feb 2025')
   assert.equal(since(access['noaa_21:VJ246A1_NRT']), 'past week only')

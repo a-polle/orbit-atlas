@@ -31,7 +31,7 @@ const tanager = {
   source:'https://carbonmapper.org/articles/product-guide',
   swathSource:'https://docs.planet.com/guides/tanager-linestring-tasking/',
   swathNote:'The sensor can point up to 30° to either side. A single image spans about 18.6 km directly below the satellite. Only selected sites get an image.',
-  note:'Look for individual methane or carbon dioxide plumes from landfills, mines and industrial sites. A plume shows where gas was detected on that pass. Wind, cloud cover and the brightness of the ground affect what is visible.'
+  note:'Look for individual methane or carbon dioxide plumes from landfills, mines and industrial sites. Wind, cloud cover and the brightness of the ground affect what is visible.'
 }
 
 const goes = {
@@ -66,9 +66,9 @@ const gosat = {
   image: 'gosat2.jpg', credit: 'JAXA', launch: '2018-10-29', through: 2027,
   artSource: 'https://global.jaxa.jp/projects/sat/gosat2/',
   altitude: 613, pixel: '9.7 km', km: 9.7, interval: 144, frequency: '6 days',
-  cycle: 'until the track repeats', coverage: 'Global samples',
+  cycle: 'until the track repeats', coverage: 'Single spots worldwide',
   product: 'FTS-2 SWIR Level 2 SWFP', provider: 'NIES GOSAT-2',
-  note: 'GOSAT-2 measures methane and carbon dioxide at the same spots. Cloud cover and target selection affect how often each spot appears in the data.',
+  note: 'GOSAT-2 measures methane and carbon dioxide at the same spots. Clouds hide many spots, so some appear rarely in the data.',
   data: 'https://prdct.gosat-2.nies.go.jp/',
   reference: 'https://www.gosat-2.nies.go.jp/about/observation/',
   swathSource: 'https://www.gosat-2.nies.go.jp/about/spacecraft_and_instruments/',
@@ -86,8 +86,8 @@ const metop = {
   product:'ASCATC-L2-Coastal', provider:'NASA Earthdata', data:earthdata+'ASCATC-L2-Coastal',
   source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
   swathSource:oscar+'ascat',
-  swathNote:'The radar sees a strip of about 550 km on each side. Between them, about 700 km below the satellite stay empty.',
-  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values with the KNMI quality flag. They can come from heavy rain or from sea ice. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.'
+  swathNote:'The radar sees two strips, each about 550 km wide. The gap of about 700 km between them has no data.',
+  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values marked by the KNMI quality flag, because heavy rain or sea ice can spoil them. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.'
 }
 
 const gems = {
@@ -142,17 +142,18 @@ const all = [
     image: 's5b.webp', credit: 'ESA / ATG medialab', launch: '2017-10-13', through: 2027,
     artSource: 'https://www.esa.int/articles/about-us/directorates/operations/sentinel-5p-operations',
     sensor: 'TROPOMI', instrument: 'Tropospheric Monitoring Instrument',
+    swathNote: 'Before 6 August 2019 the pixels were 7 km long instead of 5.5 km.',
     altitude: 824, pixel: '5.5 × 7 km', km: 7, interval: 24, frequency: 'Daily',
     cycle: 'in daylight', coverage: 'Global',
     product: 'L2__CH4___', provider: 'NASA Earthdata',
-    note: 'Clouds and dark surfaces can leave gaps in the map. The pixel size shown here applies from August 2019 onward.',
+    note: 'Clouds and dark surfaces can leave gaps in the map.',
     source: 'https://sentinels.copernicus.eu/documents/247904/2474726/Sentinel-5P-Level-2-Product-User-Manual-Methane.pdf#page=79',
     reference: 'https://sentiwiki.copernicus.eu/web/s5p-mission',
     data: earthdata + 'S5P_L2__CH4____HiR'
   },
   {
     norad: 40059, measures: ['carbon'], tech: 'Spectrometer', swath: 10, sunlit: true,
-    swathNote: 'OCO-2 can point away from its track in target and glint modes.',
+    swathNote: 'OCO-2 sometimes points away from its track, toward a chosen site or toward the reflection of the Sun on the sea.',
     swathSource: 'https://ocov2.jpl.nasa.gov/media/publications/taylor_eta_oco2_modis_cloud_val_AMT_2016.pdf#page=7',
     id: 'oco_2', name: 'OCO-2', alias: 'Orbiting Carbon Observatory',
     agencies: { NASA: nasa('oco-2'), JPL: 'https://ocov2.jpl.nasa.gov/mission/quick-facts/' },
@@ -162,7 +163,7 @@ const all = [
     altitude: 705, pixel: '1.29 × 2.25 km', km: 2.25, interval: 384, frequency: '16 days',
     cycle: 'until the track repeats', coverage: 'Global tracks',
     product: 'OCO2_L2_Lite_FP', provider: 'NASA Earthdata',
-    note: 'OCO-2 measures carbon dioxide through the column of air along a narrow strip. The footprint shown here is for a point directly below the satellite. The same track repeats every 16 days, leaving gaps between tracks.',
+    note: 'OCO-2 measures the carbon dioxide in the whole column of air below it, along a narrow strip. The footprint shown here is for a point directly below the satellite. The same track repeats every 16 days, leaving gaps between tracks.',
     data: 'https://search.earthdata.nasa.gov/search?q=OCO2_L2_Lite_FP',
     source: 'https://docserver.gesdisc.eosdis.nasa.gov/public/project/OCO/OCO2_DUG.V7.pdf#page=12',
     reference: 'https://ocov2.jpl.nasa.gov/mission/quick-facts/'
@@ -185,7 +186,7 @@ const all = [
     product:'ACOS_L2_Lite_FP', provider:'NASA Earthdata', data:earthdata+'ACOS_L2_Lite_FP',
     source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/ACOS_GOSAT/ACOS_B11_L2_Lite_Data_Users_Guide_20260414.pdf',
     reference:'https://www.gosat.nies.go.jp/en/', swathSource:oscar+'tanso_fts',
-    note:'GOSAT was built to measure carbon dioxide and has done so since April 2009, more than five years longer than OCO-2. This product uses the same method as the one of OCO-2, which makes the two easier to compare. NASA adds new files every two to three months.'
+    note:'GOSAT was built to measure carbon dioxide and has done so since April 2009, more than five years longer than OCO-2. This product uses the same method as the OCO-2 product, which makes the two easier to compare.'
   }),
   {
     norad: 27424, measures: ['fire'], tech: 'Thermal', swath: 2330, sunlit: false,
@@ -198,7 +199,7 @@ const all = [
     pixel: '1 km', km: 1, interval: 12, frequency: 'Twice daily', cycle: 'once by day, once by night',
     coverage: 'Global',
     product: 'MCD14DL', provider: 'NASA FIRMS',
-    note: 'Aqua’s local overpass time has shifted since 2022. Check the time of each fire detection before comparing daily peaks across years.',
+    note: 'Aqua’s local overpass time has shifted since 2022. If you compare years in the archive, check the time of each detection first.',
     data: firms + 'active_fire/',
     reference: 'https://science.nasa.gov/earth/earth-observatory/aqua-satellite-eyes-punjab-fires/',
     source: laads + 'MYD14'
@@ -338,10 +339,10 @@ function moreMissions() {
       sensor:'OLCI', instrument:'Ocean and Land Colour Instrument', tech:'Optical',
       measures:['ocean','quality'], swath:1270, strips:[[-327,947]], sunlit:true,
       swathNote:'The camera tilts away from the Sun to cut glare, so it sees farther on one side of the track.',
-      pixel:'300 m', km:0.3, interval:91.2, frequency:'< 3.8 days', cycle:'at the equator', joint:48, together:'< 2 days with 3A', coverage:'Global waters',
+      pixel:'300 m', km:0.3, interval:91.2, frequency:'Less than 4 days', cycle:'at the equator', joint:48, together:'less than 2 days with 3A', coverage:'Global waters',
       product:'OL_2_WFR', provider:'Copernicus Data Space', data:copernicus+'sentinel-3',
       source:wiki+'olci-products', reference:wiki+'s3-mission',
-      note:'The color of the water shows how much chlorophyll and how many particles it holds, near the coast and offshore. The frequency is for Sentinel-3B alone at the equator and leaves out views with sun glare. Clouds can block the view.'
+      note:'The color of the water shows how much chlorophyll and how many particles it holds, near the coast and offshore. Clouds can block the view.'
     },
     {
       id:'swot', norad:54754, name:'SWOT', alias:'Surface Water and Ocean Topography rivers lakes',
@@ -364,7 +365,7 @@ function moreMissions() {
       artSource: nasa('icesat-2'),
       sensor:'ATLAS', instrument:'Advanced Topographic Laser Altimeter System', tech:'Lidar',
       measures:['ice','height'], swath:6.6, sunlit:false,
-      swathNote:'The six laser beams trace separate paths across a strip about 6.6 km wide. Between 65° south and north the satellite points to one side over land, so it does not measure the same line again there.',
+      swathNote:'The six laser beams trace separate paths across a strip about 6.6 km wide. Over land between 65° S and 65° N the lasers point beside the track, so they do not measure the same line every 91 days.',
       pixel:'40 m', km:0.04, interval:2184, frequency:'91 days', cycle:'until the track repeats', coverage:'Global tracks',
       product:'ATL06', provider:'NASA Earthdata', data:earthdata+'ATL06',
       source:'https://nsidc.org/sites/default/files/documents/user-guide/atl06-v007-userguide.pdf#page=8',
@@ -406,12 +407,12 @@ function moreMissions() {
     artSource: 'https://images.nasa.gov/details/PIA24105',
     sensor:'Poseidon-4', instrument:'Poseidon-4 radar altimeter', tech:'Radar',
     measures:['sea'], swath:20, nadir:true, sunlit:false,
-    swathNote:'The altimeter measures only below its track. Passes lists it when the track comes within 10 km.',
+    swathNote:'The altimeter measures only below its track. The “Passes” list includes a pass when the track comes within 10 km of your place.',
     pixel:'300 m', km:0.3, interval:238, frequency:'10 days', cycle:'until the track repeats', coverage:'66° S to 66° N',
     product:'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G', provider:'NASA Earthdata', data:earthdata+'JASON_CS_S6B_L2_ALT_HR_STD_OST_NTC_G',
     source:'https://user.eumetsat.int/data/satellites/sentinel-6/resources',
     reference:'https://www.eoportal.org/satellite-missions/copernicus-sentinel-6-michael-freilich',
-    note:'Sentinel-6B continues a sea level record that began with TOPEX/Poseidon in 1992. The weekly maps join the measurements of all satellites in that record. The 300 m resolution applies along the track.'
+    note:'Sentinel-6B continues a sea level record that began with TOPEX/Poseidon in 1992. For trends, use the separate weekly maps that join all satellites in that record. The 300 m resolution applies along the track.'
   }
   return [
     sentinel2,
@@ -423,7 +424,7 @@ function moreMissions() {
       id:'sentinel_2a', norad:40697, name:'Sentinel-2A', alias:'S2A NDVI crop health HLS coral reefs', launch:'2015-06-23', through:2027, until:'2027-12-31',
       joint:undefined, together:undefined, reference:'https://dataspace.copernicus.eu/news/2026-10-9-sentinel-2a-extension-campaign-continue-until-end-2027',
       swathNote:'Sentinel-2A records Europe and the tropics of Africa and South America every 10 days, and most other land about every 20 days.',
-      note:'Sentinel-2A adds images to those from 2B and 2C. Copernicus plans to end this extra campaign on 31 December 2027.'
+      note:'Sentinel-2A still takes extra images alongside 2B and 2C. Copernicus plans to stop this on 31 December 2027.'
     }),
     sentinel1,
     sister(sentinel1, {
@@ -471,7 +472,7 @@ function moreMissions() {
     smap,
     sentinel3,
     sister(sentinel3, {
-      id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A', launch:'2016-02-16', through:2027, together:'< 2 days with 3B',
+      id:'sentinel_3a', norad:41335, name:'Sentinel-3A', alias:'S3A', launch:'2016-02-16', through:2027, together:'less than 2 days with 3B',
       note:'Sentinel-3A and Sentinel-3B carry the same camera. Together they cover the equator in less than two days, even excluding views affected by sun glare. Clouds can block the view.'
     }),
     sentinel6,
@@ -480,7 +481,7 @@ function moreMissions() {
       agencies:{ EUMETSAT:'https://www.eumetsat.int/sentinel-6', NASA:nasa('sentinel-6-michael-freilich') },
       pictured:undefined, launch:'2020-11-21', through:2028,
       product:'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01', data:earthdata+'JASON_CS_S6A_L2_ALT_HR_STD_OST_NTC_G01',
-      note:'Sentinel-6A was the reference satellite for the sea level record from April 2022, when it took over from Jason-3. Sentinel-6B is due to replace it in January 2027, and 6A then moves to a track between those of 6B. The 300 m resolution applies along the track.'
+      note:'Sentinel-6A has been the reference satellite for the sea level record since April 2022, when it took over from Jason-3. Sentinel-6B is due to replace it in January 2027, and 6A then moves to a track between those of 6B. The 300 m resolution applies along the track.'
     }),
     ...others,
     {
@@ -490,11 +491,11 @@ function moreMissions() {
       artSource: 'https://earth.esa.int/eogateway/missions/earthcare',
       sensor:'ATLID', instrument:'Atmospheric Lidar', tech:'Lidar',
       measures:['aerosol','cloud'], swath:20, nadir:true, sunlit:false,
-      swathNote:'The laser measures only below its track. Passes lists it when the track comes within 10 km.',
+      swathNote:'The laser measures only below its track. The “Passes” list includes a pass when the track comes within 10 km of your place.',
       pixel:'About 1 km', km:1, interval:600, frequency:'25 days', cycle:'until the track repeats', coverage:'Global tracks',
       product:'ATL_EBD_2A', provider:'ESA MAAP', data:'https://explorer.maap.eo.esa.int/',
       source:'https://earth.esa.int/eogateway/catalog/earthcare-esa-l2-products', reference:'https://www.eoportal.org/satellite-missions/earthcare',
-      note:'The file has about one profile for each kilometer along the track, averaged over longer stretches where the signal is weak. It has a value every 103 m up to 20 km height and about every 500 m above. Thick clouds block everything below them.'
+      note:'The file has about one profile for each kilometer along the track, averaged over longer stretches where the signal is weak. Thick clouds block everything below them.'
     },
     {
       id:'meteosat_12', norad:54743, name:'Meteosat-12', alias:'MTG-I1 Meteosat Third Generation Europe Africa thunderstorm cloud top temperature',
@@ -506,7 +507,7 @@ function moreMissions() {
       interval:1/6, frequency:'10 min', cycle:'full view of Earth', coverage:'Europe and Africa',
       product:'FCI Level 1c FDHSI', provider:'EUMETSAT Data Store', data:'https://data.eumetsat.int/product/EO:EUM:DAT:0662',
       source:oscar+'fci', reference:'https://www.eumetsat.int/meteosat-third-generation',
-      note:'The infrared channels show clouds and storms day and night. Their pixels measure 2 km directly below the satellite, those of the visible channels 1 km.'
+      note:'The infrared channels show clouds and storms day and night. Their pixels are 2 km wide directly below the satellite. Those of the visible channels are 1 km wide.'
     },
     {
       id:'grace_fo', wmo:'grace_c_grace_fo', norad:43476, name:'GRACE-FO', alias:'Gravity Recovery and Climate Experiment Follow-On aquifer mascon',
@@ -529,7 +530,7 @@ function moreMissions() {
       artSource: 'https://earth.esa.int/eogateway/missions/biomass',
       sensor:'P-SAR', instrument:'P-band synthetic aperture radar', tech:'Radar',
       measures:['forest'], swath:60, strips:[[-410,-249]], sunlit:false, off:radarOff,
-      swathNote:'The radar looks to the left of its path. It stays off over Europe and over North and Central America, because it would disturb radars that track objects in space. It records one strip about 60 km wide at a time and moves between three neighboring strips, so many passes bring no image of your place.',
+      swathNote:'The radar looks to the left of its path. It stays off over Europe and over North and Central America, because it would disturb radars that track objects in space. Elsewhere it records only a strip about 60 km wide, so many passes bring no image of your place.',
       pixel:'50–60 m', km:0.06, interval:null, frequency:'Variable', cycle:'series of images 3 days apart', coverage:'Selected regions',
       product:'Biomass Level-1b DGM', provider:'ESA MAAP', data:'https://explorer.maap.eo.esa.int/',
       source:oscar+'sar_p', swathSource:'https://www.eoportal.org/satellite-missions/biomass',

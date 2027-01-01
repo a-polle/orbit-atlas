@@ -5,7 +5,7 @@ const land = 'https://modis-land.gsfc.nasa.gov/MODLAND_val.html'
 export function legacyAccess(active) {
   const records = {
     snpp: {
-      kind: 'Points', level: 2, gives: 'Historical records of where and when VIIRS detected fires, including brightness and radiative power.',
+      kind: 'Points', level: 2, gives: 'Each row is one detected fire, with its coordinates, time, brightness and radiative power.',
       format: 'CSV, Shapefile, JSON', opens: table, account: 'Email', size: 'Depends on the area and period',
       from: '2012-01-20', to: '2026-11-02', version: '2', doi: [['10.5067/VIIRS/VNP14IMG.002', 'VNP14IMG, from which FIRMS makes the list']], terms: terms.nasa, ee: ['NASA/LANCE/SNPP_VIIRS/C2', 'from September 2023'],
       files: [['Request archive', firms + 'download/']], validation: 'https://viirsland.gsfc.nasa.gov/Val/Fire_Val.html'
@@ -23,7 +23,7 @@ export function legacyAccess(active) {
       files: searchEarthdata('MERIS_L2_FRS_OC'), search: { archive: 'nasa', id: 'MERIS_L2_FRS_OC' }
     },
     alos: {
-      kind: 'Image', level: 1, gives: 'Radar images that keep the phase of the signal, which you need to measure ground movement between two dates.',
+      kind: 'Image', level: 1, gives: 'Radar images that also record the phase, which is the position within the radar wave when the echo returns. Comparing the phase of two dates shows how far the ground moved.',
       format: 'CEOS in a ZIP file', opens: python, account: 'Free', size: '0.4–1.3 GB',
       from: '2006-03-23', to: '2011-04-21', doi: '10.5067/PAFUZQHBZF3A', terms: terms.palsar,
       files: [['Open archive', 'https://search.asf.alaska.edu/#/?dataset=ALOS']], search: { archive: 'nasa', id: 'ALOS_PSR_L1.1', file: /\.zip$/ }
@@ -87,7 +87,7 @@ export function legacyAccess(active) {
       size: '0.2–3 MB per tile', from: '2000-02-24', to: '2026-12-01', version: '6.1', doi: '10.5067/MODIS/MOD11A1.061', ee: 'MODIS/061/MOD11A1', series: 'MOD11A1', validation: land
     }),
     'terra:MOD16A2GF': nasa('MOD16A2GF', {
-      ...tile, level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days. The last map of a year covers 5 or 6 days.',
+      ...tile, level: 4, gives: 'Maps of evapotranspiration, which is the water that soil and plants give off, in kilograms per square meter over 8 days. The last map of a year covers 5 or 6 days.',
       size: '1 MB per tile', from: '2000-01-01', to: '2025-12-27', version: '6.1', doi: '10.5067/MODIS/MOD16A2GF.061', ee: 'MODIS/061/MOD16A2GF', series: 'MOD16A2GF', validation: land
     }),
     'terra:MOD10A1': nasa('MOD10A1', {
@@ -95,7 +95,7 @@ export function legacyAccess(active) {
       format: 'HDF5', size: '0.1–10 MB per tile', from: '2000-02-24', to: '2026-11-30', version: '7', doi: '10.5067/84NIJJLNHWTZ', ee: ['MODIS/061/MOD10A1', 'version 6.1'], series: ['MOD10A1', 'version 6.1'], search: { version: '7', file: /\.h5$/ }
     }),
     'terra:AST_L1T': nasa('AST_L1T', {
-      kind: 'Image', level: 1, gives: 'Images on a map grid, in three bands of visible and near infrared light, six of shortwave infrared until April 2008 and five of heat until January 2026. Scenes at night have only the heat bands.',
+      kind: 'Image', level: 1, gives: 'Images on a map grid, in visible, infrared and heat bands. Scenes at night have only the heat bands.',
       format: 'GeoTIFF', opens: gis, size: '5–60 MB', from: '2000-03-04', to: '2026-11-29', version: '4', doi: '10.5067/ASTER/AST_L1T.004', search: { version: '004', file: /_(VNIR|TIR)\.tif$/ }
     }),
     'terra:MOP02J': nasa('MOP02J', {
@@ -194,7 +194,7 @@ export function legacyAccess(active) {
   }
   return {
     ...records,
-    terra: like('snpp', { gives: 'Historical records of where and when MODIS on Terra and Aqua detected fires, including brightness and radiative power.', from: '2000-11-01', to: '2026-12-01', version: '6.1', doi: [['10.5067/FIRMS/MODIS/MCD14ML', 'NASA’s page behind this link is missing at the moment']], ee: 'FIRMS', validation: undefined }),
+    terra: like('snpp', { gives: 'Each row is one fire detected by Terra or Aqua, with its coordinates, time, brightness and radiative power.', from: '2000-11-01', to: '2026-12-01', version: '6.1', doi: [['10.5067/FIRMS/MODIS/MCD14ML', 'NASA’s page behind this link is missing at the moment']], ee: 'FIRMS', validation: undefined }),
     sentinel_1a: like('sentinel_1c', { ...retired, from: '2014-10-03', to: '2026-06-29', search: { name: 'S1A_IW_GRDH' } }),
     sentinel_1b: like('sentinel_1c', { ...retired, from: '2016-09-26', to: '2021-12-23', search: { name: 'S1B_IW_GRDH' } }),
     landsat_2: like('landsat_1', { from: '1975-01-24', to: '1982-03-12', ee: ['LANDSAT/LM02/C02/T2', 'nearly all scenes'], search: { platform: 'landsat-2' } }),

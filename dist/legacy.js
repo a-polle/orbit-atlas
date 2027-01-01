@@ -9,7 +9,7 @@ const mss = {
   swath:185, sunlit:true, pixel:'79 m', km:0.079, interval:432, frequency:'18 days', cycle:'until the track repeats', together:'9 days with Landsat 2 from 1975', coverage:'Global land',
   product:'LM01 Level-1', provider:'USGS EarthExplorer', data:'https://earthexplorer.usgs.gov/',
   source:'https://landsat.gsfc.nasa.gov/the-multispectral-scanner-system/', reference:'https://www.usgs.gov/landsat-missions/landsat-1', swathSource:oscar+'mss',
-  note:'See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. The files are not corrected for haze. About half of them lie several pixels off, so look for files with L1TP in the name.'
+  note:'See how a coast, a forest or a city looked in the 1970s. The scanner had two visible and two infrared bands but no blue one, so colors look different. About half of the files are misplaced by several pixels. Files with L1TP in the name are placed accurately.'
 }
 
 // Radar altimeters on the track that Sentinel-6 follows today.
@@ -21,7 +21,7 @@ const topex = {
   swath:20, nadir:true, sunlit:false, swathNote:'The altimeter measured only below its track, and neighboring tracks are about 315 km apart at the equator.',
   pixel:'≈ 6 km', km:6, interval:238, frequency:'10 days', cycle:'until the track repeats', coverage:'66° S to 66° N',
   provider:'NASA Earthdata', ...at('TOPEX_POSEIDON_GDR_F'), source:'https://doi.org/10.5067/TPXPS-GDRF1', reference:'https://www.jpl.nasa.gov/missions/topex-poseidon/', swathSource:oscar+'nra',
-  note:'The record of global sea level starts with this satellite. Jason-1, Jason-2, Jason-3 and Sentinel-6 followed on the same track, and TOPEX itself moved to another one in August 2002. For trends, use the weekly maps that join all of them, because each altimeter has its own offset.'
+  note:'The record of global sea level starts with this satellite. Jason-1, Jason-2, Jason-3 and Sentinel-6 followed on the same track, and TOPEX itself moved to another one in August 2002. For trends, use the weekly maps that join all of them, because each altimeter reads slightly higher or lower than the others.'
 }
 
 // Ozone maps from four satellites with the same kind of sensor, three of them here.
@@ -78,7 +78,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
     sister(sentinel1, {
       ...old, id:'sentinel_1a', family:'Sentinel-1A/B', norad:39634, name:'Sentinel-1A', alias:'S1A',
       launch:'2014-04-03', ended:'2026-06-29', together:'6 days with 1B until 2021',
-      note:'Sentinel-1A took radar images with the same geometry from October 2014 to June 2026. That makes it a good choice for comparing coasts, forests and lakes over many years. Calm water looks dark in the images, so floods stand out.'
+      note:'Sentinel-1A took radar images from the same tracks and angles from October 2014 to June 2026. That makes it a good choice for comparing coasts, forests and lakes over many years. Calm water looks dark in the images, so floods stand out.'
     }),
     sister(sentinel1, {
       ...old, id:'sentinel_1b', family:'Sentinel-1A/B', norad:41456, name:'Sentinel-1B', alias:'S1B',
@@ -97,7 +97,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-5', NASA: nasa('landsat-5') },
       image:'ls5.webp', launch:'1984-03-01', ended:'2012-05-05', together:'8 days with Landsat 7 from 1999', artSource: nasa('landsat-5'), reference: nasa('landsat-5'),
       sensor:'TM', instrument:'Thematic Mapper', product:'LT05 Level-2 SR',
-      note:'Compare these images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Some regions have few images, because Landsat 5 sent them straight to the ground stations in view. Regular imaging stopped in November 2011, and only a few scenes are from 2012.'
+      note:'Compare these images with Landsat 8 or 9 to see how a coast, city or forest has changed since 1984. Some regions have few images, because Landsat 5 could only send them while a ground station was in view. Regular imaging stopped in November 2011, and only a few scenes are from 2012.'
     }),
     sister(landsat, {
       ...old, id:'landsat_4', family:'Landsat 4/5/7', norad:13367, name:'Landsat 4', alias:'L4 Landsat-4 NDVI NBR',
@@ -114,7 +114,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
     sister(mss, {
       id:'landsat_3', norad:10702, name:'Landsat 3', alias:'L3 Landsat-3 MSS', launch:'1978-03-05', ended:'1983-03-31', altitude:915,
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-3', NASA: nasa('landsat-3') }, reference:'https://www.usgs.gov/landsat-missions/landsat-3', together:'9 days with Landsat 2', product:'LM03 Level-1',
-      note:'The last satellite with only this scanner and its 79 m pixels. From 1980 on, the left third of many images is damaged. The files are not corrected for haze. About half of them lie several pixels off, so look for files with L1TP in the name.'
+      note:'Landsat 3 was the last Landsat that carried only the early scanner with 79 m pixels. From 1980 on, the left third of many images is damaged. About half of the files are misplaced by several pixels. Files with L1TP in the name are placed accurately.'
     }),
     {
       id:'noaa_19', norad:33591, name:'NOAA-7 to NOAA-19', craft:'NOAA-19', alias:'NOAA AVHRR POES TIROS Pathfinder NOAA-9 NOAA-11 NOAA-14 NOAA-15 NOAA-16 NOAA-17 NOAA-18',
@@ -137,12 +137,12 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       interval:72, frequency:'3 days', cycle:'to cover the globe', coverage:'Global waters',
       product:'MERIS_L2_FRS_OC', provider:'NASA Earthdata', data:earthdata+'MERIS_L2_FRS_OC',
       source:'https://earth.esa.int/eogateway/instruments/meris', reference:'https://earth.esa.int/eogateway/missions/envisat',
-      note:'MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight tonnes it is one of the largest pieces of debris in orbit.'
+      note:'MERIS is the forerunner of the camera on Sentinel-3. Contact with Envisat was lost on 8 April 2012. At about eight metric tons, it is one of the largest pieces of debris in orbit.'
     },
     ers,
     sister(ers, {
       id:'ers_1', norad:21574, name:'ERS-1', launch:'1991-07-17', ended:'2000-03-10', reentered:undefined, pictured:'ERS-2',
-      note:'ERS-1 was the first European radar satellite. In 1995 and 1996 it flew one day ahead of ERS-2, and pairs from those months are still used for elevation and ice movement. Its orbit changed several times before that, with repeats of 3, 35 and 168 days. From June 1996 on it was only a backup.'
+      note:'ERS-1 was the first European radar satellite. In 1995 and 1996 it flew one day ahead of ERS-2, and pairs from those months are still used to map elevation and the movement of ice. Its orbit changed several times before that, with repeats of 3, 35 and 168 days. From June 1996 on it was only a backup.'
     }),
     {
       id:'alos', norad:28931, name:'ALOS', alias:'Daichi PALSAR L-band',
@@ -181,7 +181,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       id:'jason_1', norad:26997, name:'Jason-1', alias:'Jason altimeter altimetry sea surface height waves', launch:'2001-12-07', ended:'2012-03-03', altitude:1336,
       agencies: { NASA: nasa('jason-1'), CNES: 'https://cnes.fr/en/projects/jason' }, image:'jason1.webp', artSource:'https://photojournal.jpl.nasa.gov/catalog/PIA04237',
       sensor:'Poseidon-2', instrument:'Poseidon-2 radar altimeter', ...at('JASON-1_L2_OST_GPR_E'), source:'https://doi.org/10.5067/J1GPR-NC00E', reference:'https://www.eoportal.org/satellite-missions/jason-1', swathSource:oscar+'poseidon_2',
-      note:'Jason-1 continued the sea level record of TOPEX/Poseidon. In early 2009 it moved to a track between those of Jason-2. In May 2012 it went to a lower orbit to map the sea floor through the sea surface. This product ends before that.'
+      note:'Jason-1 continued the sea level record of TOPEX/Poseidon. In early 2009 it moved to a track between those of Jason-2. In May 2012 it went to a lower orbit to map the sea floor, which shapes the height of the sea surface. This product ends before that.'
     }),
     sister(topex, {
       id:'jason_2', norad:33105, name:'Jason-2', alias:'Jason OSTM altimeter altimetry sea surface height waves', launch:'2008-06-20', ended:'2019-10-01', altitude:1336,
@@ -207,7 +207,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       swath:2250, sunlit:true, pixel:'333 m', km:0.333, interval:240, frequency:'10 days', cycle:'one map', coverage:'Global land',
       product:'PROBAV_S10_TOC_NDVI_333M', provider:'Terrascope', data:'https://stacbrowser.terrascope.be/collections/terrascope-probav-s10-toc-ndvi-333m-cog-v2',
       source:'https://docs.terrascope.be/DataProducts/PROBA-V/ProductsOverview.html', reference:'https://earth.esa.int/eogateway/missions/proba-v', swathSource:'https://www.eoportal.org/satellite-missions/proba-v',
-      note:'How green the land was, in steps of ten days that leave out most clouds. Proba-V could not correct its orbit, so it passed earlier and earlier in the morning toward the end. Sentinel-3 continues these maps.'
+      note:'These maps show how green the land was, in steps of ten days that leave out most clouds. Proba-V could not correct its orbit, so it passed earlier and earlier in the morning toward the end. Sentinel-3 continues these maps.'
     },
     {
       id:'spot_4', family:'SPOT-4 and Proba-V', norad:25260, name:'SPOT-4', alias:'SPOT VEGETATION VGT SPOT-5',
@@ -227,7 +227,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       swath:null, monthly:true, sunlit:false, swathNote:'GRACE took no pictures. Two satellites about 220 km apart measured the distance between them, which changes with the gravity below.',
       pixel:'≈ 300 km', km:300, interval:720, frequency:'Monthly', cycle:'one global map', coverage:'Global land',
       provider:'NASA Earthdata', ...at('TELLUS_GRAC_L3_JPL_RL06_LND_v04'), source:'https://doi.org/10.5067/TELND-3AJ64', reference: nasa('grace'), swathSource:oscar+'hairs',
-      note:'GRACE showed how much groundwater India and California lose. Each map holds all water together, so subtract snow, lakes and soil moisture to get the groundwater. There are maps for 163 months, and about 20 are missing, most of them after 2011. For a record until today, use the file of GRACE-FO, which includes these years.'
+      note:'GRACE showed how much groundwater India and California were losing. Each map holds all water together, so subtract snow, lakes and soil moisture to get the groundwater. About 20 months are missing, most of them after 2011. For a record until today, use the file of GRACE-FO, which includes these years.'
     },
     {
       id:'calipso', norad:29108, name:'CALIPSO', alias:'Cloud-Aerosol Lidar and Infrared Pathfinder profile',
@@ -239,7 +239,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
       product:'CAL_LID_L2_05kmAPro', provider:'NASA Earthdata', data:earthdata+'CAL_LID_L2_05kmAPro-Standard-V5-00',
       source:'https://www.eoportal.org/satellite-missions/calipso', reference:nasa('calipso'),
-      note:'CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthCARE carries a laser of another wavelength, so the two records do not simply continue each other. The 5 km resolution applies along the track. The 16-day repeat applies until September 2018, when the orbit was lowered.'
+      note:'CALIPSO recorded the height of smoke, dust and cloud layers for 17 years. EarthCARE uses a laser of another wavelength, so its values cannot simply be added to this record. The 5 km resolution applies along the track. The 16-day repeat applies until September 2018, when the orbit was lowered.'
     },
     {
       id:'cloudsat', norad:29107, name:'CloudSat', alias:'A-Train cloud radar profile',
@@ -248,7 +248,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       sensor:'CPR', instrument:'Cloud Profiling Radar', tech:'Radar', measures:['cloud','storm'],
       swath:20, nadir:true, sunlit:false, swathNote:'The radar measured only below its track.', pixel:'1.4 × 3.5 km', km:3.5, interval:384, frequency:'16 days', cycle:'until the track repeats', coverage:'Global tracks',
       provider:'NASA Earthdata', ...at('CLDSAT_2B_GEOPROF'), source:'https://www.cloudsat.cira.colostate.edu/data-products/2b-geoprof', reference: nasa('cloudsat'), swathSource:oscar+'cpr_cloudsat',
-      note:'CloudSat cut through clouds and showed their layers, rain and snow. The echo of the ground hides the lowest kilometer or so. After a battery failure in April 2011 it paused for six months and then measured only in daylight. For trends, NASA recommends 2B-GEOPROF-CS. EarthCARE continues with a more sensitive radar.'
+      note:'The radar of CloudSat saw through clouds and showed their layers, rain and snow. The echo of the ground hides the lowest kilometer or so. After a battery failure in April 2011 it paused for six months and then measured only in daylight. For trends, NASA recommends 2B-GEOPROF-CS. EarthCARE continues with a more sensitive radar.'
     },
     {
       id:'trmm', norad:25063, name:'TRMM', alias:'Tropical Rainfall Measuring Mission typhoon hurricane',
@@ -272,7 +272,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       interval:null, frequency:'Variable', cycle:'campaigns of about a month', coverage:'Global tracks',
       product:'GLAH06', provider:'NASA Earthdata', data:earthdata+'GLAH06',
       source:'https://nsidc.org/data/glah06/versions/34', reference:nasa('icesat'),
-      note:'Together with ICESat-2, these heights show how much a glacier or ice sheet has thinned since 2003. Their reference surfaces are about 0.7 m apart, so convert the heights first. Their tracks differ too, so compare only spots close together.'
+      note:'Together with ICESat-2, these heights show how much a glacier or ice sheet has thinned since 2003. The two satellites count height from slightly different zero levels, about 0.7 m apart, so convert one of them first. Their tracks also differ, so compare only spots that lie close together.'
     },
     {
       id:'quikscat', norad:25789, name:'QuikSCAT', alias:'SeaWinds scatterometer',
@@ -281,7 +281,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       sensor:'SeaWinds', instrument:'SeaWinds scatterometer', tech:'Radar', measures:['wind','storm'],
       swath:1800, sunlit:false, pixel:'12.5 km', km:12.5, interval:24, frequency:'Daily', cycle:'over about 90% of the oceans', coverage:'Global waters',
       provider:'NASA Earthdata', ...at('QSCAT_LEVEL_2B_OWV_COMP_12_KUSST_LCRES_4.1'), source:'https://doi.org/10.5067/QSX12-L2B41', reference:'https://www.eoportal.org/satellite-missions/quikscat', swathSource:oscar+'seawinds',
-      note:'Speed and direction of the wind near the sea surface for ten years. The antenna stopped turning on 23 November 2009. Rain disturbs this radar more than the one on Metop, so use the rain flag, above all in tropical storms.'
+      note:'QuikSCAT measured the wind over the sea for ten years. The antenna stopped turning on 23 November 2009. Rain disturbs this radar more than the one on Metop, so use the rain flag, above all in tropical storms.'
     },
     {
       id:'sac_d', norad:37673, name:'Aquarius', alias:'SAC-D Aquarius salinity',
@@ -290,13 +290,13 @@ export function legacyMissions(viirs, sentinel1, landsat) {
       sensor:'Aquarius', instrument:'Aquarius, a radiometer and a radar on the Argentine satellite SAC-D', tech:'Microwave radiometer', measures:['salinity'],
       swath:390, sunlit:false, pixel:'≈ 100 km', km:100, interval:168, frequency:'7 days', cycle:'until the track repeats', coverage:'Global waters',
       provider:'NASA Earthdata', ...at('AQUARIUS_L2_SSS_V5'), source:'https://doi.org/10.5067/AQR50-2SOCS', reference: nasa('aquarius'), swathSource:oscar+'aquarius',
-      note:'Salt content of the sea surface, for example in the plume of the Amazon. Single values are noisy, so average them over a month. Values near coasts and in cold water are less certain. SMAP has continued this record since 2015 with more detail.'
+      note:'Aquarius measured the salt content of the sea surface, for example where the Amazon flows into the Atlantic. Single values are noisy, so average them over a month. Values near coasts and in cold water are less certain. SMAP has continued this record since 2015 with more detail.'
     },
     toms,
     sister(toms, {
       id:'meteor_3', wmo:'meteor_3_5', norad:21655, name:'Meteor-3', alias:'Meteor-3-5 TOMS ozone hole', launch:'1991-08-15', ended:'1994-11-24', altitude:1200, inclined:true,
       image:'toms.webp', pictured:'Earth Probe', artSource: nasa('toms-ep'), ...at('TOMSM3L3'), frequency:'Daily', cycle:'with long gaps', source:'https://doi.org/10.5067/TOMS/M3/8300', reference: nasa('toms-ep'),
-      note:'NASA’s ozone sensor flew on this Soviet weather satellite. Its orbit drifted through all times of day. For several weeks at a time the sun stood too low for good values, so four of ten days have no map.'
+      note:'NASA’s ozone sensor flew on this Soviet weather satellite. Its orbit drifted through all times of day. For several weeks at a time the Sun stood too low for good values, so four of ten days have no map.'
     }),
     sister(toms, {
       id:'earth_probe', wmo:'toms_earth_probe', norad:23940, name:'Earth Probe', alias:'TOMS-EP ozone hole', launch:'1996-07-02', ended:'2005-12-14', altitude:750,
@@ -310,7 +310,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
 const land = { tech:'Optical', sunlit:true, coverage:'Global land' }
 const surface = (product, pixel, km, more = '') => ({
   measures:['heat'], tech:'Thermal', product, pixel, km, source:'https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature',
-  note:`Surface temperature of cities, fields and lakes. Landsat measured heat with ${pixel} pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images.${more}`
+  note:`Compare the surface temperature of cities, fields and lakes. Landsat measured heat with ${pixel} pixels and reports it on a 30 m grid. Processing also uses reflected sunlight, so there are no night images.${more}`
 })
 export const legacyVariants = {
   landsat_7: surface('LE07 Level-2 ST','60 m',0.06,' Since 31 May 2003 striped gaps cover about 22% of each scene.'), landsat_5: surface('LT05 Level-2 ST','120 m',0.12,' Regular imaging stopped in November 2011.'), landsat_4: surface('LT04 Level-2 ST','120 m',0.12,' Most images are from 1988 and 1989.'),
@@ -324,7 +324,7 @@ export const legacyVariants = {
     note:'Night lights averaged over a year, corrected for moonlight and clouds. Compare two years to see towns grow, power return after a war or gas flares go out. New LED lamps can look darker, because the sensor does not see blue light. Daily maps are called VNP46A2.'
   }, {
     ...land, measures:['crops','drought'], ...at('VNP13A1'), ended:'2026-10-24', pixel:'500 m', km:0.5, interval:192, frequency:'8 days', cycle:'each map covers 16 days', source:lpdaac+'VNP13_User_Guide_ATBD_V2.1.2.pdf',
-    note:'How green the land was, from January 2012 on. NOAA-20 and NOAA-21 make the same maps today, so together they form one record. MODIS on Terra goes back to 2000 with 250 m pixels.'
+    note:'These maps show how green the land was from January 2012 on. NOAA-20 and NOAA-21 make the same maps today, so together they form one record. MODIS on Terra goes back to 2000 with 250 m pixels.'
   }],
   terra: [{
     ...land, measures:['crops','drought'], ...at('MOD13Q1'), ended:'2026-11-17', pixel:'250 m', km:0.25, interval:384, frequency:'16 days', cycle:'one map', source:lpdaac+'MOD13_User_Guide_V61.pdf',
@@ -334,10 +334,10 @@ export const legacyVariants = {
     note:'Daily maps of land surface temperature, one for the late morning and one for the evening. Terra has passed earlier since 2020, so its last years are not directly comparable with older ones.'
   }, {
     ...land, measures:['evaporation','drought'], ...at('MOD16A2GF'), ended:'2025-12-27', pixel:'500 m', km:0.5, interval:192, frequency:'8 days', cycle:'one map', source:lpdaac+'MOD16_User_Guide_V61.pdf',
-    note:'The water that soil and plants gave off in eight days, from a model that combines MODIS maps with weather data. Deserts, cities, wetlands and lakes have no values. The first weeks of 2000 are filled with later ones, because Terra started on 24 February.'
+    note:'These maps show the water that soil and plants gave off in eight days. They come from a model that combines MODIS maps with weather data. Deserts, cities, wetlands and lakes have no values. The maps before 24 February 2000 use values from later weeks, because Terra had not started to measure.'
   }, {
     ...land, measures:['snow'], ...at('MOD10A1'), ended:'2026-11-30', pixel:'500 m', km:0.5, interval:24, frequency:'Daily', cycle:'in daylight', source:'https://nsidc.org/data/mod10a1/versions/7',
-    note:'Each pixel has a value from 0 to 100 for how strongly it looks like snow. Clouds leave gaps, and dark forest can hide snow on the ground. With 26 winters, this shows how the snow season has changed.'
+    note:'Each pixel has a value from 0 to 100 for how strongly it looks like snow. The value is not the share of ground that snow covers. Clouds leave gaps, and dark forest can hide snow on the ground. With 26 winters, this shows how the snow season has changed.'
   }, {
     ...land, measures:['land','minerals'], sensor:'ASTER', instrument:'Advanced Spaceborne Thermal Emission and Reflection Radiometer, from Japan', ...at('AST_L1T'), sunlit:false, ended:'2026-11-29', swath:60, swathSource:oscar+'aster',
     pixel:'15 m', km:0.015, interval:384, frequency:'16 days or less', cycle:'only on request', coverage:'Selected regions', source:'https://doi.org/10.5067/ASTER/AST_L1T.004',
@@ -345,11 +345,11 @@ export const legacyVariants = {
   }, {
     measures:['co'], sensor:'MOPITT', instrument:'Measurements of Pollution in the Troposphere, from Canada', tech:'Spectrometer', ...at('MOP02J'), ended:'2025-01-31', swath:640, swathSource:'https://terra.nasa.gov/about/terra-instruments/mopitt',
     sunlit:false, pixel:'22 km', km:22, interval:120, frequency:'5 days', cycle:'to cover the globe', coverage:'Global', source:'https://doi.org/10.5067/TERRA/MOPITT/MOP02J_L2.010',
-    note:'This record of carbon monoxide covers 25 years with one sensor. It shows smoke from fires and how polluted air became cleaner in many regions. Sentinel-5P shows more detail since 2018.'
+    note:'This record of carbon monoxide covers 25 years with one sensor. It shows smoke from fires and how polluted air became cleaner in many regions. Sentinel-5P has shown more detail since 2018.'
   }, {
     measures:['aerosol'], sensor:'MISR', instrument:'Multi-angle Imaging SpectroRadiometer', tech:'Optical', ...at('MIL2ASAE'), ended:'2022-10-12', swath:380, swathSource:oscar+'misr',
     sunlit:true, pixel:'4.4 km', km:4.4, interval:216, frequency:'9 days', cycle:'to cover the globe', coverage:'Global', source:'https://doi.org/10.5067/TERRA/MISR/MIL2ASAE_L2.003',
-    note:'Nine cameras look at the same place from nine angles, which tells large dust particles from small smoke particles. It also works over bright deserts. For November 2017 to December 2026 there is a faster version, MIL2ASAF.'
+    note:'Nine cameras look at the same place from nine angles, which tells large dust particles from small smoke particles. It also works over bright deserts. For dates after 12 October 2022, use MIL2ASAF, a preliminary version that runs from November 2017 to December 2026.'
   }],
   envisat: {
     measures:['seaIce','flood','land'], sensor:'ASAR', instrument:'Advanced Synthetic Aperture Radar, in its wide mode', tech:'Radar', product:'ENVISAT.ASA.WSM_1P', provider:'ESA',
@@ -360,7 +360,7 @@ export const legacyVariants = {
   ers_2: {
     measures:['air'], sensor:'GOME', instrument:'Global Ozone Monitoring Experiment', tech:'Spectrometer', provider:'NASA Earthdata', ...at('GOME_MINDS_NO2'), ended:'2003-06-22', swath:960, swathSource:oscar+'gome',
     sunlit:true, pixel:'40 × 320 km', km:320, interval:72, frequency:'3 days', cycle:'to cover the globe', coverage:'Global', source:'https://doi.org/10.5067/MEASURES/MINDS/DATA202',
-    note:'The first maps of nitrogen dioxide in the lower atmosphere, from 1995. A pixel is as wide as a small country, so compare regions and not cities. Global files end in June 2003, when the tape recorders on board had failed. Aura continues from October 2004.'
+    note:'The first maps of nitrogen dioxide in the lower atmosphere, from 1995. A pixel is as wide as a small country, so compare regions and not cities. Global files end in June 2003, after the tape recorders on board failed. Aura has continued the record since October 2004.'
   },
   nimbus_7: {
     measures:['ocean'], sensor:'CZCS', instrument:'Coastal Zone Color Scanner', tech:'Optical', ...at('CZCS_L2_OC'), ended:'1986-06-22', swath:1600, swathSource:oscar+'czcs',

@@ -35,27 +35,27 @@ const gems = {
 }
 const records = {
   tanager_1: {
-    kind: 'Image', level: 3, gives: 'Planet operates Tanager. Carbon Mapper makes these plume images and emission estimates free for non-commercial use. In the portal, choose Planet Tanager under Instrument.',
+    kind: 'Image', level: 3, gives: 'Images of single plumes, with estimates of how much gas is released. The company Planet operates Tanager, and Carbon Mapper offers the images free for non-commercial use. In the portal, choose Planet Tanager under Instrument.',
     format: 'GeoTIFF, CSV, GeoJSON', opens: table, account: 'None', accountNote: 'Accept the portal terms to view data. An account is needed for the API.',
     hours: 720, arrives: '30 days', from: '2024-09-19', terms: terms.carbonmapper, files: [['Open Carbon Mapper', 'https://data.carbonmapper.org/']]
   },
   geo_kompsat_2b: {
-    ...gems, version: '4.0.1', gives: 'Maps show the amount of nitrogen dioxide in the lower atmosphere. Choose Data, Level 2 and Tropospheric NO2.',
+    ...gems, version: '4.0.1', gives: 'Maps show the amount of nitrogen dioxide in the lower atmosphere. On the GEMS website, choose Data, Level 2 and Tropospheric NO2.',
     validation: 'https://amt.copernicus.org/articles/17/6315/2024/'
   },
   'geo_kompsat_2b:GEMS L2 AOD': {
-    ...gems, version: '2.1.0', gives: 'Maps of aerosol optical depth, which tells you how much light the particles in the air block. Choose Data, Level 2 and Aerosol Optical Depth (443 nm).',
+    ...gems, version: '2.1.0', gives: 'Maps of aerosol optical depth, which tells you how much light the particles in the air block. On the GEMS website, choose Data, Level 2 and Aerosol Optical Depth (443 nm).',
     validation: 'https://link.springer.com/article/10.1007/s44408-025-00030-0'
   },
   noaa_21: {
     kind: 'Points', level: 2, gives: 'Each row is one detected fire, with its coordinates, time, brightness and radiative power.',
     format: 'CSV, Shapefile, KML', opens: table, account: 'None', hours: 3, arrives: 'Within 3 hours', size: '5 MB per day, worldwide',
-    from: '2023-03-01', recent: 'Past 7 days. The FIRMS archive starts on 1 March 2023.', version: '2', doi: '10.5067/FIRMS/VIIRS/VJ214IMGT_NRT.002', terms: terms.nasa, map: fireMap,
+    from: '2023-03-01', recent: 'Past 7 days. FIRMS, NASA’s fire archive, starts on 1 March 2023.', version: '2', doi: '10.5067/FIRMS/VIIRS/VJ214IMGT_NRT.002', terms: terms.nasa, map: fireMap,
     files: [['Last 24 hours', fires + 'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv'], ['Last 7 days', fires + 'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_7d.csv'], ['Older fires', firms + 'download/']],
     validation: 'https://viirsland.gsfc.nasa.gov/Val/Fire_Val.html'
   },
   'noaa_21:VJ246A1_NRT': {
-    kind: 'Map', level: 3, gives: 'Nightly maps show lights from cities, roads and fishing fleets. For older nights, choose NOAA-20 or VJ246A2, which is corrected for moonlight and starts on 10 February 2023.',
+    kind: 'Map', level: 3, gives: 'Nightly maps show lights from cities, roads and fishing fleets. For older nights, choose NOAA-20 or VJ246A2. VJ246A2 is corrected for moonlight and starts on 10 February 2023.',
     format: 'HDF5', opens: python, account: 'Free', hours: 24, arrives: 'About 4 hours after the day ends in UTC', size: 'About 50 MB per tile',
     recent: 'Past week only', version: '2', doi: '10.5067/VIIRS/VJ246A1_NRT.002', terms: terms.nasa,
     files: searchEarthdata('VJ246A1_NRT'), search: { archive: 'nasa', id: 'VJ246A1_NRT' }
@@ -89,7 +89,7 @@ const records = {
     search: { archive: 'nasa', id: 'S5P_L2__AER_AI_HiR', early: 'S5P_L2__AER_AI_HiR_NRT' }
   },
   oco_2: {
-    kind: 'Points', level: 2, gives: 'Each daily file contains corrected carbon dioxide measurements along the satellite’s tracks worldwide. Use only those with xco2_quality_flag 0.',
+    kind: 'Points', level: 2, gives: 'Each daily file contains carbon dioxide measurements along the satellite’s tracks worldwide, corrected for known errors. Use only those with xco2_quality_flag 0.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 1220, arrives: '5 to 10 weeks', size: '60 MB per day',
     from: '2014-09-06', version: '11.3r from 2024, 11.2r before', doi: [['10.5067/C4OENLFCYVSA', '11.3r'], ['10.5067/70K2B2W8MNGY', '11.2r']], terms: terms.nasa,
     files: searchEarthdata('OCO2_L2_Lite_FP'), id: ['NASA product ID', 'OCO2_L2_Lite_FP'], validation: 'https://ocov2.jpl.nasa.gov/science/validation/'
@@ -102,7 +102,7 @@ const records = {
     id: ['Folder at Amazon', 's3://noaa-goes19/ABI-L2-FDCF/']
   },
   gosat_2: {
-    kind: 'Points', level: 2, gives: 'Methane and carbon dioxide measurements for individual spots about 9.7 km across.',
+    kind: 'Points', level: 2, gives: 'Methane and carbon dioxide measurements for single spots.',
     format: 'HDF5', opens: python, account: 'Free', from: '2019-03', terms: terms.nies,
     files: [['Open product archive', 'https://prdct.gosat-2.nies.go.jp/']]
   },
@@ -120,7 +120,7 @@ const records = {
     search: { archive: 'sentinel2', id: 'sentinel-2-c1-l2a', platform: 'sentinel-2c', bands: [['visual', 'True color']], numbers: { green: 3, red: 4, nir: 8, swir16: 11, swir22: 12 } }
   },
   sentinel_1c: {
-    kind: 'Image', level: 1, gives: 'Radar images that show how strongly the ground reflects, even at night or through clouds. Most images of sea ice use a wider mode, with EW in the file name. They cover 400 km with a resolution of about 90 m.',
+    kind: 'Image', level: 1, gives: 'Radar images that show how strongly the ground reflects the radar waves, even at night or through clouds. For sea ice, look for the wider images with EW in the file name.',
     format: 'SAFE with GeoTIFF', opens: ['SNAP', ...gis], account: 'Free', hours: 3, arrives: 'About 3 hours', size: 'About 1.8 GB',
     from: '2025-02-12', terms: terms.copernicus, ee: 'COPERNICUS/S1_GRD',
     files: [['Open Copernicus Browser', copernicusMap(radarLayer())]], validation: wiki + 'document-library',
@@ -128,13 +128,13 @@ const records = {
   },
   landsat_9: {
     kind: 'Image', level: 2, gives: 'Images in seven visible and infrared bands, corrected for haze.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands below', hours: 72, arrives: '1 to 4 days at USGS, about a week in the copy that “Find files” searches', size: '100 MB per band',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands below', hours: 72, arrives: '1 to 4 days at USGS, about a week in “Find files”', size: '100 MB per band',
     from: '2021-10-31', version: 'Collection 2', doi: '10.5066/P9OGBGM6', terms: terms.usgs, ee: 'LANDSAT/LC09/C02/T1_L2', series: 'HLSL30_VI',
     files: landsatFiles, search: { archive: 'landsat', id: 'landsat-c2-l2', platform: 'landsat-9', bands: [], numbers: landsatBands }
   },
   'landsat_9:LC09 Level-2 ST': {
     kind: 'Map', level: 2, gives: 'A map of how hot the ground surface was when Landsat passed over. Clouds look cold. The QA_PIXEL band marks them.',
-    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands below', hours: 72, arrives: '1 to 4 days at USGS, about a week in the copy that “Find files” searches', size: '85 MB',
+    format: 'GeoTIFF', opens: gis, account: 'None', accountNote: 'Not needed for single bands below', hours: 72, arrives: '1 to 4 days at USGS, about a week in “Find files”', size: '85 MB',
     from: '2021-10-31', version: 'Collection 2', doi: '10.5066/P9OGBGM6', terms: terms.usgs, ee: 'LANDSAT/LC09/C02/T1_L2',
     files: landsatFiles, search: { archive: 'landsat', id: 'landsat-c2-l2', platform: 'landsat-9', bands: [['lwir11', 'Temperature']] }
   },
@@ -169,7 +169,7 @@ const records = {
     search: { archive: 'copernicus', id: 'SENTINEL-3', name: 'S3B_SL_2_LST', layer: warmth }
   },
   'iss:GEDI02_A': {
-    kind: 'Points', level: 2, gives: 'Each laser spot has ground elevation and a set of heights through the canopy. Use only spots with l2a_quality_flag_rel3 equal to 1.',
+    kind: 'Points', level: 2, gives: 'For each laser spot, the file gives the height of the ground, of the treetops and of several levels in between. Use only spots with l2a_quality_flag_rel3 equal to 1.',
     format: 'HDF5', opens: python, account: 'Free', arrives: 'In batches, months after the measurement', size: '870 MB',
     from: '2019-04-18', to: '2026-06-11', gap: ['2023-03-17', '2024-04-25'], version: '3', doi: '10.5067/GEDI/GEDI02_A.003', terms: terms.nasa, ee: ['LARSE/GEDI/GEDI02_A_002_MONTHLY', 'version 2'],
     files: searchEarthdata('GEDI02_A'), search: { archive: 'nasa', id: 'GEDI02_A', version: '003', line: true }
@@ -213,7 +213,7 @@ const records = {
   },
   nisar: {
     kind: 'Image', level: 2, gives: 'Radar images with the effect of hills already corrected. Each file covers an area of about 240 by 240 km.',
-    format: 'HDF5', opens: python, account: 'Free', hours: 96, arrives: '2 to 6 days', size: '0.3 GB, up to 6 GB',
+    format: 'HDF5', opens: python, account: 'Free', hours: 96, arrives: '2 to 6 days', size: '0.3 to 6 GB',
     from: '2025-09-27', version: '1', doi: '10.5067/NIL2GCOV-V1', terms: terms.nasa,
     files: [['Open NISAR archive', 'https://search.asf.alaska.edu/']], search: { archive: 'nasa', id: 'NISAR_L2_GCOV_V1' }
   },
@@ -255,7 +255,7 @@ const records = {
   },
   'meteosat_12:LSA-509 MTFRPPIXEL': {
     kind: 'Points', level: 2, gives: 'Coordinates, time and radiative power of each detected fire in Europe, Africa and the east of South America, every 10 minutes.',
-    format: 'CSV or NetCDF. Before 24 March 2026 only the CSV lists the fires.', opens: table, account: 'Free', hours: 1, arrives: 'About 20 minutes', size: '2 MB',
+    format: 'CSV or NetCDF. For dates before 24 March 2026, choose CSV, because the NetCDF files do not list the fires.', opens: table, account: 'Free', hours: 1, arrives: 'About 20 minutes', size: '2 MB',
     from: '2025-01', terms: terms.lsasaf, files: [['Open LSA SAF archive', 'https://datalsasaf.lsasvcs.ipma.pt/PRODUCTS/MTG/MTFRPPixel/NATIVE/']]
   },
   grace_fo: {
@@ -265,7 +265,7 @@ const records = {
     files: searchEarthdata('TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4'), id: ['NASA product ID', 'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4']
   },
   biomass: {
-    kind: 'Image', level: 1, gives: 'Radar images of forests in four polarizations. Each file covers about 60 by 140 km.',
+    kind: 'Image', level: 1, gives: 'Four radar images of each forest scene. They differ in whether the waves swing horizontally or vertically. Each file covers about 60 by 140 km.',
     format: 'GeoTIFF', opens: gis, account: 'Free', hours: 24, arrives: 'About 1 day', size: '110 MB',
     from: '2025-11-21', doi: '10.57780/bio-d739338', terms: terms.esa,
     files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], search: { archive: 'maap', id: 'BiomassLevel1b', asset: 'enclosure_tiff' }
@@ -276,12 +276,12 @@ const records = {
     files: [['Sea ice data', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SIC.html'], ['Daily maps from Bremen', 'https://data.seaice.uni-bremen.de/amsr3/asi_daygrid_swath/'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
   },
   'gosat_gw:GOSAT-GW_AMSR3_L2_SMC': {
-    kind: 'Map', level: 2, gives: 'Soil moisture near the surface in percent, along each half orbit.',
+    kind: 'Map', level: 2, gives: 'The share of water in the top layer of soil, in percent of its volume, along each half orbit.',
     format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.01hmt1aaqvt5sez1zhm9ke0vb3', terms: terms.jaxa,
     files: [['Soil moisture data', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_SMC.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
   },
   tempo: {
-    kind: 'Map', level: 3, gives: 'Hourly maps of nitrogen dioxide in the lower atmosphere from Mexico to central Canada. NASA calls this version provisional.',
+    kind: 'Map', level: 3, gives: 'Hourly maps of nitrogen dioxide in the lower atmosphere from Mexico to central Canada. NASA calls this product provisional, because its checks are not finished.',
     format: 'NetCDF', opens: python, account: 'Free', hours: 3, arrives: 'About 2½ hours',
     from: '2023-08-02', version: '4', doi: '10.5067/IS-40e/TEMPO/NO2_L3.004', terms: terms.nasa, ee: 'NASA/TEMPO/NO2_L3_V4',
     files: searchEarthdata('TEMPO_NO2_L3'), search: { archive: 'nasa', id: 'TEMPO_NO2_L3', version: 'V04' }
@@ -349,19 +349,19 @@ Object.assign(records, {
     validation: 'https://modis-land.gsfc.nasa.gov/MODLAND_val.html'
   }),
   'aqua:MYD16A2GF': nasa('MYD16A2GF', {
-    kind: 'Map', level: 4, gives: 'Maps of evapotranspiration in kilograms of water per square meter, summed over 8 days. The last map of a year covers 5 or 6 days.',
+    kind: 'Map', level: 4, gives: 'Maps of evapotranspiration, which is the water that soil and plants give off, in kilograms per square meter over 8 days. The last map of a year covers 5 or 6 days.',
     format: 'HDF4', arrives: 'Once a year, in February', size: '1 MB per tile',
     from: '2002-07-04', to: '2025-12-27', version: '6.1', doi: '10.5067/MODIS/MYD16A2GF.061', search: { version: '061', file: /\.hdf$/ },
     validation: 'https://modis-land.gsfc.nasa.gov/MODLAND_val.html'
   }),
   'sentinel_3b:SL_2_WST': {
-    kind: 'Map', level: 2, gives: 'Maps of sea surface temperature in kelvins, with a quality level for each pixel. Look for SL_2_WST.',
+    kind: 'Map', level: 2, gives: 'Maps of sea surface temperature in kelvins, with a quality level for each pixel.',
     format: 'SAFE with NetCDF', opens: ['SNAP', ...python], account: 'Free', hours: 1, arrives: 'About 1 hour for early files, longer for final ones', size: '20–40 MB early, 600 MB per orbit final',
     from: '2019-03-12', terms: terms.copernicus, files: [['Open Copernicus Browser', copernicusMap(seaWarmth)]], validation: 'https://metis.eumetsat.int/sst/',
     search: { archive: 'copernicus', id: 'SENTINEL-3', name: 'S3B_SL_2_WST', layer: seaWarmth }
   },
   'sentinel_3b:SR_2_WAT': {
-    kind: 'Points', level: 2, gives: 'Sea surface height, wave height and wind speed about every 300 m along the track. Look for SR_2_WAT.',
+    kind: 'Points', level: 2, gives: 'Sea surface height, wave height and wind speed about every 300 m along the track.',
     format: 'SAFE with NetCDF', opens: python, account: 'Free', hours: 1.2, arrives: 'About 1 hour for early files, 1 to 2 days for those that “Find files” lists', size: '45–60 MB',
     from: '2018-05-08', terms: terms.copernicus, files: [['Open Copernicus Browser', 'https://browser.dataspace.copernicus.eu/']], validation: wiki + 'document-library',
     search: { archive: 'copernicus', id: 'SENTINEL-3', name: 'S3B_SR_2_WAT', line: true }
@@ -387,11 +387,11 @@ Object.assign(records, {
     files: searchEarthdata('S5P_L2__O3_TOT_HiR'), map: gas('O3'), validation: tropomi + 'index.php/total-ozone', search: { id: 'S5P_L2__O3_TOT_HiR', early: 'S5P_L2__O3_TOT_HiR_NRT' }
   }),
   'tempo:TEMPO_HCHO_L3': alike(records.tempo, {
-    gives: 'Hourly maps of formaldehyde from Mexico to southern Canada.', doi: '10.5067/IS-40e/TEMPO/HCHO_L3.004', ee: ['NASA/TEMPO/HCHO_L3_V4_QA', 'only good values'],
+    gives: 'Hourly maps of formaldehyde from Mexico to central Canada.', doi: '10.5067/IS-40e/TEMPO/HCHO_L3.004', ee: ['NASA/TEMPO/HCHO_L3_V4_QA', 'only good values'],
     files: searchEarthdata('TEMPO_HCHO_L3'), search: { id: 'TEMPO_HCHO_L3' }
   }),
   'tempo:TEMPO_O3TOT_L3': alike(records.tempo, {
-    gives: 'Hourly maps of the total amount of ozone from Mexico to southern Canada.', hours: 2, arrives: 'About 1½ hours', doi: '10.5067/IS-40e/TEMPO/O3TOT_L3.004', ee: 'NASA/TEMPO/O3_L3_V4_QA',
+    gives: 'Hourly maps of the total amount of ozone from Mexico to central Canada.', hours: 2, arrives: 'About 1½ hours', doi: '10.5067/IS-40e/TEMPO/O3TOT_L3.004', ee: 'NASA/TEMPO/O3_L3_V4_QA',
     files: searchEarthdata('TEMPO_O3TOT_L3'), search: { id: 'TEMPO_O3TOT_L3' }
   }),
   'oco_2:OCO2_L2_Lite_SIF': nasa('OCO2_L2_Lite_SIF', {
@@ -400,7 +400,7 @@ Object.assign(records, {
     doi: [['10.5067/FY448JEGNJBK', '11.4r'], ['10.5067/OTRE7KQS8AU8', '11r']], search: undefined, id: ['NASA product ID', 'OCO2_L2_Lite_SIF']
   }),
   'iss:EMITL2BMIN': nasa('EMITL2BMIN', {
-    kind: 'Map', gives: 'For each pixel, the best matching mineral in two groups and how strong its signal is.',
+    kind: 'Map', gives: 'EMIT sorts minerals into two groups. For each pixel, the file names the best match in each group and the strength of its signal.',
     hours: 31, arrives: '1 to 2 days', size: '40 MB', from: '2022-08-10', version: '2', doi: '10.5067/EMIT/EMITL2BMIN.002', search: { version: '002', file: /_MIN_0\d\d_[^/]*\.nc$/ }
   }),
   'iss:EMITL2ARFL': nasa('EMITL2ARFL', {
@@ -409,12 +409,12 @@ Object.assign(records, {
   }),
   'iss:ECO_L3T_JET': nasa('ECO_L3T_JET', {
     kind: 'Map', level: 3, gives: 'Maps of evapotranspiration with 70 m pixels. The download below is the estimate from sunrise to sunset, in millimeters of water.',
-    format: 'GeoTIFF', opens: gis, hours: 126, arrives: '2 to 5 days until November 2026, nothing newer since', size: '20 MB for all layers',
+    format: 'GeoTIFF', opens: gis, hours: 126, arrives: '2 to 5 days. Nothing new since November 2026. ECOSTRESS has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '20 MB for all layers',
     from: '2018-07-10', version: '3 (2 for the years still being processed)', doi: [['10.5067/ECOSTRESS/ECO_L3T_JET.003', 'version 3'], ['10.5067/ECOSTRESS/ECO_L3T_JET.002', 'version 2']], series: 'ECO_L3T_JET',
     search: { version: '003', file: /_ETdaily\.tif$/ }
   }),
   'iss:OCO3_L2_Lite_FP': nasa('OCO3_L2_Lite_FP', {
-    kind: 'Points', gives: 'Each daily file contains corrected carbon dioxide measurements along the tracks worldwide. Use only those with xco2_quality_flag 0.',
+    kind: 'Points', gives: 'Each daily file contains carbon dioxide measurements along the tracks worldwide, corrected for known errors. Use only those with xco2_quality_flag 0.',
     hours: 1088, arrives: 'About 6 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '80 MB per day', from: '2019-08-06', version: '11r', doi: '10.5067/8U0VGVQC7HZG', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_FP']
   }),
   'iss:OCO3_L2_Lite_SIF': nasa('OCO3_L2_Lite_SIF', {
@@ -422,7 +422,7 @@ Object.assign(records, {
     hours: 1303, arrives: 'About 8 weeks. OCO-3 has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '21 MB per day', from: '2019-08-06', version: '11.4r', doi: '10.5067/BOAS71QCXZHD', search: undefined, id: ['NASA product ID', 'OCO3_L2_Lite_SIF']
   }),
   'smap:SMAP_JPL_L2B_SSS_CAP_V5': nasa('SMAP_JPL_L2B_SSS_CAP_V5', {
-    kind: 'Map', gives: 'Maps of salinity at the sea surface with an uncertainty for each point, and of strong winds.',
+    kind: 'Map', gives: 'Maps of salinity at the sea surface with an uncertainty for each point. The file also has the speed of strong winds.',
     format: 'HDF5', hours: 51, arrives: 'About 2 days', size: '20 MB per orbit', from: '2015-03-31', gap: ['2026-05-19', '2026-05-25'], version: '5', doi: '10.5067/SMP50-2TOCS'
   }),
   'swot:SWOT_L2_HR_LakeSP_D': nasa('SWOT_L2_HR_LakeSP_D', {
@@ -491,11 +491,11 @@ Object.assign(records, {
 // Sister satellites deliver the same files under another name.
 const like = (key, changes) => alike(records[key], changes)
 // USGS states 4 to 11 days for Landsat 8 and 3 for Landsat 9.
-const later = { hours: 240, arrives: '4 to 14 days at USGS, 2 to 3 weeks in the copy that “Find files” searches' }
+const later = { hours: 240, arrives: '4 to 14 days at USGS, 2 to 3 weeks in “Find files”' }
 // Radar files that keep the phase of the signal.
 const phase = (letter, dates) => like('sentinel_1c', {
   ...dates, ee: undefined,
-  gives: 'Radar images that keep the phase of the signal, which you need to measure ground movement between two dates.',
+  gives: 'Radar images that also record the phase, which is the position within the radar wave when the echo returns. Comparing the phase of two dates shows how far the ground moved.',
   opens: ['SNAP', ...python], size: '7–8 GB', search: { name: `S1${letter.toUpperCase()}_IW_SLC` }
 })
 // The same maps from NOAA-21.
@@ -504,7 +504,7 @@ const active = {
   ...records,
   tanager_2: like('tanager_1', { from: '2026-10' }),
   noaa_20: like('noaa_21', {
-    from: '2018-04-01', recent: 'Past 7 days. The FIRMS archive starts on 1 April 2018.', doi: '10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002', ee: ['NASA/LANCE/NOAA20_VIIRS/C2', 'from October 2023'],
+    from: '2018-04-01', recent: 'Past 7 days. FIRMS, NASA’s fire archive, starts on 1 April 2018.', doi: '10.5067/FIRMS/VIIRS/VJ114IMGT_NRT.002', ee: ['NASA/LANCE/NOAA20_VIIRS/C2', 'from October 2023'],
     files: [['Last 24 hours', fires + 'noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv'], ['Last 7 days', fires + 'noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_7d.csv'], ['Older fires', firms + 'download/']]
   }),
   'noaa_20:VJ146A1': like('noaa_21:VJ246A1_NRT', {
@@ -543,7 +543,7 @@ const active = {
   }),
   'goes_18:GLM-L2-LCFA': like('goes_19:GLM-L2-LCFA', { from: '2022-09-19', files: [['Open archive', 'https://noaa-goes18.s3.amazonaws.com/index.html#GLM-L2-LCFA/']], id: ['Folder at Amazon', 's3://noaa-goes18/GLM-L2-LCFA/'] }),
   gosat: like('oco_2', {
-    gives: 'Each daily file contains corrected carbon dioxide measurements for single spots worldwide. Use only those with xco2_quality_flag 0.', hours: 2000, arrives: 'In batches, every 2 to 3 months', size: '1.3 MB per day',
+    gives: 'Each daily file contains carbon dioxide measurements for single spots worldwide, corrected for known errors. Use only those with xco2_quality_flag 0.', hours: 2000, arrives: 'In batches, every 2 to 3 months', size: '1.3 MB per day',
     from: '2009-04-18', to: '2026-11-11', version: '11.0', doi: '10.5067/UAY6VJYTS8OD', files: searchEarthdata('ACOS_L2_Lite_FP'), id: ['NASA product ID', 'ACOS_L2_Lite_FP'], validation: undefined
   }),
   metop_b: like('metop_c', { from: '2012-10-29', files: searchEarthdata('ASCATB-L2-Coastal'), search: { id: 'ASCATB-L2-Coastal' } }),
@@ -583,7 +583,7 @@ export function indexFor({ search }, key) {
   return { text: `The ${name} needs bands ${first} and ${second}.`, bands: [...search.bands, ...bands.map(band => [band, `Band ${numbers[band]}, ${light[band]}`])] }
 }
 export const dois = a => Array.isArray(a.doi) ? a.doi : a.doi ? [[a.doi]] : []
-export const years = a => a.recent || (a.from && (a.to ? date(a.from) + ' to ' + date(a.to) : 'Since ' + date(a.from)) + (a.gap ? `, none from ${date(a.gap[0])} to ${date(a.gap[1])}` : ''))
+export const years = a => a.recent || (a.from && (a.to ? date(a.from) + ' to ' + date(a.to) : 'Since ' + date(a.from)) + (a.gap ? `, no data from ${date(a.gap[0])} to ${date(a.gap[1])}` : ''))
 // The same in a few words for the card.
 export const since = ({ from, to, recent }) => from ? (to ? date(from.slice(0, 7)) + ' to ' : 'since ') + date((to || from).slice(0, 7)) : recent ? 'past week only' : ''
 
