@@ -1,4 +1,4 @@
-import { firms, laads, copernicus, wiki, earthdata, nasa, esaFacts, nier, oscar, sister } from './sources.js'
+import { firms, laads, copernicus, wiki, at, earthdata, nasa, esaFacts, nier, oscar, sister } from './sources.js'
 import { variants } from './variants.js'
 import { legacyMissions } from './legacy.js'
 
@@ -87,7 +87,7 @@ const metop = {
   source:'https://scatterometer.knmi.nl/publications/pdf/ASCAT_Product_Manual.pdf', reference:'https://www.eumetsat.int/our-satellites/metop-series',
   swathSource:oscar+'ascat',
   swathNote:'The radar sees two strips, each about 550 km wide. The gap of about 700 km between them has no data.',
-  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values marked by the KNMI quality flag, because heavy rain or sea ice can spoil them. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.'
+  note:'ASCAT measures the speed and the direction of the wind near the sea surface, day and night and through clouds. Leave out values marked by the quality flag of KNMI, the Dutch weather service, because heavy rain or sea ice can spoil them. Values are also less reliable in calm air and above 25 m/s. The file has a point every 12.5 km.'
 }
 
 const gems = {
@@ -538,7 +538,19 @@ function moreMissions() {
       note:'Radar waves about 70 cm long pass through leaves and reflect from trunks and large branches. The archive only covers selected regions, so check it before planning a study.'
     },
     {
-      id:'gosat_gw', norad:64694, name:'GOSAT-GW', alias:'Ibuki GW AMSR-E AMSR2 Arctic Antarctic',
+      id:'gcom_w', norad:38337, wmo:'gcom_w', name:'GCOM-W', alias:'Shizuku GCOM-W1 AMSR-E Arctic Antarctic',
+      agencies: { JAXA: 'https://global.jaxa.jp/projects/sat/gcom_w/' },
+      image:'gcomw.webp', credit:'JAXA', launch:'2012-05-17', through:2027, altitude:700,
+      artSource: 'https://global.jaxa.jp/projects/sat/gcom_w/',
+      sensor:'AMSR2', instrument:'Advanced Microwave Scanning Radiometer 2', tech:'Microwave radiometer',
+      measures:['sst'], swath:1450, sunlit:false, pixel:'25 km', km:25,
+      interval:48, frequency:'1–2 days', cycle:'to cover the globe', coverage:'Global waters',
+      ...at('AMSR2-REMSS-L3U-v8.2'),
+      source:'https://doi.org/10.5067/GHAM2-3UR82', reference:oscar+'amsr2', swathSource:oscar+'amsr2',
+      note:'Microwaves pass through clouds, so these maps have far fewer gaps than infrared ones. Values are missing where it rains, where the sea reflects the Sun, and close to land. The file has a point every 25 km, but the sensor sees no details smaller than about 50 km.'
+    },
+    {
+      id:'gosat_gw', norad:64694, name:'GOSAT-GW', alias:'Ibuki GW Arctic Antarctic',
       agencies: { JAXA: 'https://www.satnavi.jaxa.jp/files/project/gosat-gw/en/', MOE: 'https://www.env.go.jp/en/earth/cc/gosat.html' },
       image:'gosatgw.webp', credit:'JAXA', launch:'2025-06-28', through:2032, altitude:666,
       artSource: 'https://www.satnavi.jaxa.jp/ja/project/gosat-gw/',

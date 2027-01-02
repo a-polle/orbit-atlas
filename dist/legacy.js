@@ -114,7 +114,7 @@ export function legacyMissions(viirs, sentinel1, landsat) {
     sister(mss, {
       id:'landsat_3', norad:10702, name:'Landsat 3', alias:'L3 Landsat-3 MSS', launch:'1978-03-05', ended:'1983-03-31', altitude:915,
       agencies: { USGS: 'https://www.usgs.gov/landsat-missions/landsat-3', NASA: nasa('landsat-3') }, reference:'https://www.usgs.gov/landsat-missions/landsat-3', together:'9 days with Landsat 2', product:'LM03 Level-1',
-      note:'Landsat 3 was the last Landsat that carried only the early scanner with 79 m pixels. From 1980 on, the left third of many images is damaged. About half of the files are misplaced by several pixels. Files with L1TP in the name are placed accurately.'
+      note:'Landsat 3 was the last Landsat without the sharper Thematic Mapper. Its scanner had 79 m pixels. From 1980 on, the left third of many images is damaged. About half of the files are misplaced by several pixels. Files with L1TP in the name are placed accurately.'
     }),
     {
       id:'noaa_19', norad:33591, name:'NOAA-7 to NOAA-19', craft:'NOAA-19', alias:'NOAA AVHRR POES TIROS Pathfinder NOAA-9 NOAA-11 NOAA-14 NOAA-15 NOAA-16 NOAA-17 NOAA-18',
@@ -334,7 +334,7 @@ export const legacyVariants = {
     note:'Daily maps of land surface temperature, one for the late morning and one for the evening. Terra has passed earlier since 2020, so its last years are not directly comparable with older ones.'
   }, {
     ...land, measures:['evaporation','drought'], ...at('MOD16A2GF'), ended:'2025-12-27', pixel:'500 m', km:0.5, interval:192, frequency:'8 days', cycle:'one map', source:lpdaac+'MOD16_User_Guide_V61.pdf',
-    note:'These maps show the water that soil and plants gave off in eight days. They come from a model that combines MODIS maps with weather data. Deserts, cities, wetlands and lakes have no values. The maps before 24 February 2000 use values from later weeks, because Terra had not started to measure.'
+    note:'The values come from a model that combines MODIS maps with weather data. Deserts, cities, wetlands and lakes have no values. The maps before 24 February 2000 use values from later weeks, because Terra had not started to measure.'
   }, {
     ...land, measures:['snow'], ...at('MOD10A1'), ended:'2026-11-30', pixel:'500 m', km:0.5, interval:24, frequency:'Daily', cycle:'in daylight', source:'https://nsidc.org/data/mod10a1/versions/7',
     note:'Each pixel has a value from 0 to 100 for how strongly it looks like snow. The value is not the share of ground that snow covers. Clouds leave gaps, and dark forest can hide snow on the ground. With 26 winters, this shows how the snow season has changed.'

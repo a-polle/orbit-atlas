@@ -78,7 +78,11 @@ const oco3 = {
   swathNote:'The strip below the station is about 10 km wide. A movable mirror can also scan an area of about 80 by 80 km, such as a city.'
 }
 
-// JAXA gives each AMSR3 product its own page.
+// JAXA gives each product of AMSR2 and AMSR3 its own page.
+const amsr2 = name => {
+  const product = 'GCOM-W_AMSR2_L2_' + name, page = 'https://eolp.jaxa.jp/' + product + '.html'
+  return { product, provider:'JAXA G-Portal', data:page, source:page }
+}
 const amsr3 = name => {
   const product = 'GOSAT-GW_AMSR3_L2_' + name, page = 'https://eolp.jaxa.jp/' + product + '.html'
   return { product, data:page, source:page, coverage:'Global waters', interval:72, frequency:'1–3 days', cycle:'to cover the globe' }
@@ -140,7 +144,7 @@ export const variants = {
   }, {
     measures:['evaporation','drought'], tech:'Optical', sunlit:true, ...at('MYD16A2GF'), pixel:'500 m', km:0.5,
     interval:192, frequency:'8 days', cycle:'one map', coverage:'Global land', source:lpdaac+'MOD16_User_Guide_V61.pdf',
-    note:'This is the water that soil and plants give off in eight days. It comes from a model that combines MODIS maps with weather data. Deserts, cities and wetlands have no values. This version appears once a year and fills cloudy days better than MYD16A2. For the current year, use MYD16A2.'
+    note:'The values come from a model that combines MODIS maps with weather data. Deserts, cities and wetlands have no values. This version appears once a year and fills cloudy days better than MYD16A2. For the current year, use MYD16A2.'
   }],
   geo_kompsat_2b: {
     measures:['aerosol'], pixel:'3.5 × 8 km', product:'GEMS L2 AOD',
@@ -232,6 +236,22 @@ export const variants = {
     source:oscar+'li',
     note:'Four cameras watch for lightning from above, so flashes that stay inside a cloud are included. They find about 95% of the flashes at night, but only about 70% by day. Each file lists the flashes of 10 minutes.'
   }],
+  gcom_w: [{
+    ...amsr2('SND'), measures:['depth','snow'], pixel:'30 km', km:30, coverage:'Global land',
+    note:'One value stands for about 30 km, so the map suits plains better than mountains. The depth comes out too low in deep snow, and melting snow cannot be measured. NASA’s maps of the water stored in snow (AU_DySno), also from AMSR2, end in August 2025.'
+  }, {
+    measures:['soil','drought'], ...at('LPRM_AMSR2_DS_D_SOILM3'), pixel:'10 km', km:10, coverage:'Global land', source:'https://docserver.gesdisc.eosdis.nasa.gov/public/project/hydrology/README_LPRM.pdf',
+    note:'The map shows how wet the soil is near the surface, measured at about 01:30 at night. The sensor itself only resolves 31 to 46 km. The finer 10 km grid comes from a calculation. Dense forest and frozen ground give no usable values.'
+  }, {
+    ...amsr2('SIC'), measures:['seaIce'], pixel:'15 km', km:15, coverage:'Polar seas', interval:24, frequency:'Daily', cycle:'in polar seas',
+    note:'AMSR2 sees the ice through clouds and in the polar night. The University of Bremen’s maps also start in July 2012 and have a finer grid of 6.25 km.'
+  }, {
+    ...amsr2('SSW'), measures:['wind'], pixel:'15 km', km:15,
+    note:'AMSR2 measures the wind speed even under clouds. It does not measure the direction, and there are no values where it rains. For the direction, choose Metop.'
+  }, {
+    measures:['rain'], ...at('GPM_2AGPROFGCOMW1AMSR2_CLIM'), pixel:'10 km', km:10, coverage:'Global', source:'https://arthurhou.pps.eosdis.nasa.gov/Documents/GPROFV08A_releasenotes.pdf',
+    note:'This is the rain or snowfall at the moment of the pass, so single files do not give daily totals. AMSR2 is one of the sensors behind IMERG, NASA’s rain maps for every half hour.'
+  }],
   gosat_gw: [{
     measures:['soil','drought'], product:'GOSAT-GW_AMSR3_L2_SMC', pixel:'50 km', km:50, coverage:'Global land',
     interval:72, frequency:'1–3 days', cycle:'to cover the globe',
@@ -239,7 +259,7 @@ export const variants = {
     note:'The map shows how wet the soil is near the surface. The method does not work near coasts and large lakes or in dense forest.'
   }, {
     ...amsr3('SST'), measures:['sst'], pixel:'50 km', km:50,
-    note:'Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. The price is less detail, with one value every 50 km.'
+    note:'Microwaves pass through clouds, so this map has far fewer gaps than the infrared maps of other satellites. The price is less detail, because one value stands for about 50 km.'
   }, {
     ...amsr3('SSW'), measures:['wind'],
     note:'AMSR3 measures the wind speed even under clouds. It does not measure the direction, and there are no values where it rains. For the direction, choose Metop.'
@@ -282,7 +302,7 @@ export const variants = {
 // The files with the phase of the signal, for ground movement only.
 for (const id of ['sentinel_1a','sentinel_1b','sentinel_1c','sentinel_1d']) variants[id] = {
   measures:['deformation'], product:'IW SLC', pixel:'5 × 20 m', km:0.02,
-  note:'Two images of the same place, taken on different days, show how far the ground moved, for example after an earthquake or above a mine. Both must come from the same track.'
+  note:'Use these images to measure ground motion, for example after an earthquake or above a mine. Both images must come from the same track.'
 }
 const [lights, haze] = variants.noaa_21
 variants.noaa_20 = [
@@ -291,7 +311,7 @@ variants.noaa_20 = [
   ...greenery(1),
   {
     ...daylight, measures:['burn'], ...at('VJ164A1'), interval:720, frequency:'Monthly', cycle:'one map', source:lpdaac+'VJ164A1_User_Guide_v1.2.pdf',
-    note:'Each pixel shows on which day of the month it burned. Treat farmland with caution, because burned fields are hard to map reliably. Small fires can be missed, because the sensor has 750 m pixels. The 500 m grid of the map adds no detail.'
+    note:'Each pixel shows the day of the year on which it burned, from 1 to 366. Treat farmland with caution, because burned fields are hard to map reliably. Small fires can be missed, because the sensor has 750 m pixels. The 500 m grid of the map adds no detail.'
   }, {
     measures:['sst'], ...at('VIIRS_N20-STAR-L2P-v2.80'), pixel:'750 m', km:0.75, coverage:'Global waters', together:undefined, source:'https://doi.org/10.5067/GHV20-2PO28',
     note:'Temperature of the sea surface by day and night, under a clear sky. Use only values with quality level 5, because others can contain clouds. Pixels grow to about 1.5 km at the edge of the swath.'

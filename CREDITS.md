@@ -62,6 +62,7 @@ The Commercial and Upcoming cards use [Lucide icons](https://lucide.dev/license)
 | probav.webp | ESA, [Proba-V](https://earth.esa.int/eogateway/missions/proba-v), cropped |
 | jers1.webp | JAXA, [JERS-1](https://global.jaxa.jp/projects/sat/jers1/index.html), cropped |
 | radarsat1.webp | Canadian Space Agency, [RADARSAT-1](https://www.asc-csa.gc.ca/eng/satellites/radarsat1/) |
+| gcomw.webp | JAXA, [GCOM-W](https://global.jaxa.jp/projects/sat/gcom_w/) ([image](https://www.jaxa.jp/projects/sat/gcom_w/images/gcom_w_main_001.jpg)) |
 | gosatgw.webp | JAXA, [GOSAT-GW](https://www.satnavi.jaxa.jp/ja/project/gosat-gw/) ([image](https://www.satnavi.jaxa.jp/ja/wp-content/uploads/sites/3/2021/08/gosat-gw_top-2.png)) |
 | earth.webp | NASA Blue Marble via [three-globe](https://unpkg.com/three-globe@2.45.7/example/img/earth-blue-marble.jpg) |
 | clouds.webp | NASA Goddard Space Flight Center, [Blue Marble clouds](https://archive.org/details/VE-IMG-2432) by Reto Stöckli and Robert Simmon, adapted from the [three-globe version](https://unpkg.com/three-globe@2.45.7/example/clouds/clouds.png) and reduced to 2,048 pixels |

@@ -265,11 +265,16 @@ const records = {
     files: searchEarthdata('TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4'), id: ['NASA product ID', 'TELLUS_GRAC-GRFO_MASCON_CRI_GRID_RL06.3_V4']
   },
   biomass: {
-    kind: 'Image', level: 1, gives: 'Four radar images of each forest scene. They differ in whether the waves swing horizontally or vertically. Each file covers about 60 by 140 km.',
+    kind: 'Image', level: 1, gives: 'Four radar images of each forest scene. They differ in whether the waves swing horizontally or vertically when they are sent and when they are received. Each file covers about 60 by 140 km.',
     format: 'GeoTIFF', opens: gis, account: 'Free', hours: 24, arrives: 'About 1 day', size: '110 MB',
     from: '2025-11-21', doi: '10.57780/bio-d739338', terms: terms.esa,
     files: [['Open ESA explorer', 'https://explorer.maap.eo.esa.int/']], search: { archive: 'maap', id: 'BiomassLevel1b', asset: 'enclosure_tiff' }
   },
+  gcom_w: nasa('AMSR2-REMSS-L3U-v8.2', {
+    kind: 'Map', level: 3, gives: 'Daily world maps of sea surface temperature in kelvins, one for the day and one for the night.',
+    hours: 60, arrives: '2 to 3 days for early files, about 5 days for final ones', size: '5 MB per day',
+    from: '2012-07-02', gap: ['2013-05-10', '2013-05-13'], version: '8.2', doi: [['10.5067/GHAM2-3UR82', 'final files'], ['10.5067/GHAM2-3TR82', 'early files']], search: { early: 'AMSR2-REMSS-L3U_RT-v8.2' }
+  }),
   gosat_gw: {
     kind: 'Map', level: 2, gives: 'The share of the sea surface covered by ice, along each half orbit. The University of Bremen makes daily maps from the same sensor, as GeoTIFF and without an account.',
     format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.01hmt15y9kkfxqp0b2nbdgwzjk', terms: terms.jaxa,
@@ -296,6 +301,10 @@ const eumetsat = (product, record) => ({
 const amsr3 = (name, doi, gives) => ({
   kind: 'Map', level: 2, gives, format: 'NetCDF', opens: python, account: 'Free', from: '2025-08-11', version: '1A', doi: '10.57746/EO.' + doi, terms: [terms.jaxa[0], 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_' + name + '.html'],
   files: [['Product page', 'https://eolp.jaxa.jp/GOSAT-GW_AMSR3_L2_' + name + '.html'], ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
+})
+const amsr2 = (name, version, doi, gives, ...files) => ({
+  ...amsr3(name, doi, gives), format: 'HDF5', from: '2012-07-02', version, terms: [terms.jaxa[0], 'https://eolp.jaxa.jp/GCOM-W_AMSR2_L2_' + name + '.html'],
+  files: [['Product page', 'https://eolp.jaxa.jp/GCOM-W_AMSR2_L2_' + name + '.html'], ...files, ['Open G-Portal', 'https://gportal.jaxa.jp/gpr/?lang=en']]
 })
 const grid = { kind: 'Map', level: 3 }
 Object.assign(records, {
@@ -400,7 +409,7 @@ Object.assign(records, {
     doi: [['10.5067/FY448JEGNJBK', '11.4r, NASA’s page behind this link does not open at the moment'], ['10.5067/OTRE7KQS8AU8', '11r']], search: undefined, id: ['NASA product ID', 'OCO2_L2_Lite_SIF']
   }),
   'iss:EMITL2BMIN': nasa('EMITL2BMIN', {
-    kind: 'Map', gives: 'EMIT sorts minerals into two groups. For each pixel, the file names the best match in each group and the strength of its signal.',
+    kind: 'Map', gives: 'EMIT looks for two groups of minerals, which show in different parts of the spectrum. For each pixel, the file names the best match in each group and the strength of its signal.',
     hours: 31, arrives: '1 to 2 days', size: '40 MB', from: '2022-08-10', version: '2', doi: '10.5067/EMIT/EMITL2BMIN.002', search: { version: '002', file: /_MIN_0\d\d_[^/]*\.nc$/ }
   }),
   'iss:EMITL2ARFL': nasa('EMITL2ARFL', {
@@ -409,7 +418,7 @@ Object.assign(records, {
   }),
   'iss:ECO_L3T_JET': nasa('ECO_L3T_JET', {
     kind: 'Map', level: 3, gives: 'Maps of evapotranspiration with 70 m pixels. The download below is the estimate from sunrise to sunset, in millimeters of water.',
-    format: 'GeoTIFF', opens: gis, hours: 126, arrives: '2 to 5 days. Nothing new since November 2026. ECOSTRESS has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '20 MB for all layers',
+    format: 'GeoTIFF', opens: gis, hours: 126, arrives: 'Normally 2 to 5 days. The newest files are from November 2026. ECOSTRESS itself has been off since 21 December 2026, after a cooling fault on the Space Station.', size: '20 MB for all layers',
     from: '2018-07-10', version: '3 (2 for the years still being processed)', doi: [['10.5067/ECOSTRESS/ECO_L3T_JET.003', 'version 3'], ['10.5067/ECOSTRESS/ECO_L3T_JET.002', 'version 2']], series: 'ECO_L3T_JET',
     search: { version: '003', file: /_ETdaily\.tif$/ }
   }),
@@ -444,6 +453,20 @@ Object.assign(records, {
   'icesat_2:ATL13': nasa('ATL13', {
     kind: 'Points', level: 3, gives: 'Water surface heights along the laser tracks, with the type and the name or number of the lake or river.',
     format: 'HDF5', hours: 1233, arrives: 'About 7 weeks, at times longer', size: 'About 55 MB', from: '2018-10-13', version: '7', doi: '10.5067/ATLAS/ATL13.007', search: { line: true }
+  }),
+  'gcom_w:GCOM-W_AMSR2_L2_SND': amsr2('SND', '2', '01gs73b0pqqnq6tdedra896md9', 'Snow depth on land in centimeters, along each half orbit.'),
+  'gcom_w:LPRM_AMSR2_DS_D_SOILM3': nasa('LPRM_AMSR2_DS_D_SOILM3', {
+    ...grid, gives: 'Daily world maps of moisture in the top layer of soil. For the passes of the afternoon, search for LPRM_AMSR2_DS_A_SOILM3.',
+    hours: 12, arrives: 'About half a day after the day ends, sometimes several days', size: '10 MB per day',
+    from: '2012-07-03', gap: ['2013-05-11', '2013-05-13'], version: '1', doi: '10.5067/SITUTTDUKYZE'
+  }),
+  'gcom_w:GCOM-W_AMSR2_L2_SIC': amsr2('SIC', '3', '01gs73b2m9swgmcr9jr77gcsbe', 'The share of the sea surface covered by ice, along each half orbit. The University of Bremen makes daily maps from the same sensor, as GeoTIFF and without an account.', ['Daily maps from Bremen', 'https://data.seaice.uni-bremen.de/amsr2/asi_daygrid_swath/']),
+  'gcom_w:GCOM-W_AMSR2_L2_SSW': amsr2('SSW', '4', '01gs73b0rqp8m5hrzzcaqehxpb', 'Wind speed over the sea in meters per second, along each half orbit.'),
+  'gcom_w:GPM_2AGPROFGCOMW1AMSR2_CLIM': nasa('GPM_2AGPROFGCOMW1AMSR2_CLIM', {
+    kind: 'Map', gives: 'Rain and snowfall in millimeters per hour, along each orbit. The early files are called GPM_2AGPROFGCOMW1AMSR2.',
+    hours: 132, arrives: '5 to 6 days for early files, about 3 months for final ones', size: '70 MB early, 690 MB final',
+    from: '2012-07-02', version: '8', doi: [['10.5067/GPM/AMSR2/GCOMW1/GPROFCLIM/2A/08', 'final files'], ['10.5067/GPM/AMSR2/GCOMW1/GPROF/2A/08', 'early files, from March 2026']], search: { version: '08', early: 'GPM_2AGPROFGCOMW1AMSR2' },
+    validation: 'https://gpm.nasa.gov/science/ground-validation'
   }),
   'gosat_gw:GOSAT-GW_AMSR3_L2_SST': amsr3('SST', '01hmt2mbk9hcvp8xen4ggm5t9y', 'Sea surface temperature in degrees Celsius, along each half orbit.'),
   'gosat_gw:GOSAT-GW_AMSR3_L2_SSW': amsr3('SSW', '01hmt2s8z2pjv8qgd8h0t9tch1', 'Wind speed over the sea in meters per second, along each half orbit.'),

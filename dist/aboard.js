@@ -25,6 +25,7 @@ export const aboard = {
   sentinel_1d: ['C-SAR (wind and waves at sea)'],
   swot: ['Poseidon-3C (sea level below the track)'],
   pace: ['HARP2 and SPEXone (aerosols and clouds)'],
+  gcom_w: ['AMSR2 (water vapor and cloud water)'],
   gosat_gw: ['AMSR3 (rain and water vapor)', 'TANSO-3 (greenhouse gases)'],
   earthcare: ['CPR (cloud radar)', 'MSI (cloud images)', 'BBR (radiation that leaves Earth)'],
   snpp: ['ATMS and CrIS (temperature and humidity)', 'OMPS (ozone)', 'CERES (radiation that leaves Earth)'],

@@ -16,7 +16,7 @@ test('the country filter lists a joint mission under each partner', () => {
   const names = country => select({country}).list.map(m => m.name)
   assert.deepEqual(names('India'),['NISAR'])
   assert.deepEqual(names('France').sort(),['CALIPSO','SPOT-4','SWOT','TOPEX/Poseidon'])
-  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GOSAT-2','GOSAT-GW','GPM Core','Himawari-9','JERS-1','TRMM'])
+  assert.deepEqual(names('Japan').sort(),['ALOS','EarthCARE','GCOM-W','GOSAT-2','GOSAT-GW','GPM Core','Himawari-9','JERS-1','TRMM'])
   assert.ok(names('Europe').includes('EarthCARE') && !names('Europe').includes('NISAR'))
   assert.equal(select({},'india').list[0].id,'nisar')
   assert.deepEqual(select({},'USA').list, select({country:'United States'}).list)
@@ -159,7 +159,7 @@ test('the list of sensors on board is complete and names what each one measures'
 test('the words that scientists type find a satellite that measures it', () => {
   // The first row, and the sensor named there if it is not the one on the card.
   const expected = {
-    SST:['sentinel_3b'], 'sea surface temperature':['sentinel_3b'], ozone:['sentinel_5p'], 'snow depth':['gosat_gw'],
+    SST:['sentinel_3b'], 'sea surface temperature':['sentinel_3b'], ozone:['sentinel_5p'], 'snow depth':['gcom_w'], AMSR2:['gcom_w'], AMSR3:['gosat_gw'], Shizuku:['gcom_w'],
     temperature:['landsat_9'], NDVI:['sentinel_2c'], vegetation:['sentinel_2c'], 'sea level':['sentinel_6b'], snow:['sentinel_2c'], MODIS:['aqua'],
     hyperspectral:['iss'], CO:['sentinel_5p'], rain:['gpm_core_observatory'], 'water level':['swot'], dust:['noaa_21'], wind:['metop_c'], IASI:['metop_c'], GOSAT:['gosat_2'],
     salinity:['smap'], evapotranspiration:['aqua'], SIF:['oco_2'], minerals:['iss'], 'ozone hole':['aura'], humidity:['metop_c'], DEM:['iss'], Jason:['sentinel_6b'], IMERG:['gpm_core_observatory'],
