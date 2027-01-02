@@ -22,7 +22,8 @@ async function all(list, workers, job) {
 }
 
 // Links. Some sites refuse scripts but work in a browser.
-const known = ['https://doi.org/10.5067/FIRMS/MODIS/MCD14ML'] // The page says that this one is missing.
+// The page says that these do not open.
+const known = ['10.5067/FIRMS/MODIS/MCD14ML', '10.5067/BOAS71QCXZHD', '10.5067/FY448JEGNJBK'].map(doi => 'https://doi.org/' + doi)
 const refuses = ['global.jaxa.jp', 'celestrak.org']
 const links = new Set(records.map(r => r.url))
 for (const m of products) {
@@ -42,6 +43,7 @@ async function broken(url) {
 const again = []
 await all(links, 10, async url => { if (await broken(url)) again.push(url) })
 await all(again, 3, async url => { const why = await broken(url); if (why) found('link', url, String(why)) })
+await all(known, 3, async url => { if (!await broken(url)) found('link', url, 'Opens again, so the remark on the page can go') })
 
 // "Find files" at five places. A product may have no files at one of them, but not at all five.
 const places = [[-1.29, 36.82], [43.06, 141.35], [53.08, 8.8], [39.9, -105.1], [-3.1, -60]]
@@ -55,8 +57,8 @@ await all(products.filter(m => access[productKey(m)].search), 5, async m => {
   found('files', key, error ? 'The search failed: ' + error : 'No files at five places')
 })
 
-// Versions at NASA that are newer than the one here.
-const number = text => parseFloat(String(text).replace(/^\D+/, '')) || 0
+// Versions at NASA that are newer than the one here. NASA writes version 6.1 as 61 or 061.
+const number = text => parseFloat(String(text).replace(/^\D+/, '').replace(/^(?:0(\d)|([56]))1$/, '$1$2.1')) || 0
 await all(products.filter(m => access[productKey(m)].search?.archive === 'nasa'), 5, async m => {
   const key = productKey(m), { search } = access[key]
   try {
@@ -68,10 +70,13 @@ await all(products.filter(m => access[productKey(m)].search?.archive === 'nasa')
 })
 
 // A product whose newest file is a month older than its usual delay may have stopped.
+// The page already gives this day as the last one.
+const paused = { 'iss:ECO_L3T_JET': '2026-11-20' }
 const newest = await readFile(new URL('../dist/newest.json', import.meta.url), 'utf8').then(JSON.parse, () => ({ files: {} }))
 for (const m of products.filter(m => !m.ended)) {
   const last = newest.files[productKey(m)], a = access[productKey(m)]
-  if (last && a.hours && now - Date.parse(last) > a.hours * 3_600_000 + Math.max(30, 2 * (m.interval || 0) / 24) * day) found('newest', productKey(m), 'Newest file from ' + last)
+  if (last && last > paused[productKey(m)]) found('newest', productKey(m), `New files again, from ${last}, so the remark on the page can go`)
+  if (last && last !== paused[productKey(m)] && a.hours && now - Date.parse(last) > a.hours * 3_600_000 + Math.max(30, 2 * (m.interval || 0) / 24) * day) found('newest', productKey(m), 'Newest file from ' + last)
 }
 for (const m of launches) if (needsReview(m, now)) found('launch', m.id, 'The launch date has passed')
 for (const m of products) if (!m.ended && m.through < new Date(now).getUTCFullYear()) found('end', m.id, 'The planned end was ' + m.through)
